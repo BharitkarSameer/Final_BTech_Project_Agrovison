@@ -9,11 +9,11 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg", "icon-192.png", "icon-512.png"],
       manifest: {
-        name: "Crop AI Maharashtra",
-        short_name: "CropAI",
+        name: "CropSense",
+        short_name: "CropSense",
         description: "Crop recommendation and Sentinel yield for 8 Maharashtra districts",
-        theme_color: "#07080c",
-        background_color: "#07080c",
+        theme_color: "#315C45",
+        background_color: "#F8FAF7",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
@@ -25,7 +25,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}"],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith("/api") || url.pathname.startsWith("/health"),
@@ -43,7 +43,12 @@ export default defineConfig({
       "/api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ""),
+        rewrite: (path) =>
+          path.startsWith("/api/plant-health") ? path : path.replace(/^\/api/, ""),
+      },
+      "/uploads": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
       },
     },
   },

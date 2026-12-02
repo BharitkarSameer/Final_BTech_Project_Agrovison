@@ -1,0 +1,39 @@
+{
+  "sources": {
+    "plantvillage": {
+      "name": "PlantVillage Dataset",
+      "description": "Lab-controlled and curated plant leaf images across multiple crops and diseases.",
+      "authors": "Sharada P. Mohanty, David P. Hughes, Marcel Salath\u00e9 (EPFL & Penn State)",
+      "source_url": "https://github.com/spMohanty/PlantVillage-Dataset",
+      "alternative_url": "https://huggingface.co/datasets/mohanty/PlantVillage",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",
+      "version": "1.0",
+      "format": "RGB color images"
+    },
+    "plantdoc": {
+      "name": "PlantDoc Dataset",
+      "description": "Real-world, unconstrained field images for plant disease detection and domain adaptation.",
+      "authors": "Pratik Kayal, D. Singh, et al. (IIT Kharagpur)",
+      "source_url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+      "license": "MIT License",
+      "version": "1.0",
+      "format": "Field RGB images"
+    },
+    "icar_rice_maize": {
+      "name": "ICAR Crop Disease and Insect-pest Image Dataset for Rice and Maize",
+      "description": "Indian agricultural field image dataset for rice and maize diseases.",
+      "authors": "ICAR - Indian Agricultural Statistics Research Institute (IASRI) / DARE",
+      "source_url": "https://aikosh.indiaai.gov.in/home/datasets/details/crop_disease_and_insect_pest_image_dataset_for_rice_and_maize.html",
+      "license": "ICAR Data Use License (Government of India / AIKosh)",
+      "version": "2024-2025",
+      "format": "Agricultural Field Imagery",
+      "access_requirement": "Indian Government Single Sign-On (MeriPehchaan) portal authentication required for raw bulk archive download."
+    }
+  },
+  "acquisition_summary": {
+    "plantvillage": 540,
+    "plantdoc": 381,
+    "icar": 0
+  },
+  "last_updated": "2026-11-21T14:32:06Z"
+}

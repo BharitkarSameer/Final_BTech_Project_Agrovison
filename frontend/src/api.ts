@@ -103,3 +103,75 @@ export async function analyzeFarm(body: Record<string, unknown>) {
 }
 
 export const PLAN_KEY = "cropai_plan";
+
+export type PlantCandidate = {
+  crop: string;
+  condition: string;
+  confidence: number;
+};
+
+export type PlantScan = {
+  success: boolean;
+  scan_id?: string;
+  image_url?: string;
+  crop: string;
+  disease: string;
+  health_status: string;
+  confidence: number;
+  severity?: string | null;
+  confidence_threshold?: number;
+  explanation: string;
+  crop_match_warning?: string | null;
+  top_candidates: PlantCandidate[];
+  symptoms: string[];
+  causes?: string | null;
+  preventive_measures: string[];
+  management_practices: string[];
+  next_steps: string[];
+  model_version: string;
+};
+
+export type PlantHistoryItem = {
+  scan_id: string;
+  image_url: string;
+  crop: string;
+  disease: string;
+  health_status: string;
+  confidence: number;
+  timestamp: string;
+  symptoms?: string[];
+  recommendations?: string[];
+  next_steps?: string[];
+};
+
+export async function plantHealthStatus() {
+  return parse(await fetch(`${API}/plant-health/health`)) as Promise<{
+    status: string;
+    model_loaded: boolean;
+    model_version: string;
+    classes_count: number;
+    storage_backend: string;
+  }>;
+}
+
+export async function analyzePlant(file: Blob, crop?: string) {
+  const body = new FormData();
+  const name = file instanceof File && file.name ? file.name : "scan.jpg";
+  body.append("file", file, name);
+  if (crop) body.append("crop", crop);
+  return parse(
+    await fetch(`${API}/plant-health/analyze`, { method: "POST", body })
+  ) as Promise<PlantScan>;
+}
+
+export async function plantHistory() {
+  return parse(await fetch(`${API}/plant-health/history?limit=12`)) as Promise<{
+    success: boolean;
+    total: number;
+    scans: PlantHistoryItem[];
+  }>;
+}
+
+export async function deletePlantScan(scanId: string) {
+  return parse(await fetch(`${API}/plant-health/history/${scanId}`, { method: "DELETE" }));
+}

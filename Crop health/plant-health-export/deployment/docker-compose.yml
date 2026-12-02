@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  plant-health-service:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: plant_health_ai_service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PLANT_HEALTH_MODE=inference
+      - CONFIDENCE_THRESHOLD=0.60
+      - MONGODB_URI=mongodb://mongo:27017
+      - DATABASE_NAME=plant_health_db
+    volumes:
+      - scan_uploads:/app/backend/uploads
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:6.0
+    container_name: plant_health_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  scan_uploads:
+  mongo_data:

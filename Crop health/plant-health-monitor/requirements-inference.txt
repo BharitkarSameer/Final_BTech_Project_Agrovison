@@ -1,0 +1,17 @@
+# Lightweight Inference Requirements (No training or dataset tools required)
+tensorflow>=2.16.0
+keras>=3.0.0
+numpy>=1.24.0
+pillow>=10.0.0
+opencv-python-headless>=4.8.0
+
+# Backend & Web API
+fastapi>=0.110.0
+uvicorn>=0.28.0
+python-multipart>=0.0.9
+pydantic>=2.6.0
+
+# Optional Database (Falls back to embedded storage if unavailable)
+pymongo>=4.6.0
+motor>=3.3.0
+

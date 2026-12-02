@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, HTTPException
@@ -32,10 +33,28 @@ from backend.services.npk import npk_for_point
 from backend.services.recommend import recommend_crops
 from backend.services.soil import fetch_soil_data
 from backend.services.weather import fetch_annual_climate, fetch_current_weather
-from backend.services.llm import analyze_farm, llm_configured
+from backend.services.llm import analyze_farm, lang_error, llm_configured, normalize_lang
 from backend.services.yield_pred import predict_yield, predict_yield_batch
+from backend.services import plant_health_bridge as plant_health
 
-app = FastAPI(title="Maharashtra Crop AI", version="1.1.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if plant_health.database_service is not None and plant_health.inference_service is not None:
+        try:
+            await plant_health.database_service.initialize()
+            plant_health.inference_service.initialize()
+        except Exception as exc:
+            print(f"Plant health startup failed: {exc}")
+    elif plant_health.load_error:
+        print(f"Plant health module unavailable: {plant_health.load_error}")
+    yield
+    db = plant_health.database_service
+    if db is not None and getattr(db, "mongo_client", None):
+        db.mongo_client.close()
+
+
+app = FastAPI(title="Maharashtra Crop AI", version="1.2.0", lifespan=lifespan)
 api = APIRouter()
 app.add_middleware(
     CORSMiddleware,
@@ -99,6 +118,7 @@ class AnalyzeBody(BaseModel):
     ndvi_interpretation: str | None = None
     climate: dict | None = None
     soil: dict | None = None
+    language: str | None = None
 
 
 def _guard(lat: float, lon: float) -> None:
@@ -195,11 +215,15 @@ def _autofill(lat: float, lon: float, season: str | None) -> dict:
 
 @api.get("/health")
 def health():
+    engine = plant_health.inference_service
+    ready = bool(engine and engine.is_ready())
     return {
         "ok": True,
         "region": "Maharashtra-8",
         "districts": SERVICE_DISTRICTS,
         "llm_configured": llm_configured(),
+        "plant_health": ready,
+        "plant_health_error": None if ready else plant_health.load_error,
     }
 
 
@@ -297,23 +321,28 @@ def yield_batch(body: YieldBatchBody):
 
 @api.post("/analyze")
 def analyze_endpoint(body: AnalyzeBody):
+    lang = normalize_lang(body.language)
     if not llm_configured():
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "LLM_API_KEY is missing. Copy .env.example to .env in the project root, "
-                "paste your Gemini AI Studio key, and restart the server."
-            ),
-        )
+        raise HTTPException(status_code=503, detail=lang_error("missing_key", lang))
     try:
         text = analyze_farm(body.model_dump())
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e)) from e
-    return {"analysis": text, "model": os.environ.get("LLM_MODEL", "gemini-3.6-flash")}
+    return {
+        "analysis": text,
+        "language": lang,
+        "model": os.environ.get("LLM_MODEL", "gemini-3.6-flash"),
+    }
 
 
 app.include_router(api)
 app.include_router(api, prefix="/api")
+
+if plant_health.router is not None and plant_health.settings is not None:
+    app.include_router(plant_health.router)
+    upload_dir = plant_health.settings.UPLOAD_DIR
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=str(upload_dir)), name="plant-uploads")
 
 DIST = ROOT / "frontend" / "dist"
 if DIST.exists():

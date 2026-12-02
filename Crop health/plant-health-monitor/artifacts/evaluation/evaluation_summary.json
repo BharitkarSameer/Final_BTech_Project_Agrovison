@@ -1,0 +1,45 @@
+{
+  "evaluated_at": "2026-11-21T14:38:12Z",
+  "model_path": "C:\\Users\\kaust\\Desktop\\Crop health\\plant-health-monitor\\artifacts\\model\\plant_health_model.keras",
+  "total_test_samples": 147,
+  "metrics": {
+    "accuracy": 0.6803,
+    "macro_precision": 0.7092,
+    "macro_recall": 0.7074,
+    "macro_f1": 0.6862,
+    "weighted_f1": 0.6731
+  },
+  "subgroup_analysis": {
+    "real_world_plantdoc": {
+      "sample_count": 55,
+      "accuracy": 0.3818
+    },
+    "curated_plantvillage": {
+      "sample_count": 92,
+      "accuracy": 0.8587
+    }
+  },
+  "confidence_threshold_analysis": {
+    "0.5": {
+      "accepted_samples": 119,
+      "uncertain_rejected_samples": 28,
+      "accuracy_on_accepted": 0.7731
+    },
+    "0.6": {
+      "accepted_samples": 108,
+      "uncertain_rejected_samples": 39,
+      "accuracy_on_accepted": 0.8056
+    },
+    "0.7": {
+      "accepted_samples": 98,
+      "uncertain_rejected_samples": 49,
+      "accuracy_on_accepted": 0.8265
+    },
+    "0.8": {
+      "accepted_samples": 88,
+      "uncertain_rejected_samples": 59,
+      "accuracy_on_accepted": 0.875
+    }
+  },
+  "recommended_confidence_threshold": 0.6
+}

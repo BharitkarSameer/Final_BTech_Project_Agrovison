@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Plant Health Scanner | AI Crop Disease Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v8"/>
+            <path d="M8 12h8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CropGuard AI</h1>
+          <p class="brand-subtitle">Plant Health Monitoring & Disease Detection</p>
+        </div>
+      </div>
+      <div class="header-badge" id="system-status-badge">
+        <span class="status-dot"></span>
+        <span id="system-status-text">Connecting...</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="tab-scanner">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Plant Scanner</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-dashboard">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Health Dashboard</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-history">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Scan History</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-integration">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>Integration</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- Notifications / Toast banner -->
+    <div id="alert-banner" class="alert-banner hidden"></div>
+
+    <!-- ==================== TAB 1: PLANT SCANNER ==================== -->
+    <section id="tab-scanner" class="tab-content active">
+      <div class="scanner-layout">
+        <!-- Input Panel: Camera & Upload -->
+        <div class="card scanner-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Plant Health Scanner</h2>
+              <p class="card-subtitle">Scan a leaf using device camera or upload a field photograph</p>
+            </div>
+            <div class="crop-select-wrapper">
+              <label for="crop-selector" class="field-label">Crop Type (Optional):</label>
+              <select id="crop-selector" class="crop-select">
+                <option value="">Auto-Detect Crop</option>
+                <option value="Tomato">Tomato</option>
+                <option value="Potato">Potato</option>
+                <option value="Corn (Maize)">Corn (Maize)</option>
+                <option value="Bell Pepper">Bell Pepper</option>
+                <option value="Apple">Apple</option>
+                <option value="Rice">Rice</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Camera Viewfinder & Preview Area -->
+          <div class="viewfinder-container">
+            <video id="camera-stream" autoplay playsinline muted class="camera-stream"></video>
+            <canvas id="capture-canvas" style="display:none;"></canvas>
+            <img id="image-preview" class="image-preview hidden" alt="Captured plant sample">
+
+            <!-- Scanning Guide Overlay -->
+            <div id="viewfinder-guide" class="viewfinder-guide">
+              <div class="reticle-corner top-left"></div>
+              <div class="reticle-corner top-right"></div>
+              <div class="reticle-corner bottom-left"></div>
+              <div class="reticle-corner bottom-right"></div>
+              <div class="laser-scanner"></div>
+              <p class="guide-text">Align single leaf within frame</p>
+            </div>
+
+            <!-- Loading Spinner Overlay -->
+            <div id="analysis-spinner" class="spinner-overlay hidden">
+              <div class="spinner"></div>
+              <p id="spinner-status-text">Analyzing foliar patterns with MobileNetV2...</p>
+            </div>
+          </div>
+
+          <!-- Controls Bar -->
+          <div class="controls-bar">
+            <!-- Camera mode controls -->
+            <div id="camera-controls" class="btn-group">
+              <button id="btn-start-camera" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span>Open Camera</span>
+              </button>
+              <button id="btn-capture" class="btn btn-primary hidden">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Capture Photo</span>
+              </button>
+              <button id="btn-retake" class="btn btn-outline hidden">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>Retake</span>
+              </button>
+            </div>
+
+            <div class="divider-text">OR</div>
+
+            <!-- Upload fallback -->
+            <div class="upload-group">
+              <input type="file" id="file-input" accept="image/*" class="file-input-hidden">
+              <button id="btn-trigger-upload" class="btn btn-outline">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Upload Leaf Photo</span>
+              </button>
+            </div>
+
+            <!-- Primary Analyze Action -->
+            <button id="btn-analyze" class="btn btn-success btn-large" disabled>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Analyze Plant Health</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Diagnostic Results Display -->
+        <div id="results-panel" class="card results-card hidden">
+          <div class="card-header border-bottom">
+            <div>
+              <span class="badge" id="res-health-badge">Evaluating...</span>
+              <h3 class="results-title" id="res-disease-name">Disease Name</h3>
+              <p class="results-crop-tag" id="res-crop-tag">Crop: Tomato</p>
+            </div>
+            <div class="confidence-circle" id="res-confidence-badge">
+              <span class="conf-value" id="res-confidence-val">--%</span>
+              <span class="conf-label">Confidence</span>
+            </div>
+          </div>
+
+          <!-- Confidence Progress Bar -->
+          <div class="confidence-bar-container">
+            <div class="confidence-labels">
+              <span>Diagnostic Reliability</span>
+              <span id="confidence-bar-text">--%</span>
+            </div>
+            <div class="progress-track">
+              <div id="confidence-progress" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Explanation Banner -->
+          <div id="res-explanation-box" class="explanation-box">
+            <p id="res-explanation-text">Explanation of AI diagnosis.</p>
+          </div>
+
+          <!-- Top Candidates / Uncertainty Note -->
+          <div id="res-candidates-section" class="candidates-section">
+            <h4 class="section-heading">Top Model Class Probabilities:</h4>
+            <div id="res-candidates-list" class="candidates-list"></div>
+          </div>
+
+          <!-- Symptoms Section -->
+          <div class="advisory-section">
+            <h4 class="section-heading">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Observable Symptoms
+            </h4>
+            <ul id="res-symptoms-list" class="bullet-list"></ul>
+          </div>
+
+          <!-- Causes -->
+          <div class="advisory-section" id="res-causes-container">
+            <h4 class="section-heading">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              Causal Agent
+            </h4>
+            <p id="res-causes-text" class="advisory-text"></p>
+          </div>
+
+          <!-- Verified Preventive Measures -->
+          <div class="advisory-section">
+            <h4 class="section-heading highlight-green">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Recommended Preventive Measures
+            </h4>
+            <ul id="res-preventive-list" class="bullet-list"></ul>
+          </div>
+
+          <!-- Management Practices -->
+          <div class="advisory-section">
+            <h4 class="section-heading highlight-blue">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Safe Cultural & Biological Management (ICAR/IPM Aligned)
+            </h4>
+            <ul id="res-management-list" class="bullet-list"></ul>
+          </div>
+
+          <!-- Next Steps -->
+          <div class="advisory-section next-steps-box">
+            <h4 class="section-heading">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              Immediate Next Steps
+            </h4>
+            <ul id="res-nextsteps-list" class="bullet-list"></ul>
+          </div>
+
+          <div class="results-footer">
+            <span id="res-model-version" class="metadata-text">Model: MobileNetV2</span>
+            <button id="btn-save-report" class="btn btn-outline btn-small" onclick="window.print()">
+              Print / Save Report
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: HEALTH MONITORING DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-content">
+      <div class="dashboard-grid">
+        <!-- Metric Cards -->
+        <div class="metric-card">
+          <div class="metric-icon bg-blue">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div>
+            <p class="metric-label">Total Scans</p>
+            <h3 class="metric-val" id="metric-total-scans">0</h3>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon bg-green">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div>
+            <p class="metric-label">Healthy Plants</p>
+            <h3 class="metric-val text-green" id="metric-healthy-plants">0</h3>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon bg-red">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div>
+            <p class="metric-label">Diseased Crops</p>
+            <h3 class="metric-val text-red" id="metric-diseased-plants">0</h3>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon bg-yellow">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div>
+            <p class="metric-label">Uncertain / Alerts</p>
+            <h3 class="metric-val text-yellow" id="metric-uncertain-plants">0</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Breakdown Sections -->
+      <div class="dashboard-sections-grid">
+        <div class="card">
+          <h3 class="card-title">Crop-Wise Distribution</h3>
+          <p class="card-subtitle">Breakdown of scanned crops across monitoring records</p>
+          <div id="crop-stats-container" class="stats-bars-container">
+            <p class="placeholder-text">No scans recorded yet. Use the scanner to begin monitoring.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Top Detected Diseases</h3>
+          <p class="card-subtitle">Most prevalent foliar conditions diagnosed</p>
+          <div id="disease-stats-container" class="stats-bars-container">
+            <p class="placeholder-text">No disease patterns recorded yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Scans Table -->
+      <div class="card mt-4">
+        <h3 class="card-title">Recent Field Scans</h3>
+        <p class="card-subtitle">Last 5 evaluated specimens</p>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Preview</th>
+                <th>Crop</th>
+                <th>Diagnosis</th>
+                <th>Status</th>
+                <th>Confidence</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="recent-scans-tbody">
+              <tr><td colspan="6" class="text-center">No recent scans recorded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SCAN HISTORY ==================== -->
+    <section id="tab-history" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Historical Scan Records</h2>
+            <p class="card-subtitle">Track and compare previous plant diagnoses over time</p>
+          </div>
+          <div class="history-filters">
+            <select id="history-filter-status" class="crop-select">
+              <option value="">All Health Statuses</option>
+              <option value="Healthy">Healthy Only</option>
+              <option value="Diseased">Diseased Only</option>
+              <option value="Uncertain">Uncertain Only</option>
+            </select>
+            <button id="btn-refresh-history" class="btn btn-outline btn-small">Refresh</button>
+          </div>
+        </div>
+
+        <div class="history-list" id="history-list-container">
+          <p class="placeholder-text">Loading scan history...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: INTEGRATION GUIDE ==================== -->
+    <section id="tab-integration" class="tab-content">
+      <div class="card">
+        <h2 class="card-title">Microservice & Host System Integration</h2>
+        <p class="card-subtitle">Seamlessly integrate this module into your existing Crop Yield Prediction project</p>
+
+        <div class="integration-options-grid">
+          <!-- Option A -->
+          <div class="integration-card">
+            <div class="badge badge-green">Option A: Independent Microservice (Recommended)</div>
+            <h3 class="integration-title">Run as Standalone REST Service</h3>
+            <p class="integration-desc">Run this FastAPI container alongside your friend's main Crop Yield application and call its REST endpoints.</p>
+            <div class="code-box">
+              <code>POST /api/plant-health/analyze<br>GET  /api/plant-health/history<br>GET  /api/plant-health/stats</code>
+            </div>
+            <ul class="bullet-list">
+              <li>Zero code conflicts with existing yield prediction framework.</li>
+              <li>Independent Python/Keras dependencies.</li>
+              <li>Share database via <code>MONGODB_URI</code>.</li>
+            </ul>
+          </div>
+
+          <!-- Option B -->
+          <div class="integration-card">
+            <div class="badge badge-blue">Option B: Direct In-Process Import</div>
+            <h3 class="integration-title">Direct Python Module Import</h3>
+            <p class="integration-desc">Import the singleton inference engine directly into your friend's Python backend.</p>
+            <div class="code-box">
+              <code>from app.services.inference_service import inference_service<br>result = inference_service.predict(image_bytes)</code>
+            </div>
+            <ul class="bullet-list">
+              <li>Requires compatible TensorFlow/Keras environment in host app.</li>
+              <li>Only imports <code>plant_health_model.keras</code> and labels.</li>
+              <li>No raw datasets required on host machine!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="alert-box mt-4">
+          <strong>Important Portability Guarantee:</strong> This module is configured in <code>PLANT_HEALTH_MODE=inference</code>. When transferred to your friend's computer, it will never download datasets, preprocess images, or retrain the CNN. The included trained MobileNetV2 model handles all inference immediately.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Scan Details</h3>
+        <button id="btn-close-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>AI Plant Health Monitoring & Disease Detection Module &bull; Portable Standalone System &bull; MobileNetV2 CNN</p>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/camera.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

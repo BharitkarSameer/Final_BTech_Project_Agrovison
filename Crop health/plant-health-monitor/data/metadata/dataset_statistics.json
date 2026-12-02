@@ -1,0 +1,124 @@
+{
+  "summary": {
+    "total_raw_scanned": 921,
+    "corrupted_images_removed": 0,
+    "duplicate_images_removed": 1,
+    "total_processed_images": 920,
+    "total_crops": 5,
+    "total_diseases": 10,
+    "healthy_samples": 207,
+    "diseased_samples": 713,
+    "num_classes": 18
+  },
+  "crops": [
+    "Apple",
+    "Bell Pepper",
+    "Corn (Maize)",
+    "Potato",
+    "Tomato"
+  ],
+  "diseases": [
+    "Apple scab",
+    "Bacterial spot",
+    "Black rot",
+    "Cedar apple rust",
+    "Common rust",
+    "Early blight",
+    "Late blight",
+    "Northern Leaf Blight",
+    "Septoria leaf spot",
+    "Tomato Yellow Leaf Curl Virus"
+  ],
+  "splits": {
+    "train": {
+      "total": 641,
+      "per_class": {
+        "Apple___Apple_scab": 39,
+        "Apple___Black_rot": 21,
+        "Apple___Cedar_apple_rust": 42,
+        "Apple___healthy": 42,
+        "Corn_(maize)___Common_rust_": 42,
+        "Corn_(maize)___healthy": 21,
+        "Corn_(maize)___Northern_Leaf_Blight": 42,
+        "Pepper,_bell___Bacterial_spot": 42,
+        "Pepper,_bell___healthy": 39,
+        "Potato___Early_blight": 41,
+        "Potato___healthy": 21,
+        "Potato___Late_blight": 40,
+        "Tomato___Bacterial_spot": 41,
+        "Tomato___Early_blight": 21,
+        "Tomato___healthy": 21,
+        "Tomato___Late_blight": 42,
+        "Tomato___Septoria_leaf_spot": 42,
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 42
+      }
+    },
+    "validation": {
+      "total": 132,
+      "per_class": {
+        "Apple___Apple_scab": 8,
+        "Apple___Black_rot": 4,
+        "Apple___Cedar_apple_rust": 9,
+        "Apple___healthy": 9,
+        "Corn_(maize)___Common_rust_": 9,
+        "Corn_(maize)___healthy": 4,
+        "Corn_(maize)___Northern_Leaf_Blight": 9,
+        "Pepper,_bell___Bacterial_spot": 9,
+        "Pepper,_bell___healthy": 8,
+        "Potato___Early_blight": 8,
+        "Potato___healthy": 4,
+        "Potato___Late_blight": 8,
+        "Tomato___Bacterial_spot": 8,
+        "Tomato___Early_blight": 4,
+        "Tomato___healthy": 4,
+        "Tomato___Late_blight": 9,
+        "Tomato___Septoria_leaf_spot": 9,
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 9
+      }
+    },
+    "test": {
+      "total": 147,
+      "per_class": {
+        "Apple___Apple_scab": 10,
+        "Apple___Black_rot": 5,
+        "Apple___Cedar_apple_rust": 9,
+        "Apple___healthy": 9,
+        "Corn_(maize)___Common_rust_": 9,
+        "Corn_(maize)___healthy": 5,
+        "Corn_(maize)___Northern_Leaf_Blight": 9,
+        "Pepper,_bell___Bacterial_spot": 9,
+        "Pepper,_bell___healthy": 10,
+        "Potato___Early_blight": 10,
+        "Potato___healthy": 5,
+        "Potato___Late_blight": 10,
+        "Tomato___Bacterial_spot": 10,
+        "Tomato___Early_blight": 5,
+        "Tomato___healthy": 5,
+        "Tomato___Late_blight": 9,
+        "Tomato___Septoria_leaf_spot": 9,
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 9
+      }
+    }
+  },
+  "class_weights": {
+    "Apple___Apple_scab": 0.9131,
+    "Apple___Black_rot": 1.6958,
+    "Apple___Cedar_apple_rust": 0.8479,
+    "Apple___healthy": 0.8479,
+    "Corn_(maize)___Common_rust_": 0.8479,
+    "Corn_(maize)___Northern_Leaf_Blight": 0.8479,
+    "Corn_(maize)___healthy": 1.6958,
+    "Pepper,_bell___Bacterial_spot": 0.8479,
+    "Pepper,_bell___healthy": 0.9131,
+    "Potato___Early_blight": 0.8686,
+    "Potato___Late_blight": 0.8903,
+    "Potato___healthy": 1.6958,
+    "Tomato___Bacterial_spot": 0.8686,
+    "Tomato___Early_blight": 1.6958,
+    "Tomato___Late_blight": 0.8479,
+    "Tomato___Septoria_leaf_spot": 0.8479,
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 0.8479,
+    "Tomato___healthy": 1.6958
+  },
+  "processed_at": "2026-11-21T14:32:40Z"
+}

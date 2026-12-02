@@ -1,0 +1,173 @@
+{
+  "package_name": "plant-health-monitor-portable",
+  "created_at": "2026-11-21T15:01:11Z",
+  "mode": "inference_only",
+  "model_architecture": "MobileNetV2 Transfer Learning",
+  "files": [
+    {
+      "path": ".env.example",
+      "size_bytes": 713,
+      "sha256": "45267e91b580fb1ea42461dce98278bceede4e4da25434a9076000e54a666060"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 984,
+      "sha256": "9d899036bd004f41378bb664ed860dfa10c0f8f8a94525cc278987df42db2a23"
+    },
+    {
+      "path": "requirements-inference.txt",
+      "size_bytes": 359,
+      "sha256": "751b62a218f19b0517607d1feae1fbde1d274ef3f23c5ccdb6ca12d9d9a37a25"
+    },
+    {
+      "path": "backend/plant_health.db",
+      "size_bytes": 16384,
+      "sha256": "44d1e56ff3355dc5e66090346106a3913df98d055ea15f69808773965d9db4d4"
+    },
+    {
+      "path": "deployment/docker-compose.yml",
+      "size_bytes": 721,
+      "sha256": "730bc3737ff820c5cd65282e74ce51ea32833a2caa37a719297f596cb702b3fa"
+    },
+    {
+      "path": "deployment/Dockerfile",
+      "size_bytes": 927,
+      "sha256": "ef0477ba7a5bad46ec8849ce2ac6091f0137a171b0e8772686ea8f1706827686"
+    },
+    {
+      "path": "frontend/index.html",
+      "size_bytes": 19991,
+      "sha256": "fd04f84c9f433f400a476fa30b09a8cdd246935f0793b97ad7ed8da62aaadb94"
+    },
+    {
+      "path": "integration/api_contract.md",
+      "size_bytes": 1866,
+      "sha256": "8bb185b82bd6cb2cfad79798fc346e4c70d0fe46c87ef1feb37b0b6cc8c24b03"
+    },
+    {
+      "path": "integration/environment_template.env",
+      "size_bytes": 368,
+      "sha256": "55a99b0aa236182b41217e69042b1088d9c605617d35a2e8bf8ba6cc9440f847"
+    },
+    {
+      "path": "integration/integration_guide.md",
+      "size_bytes": 2842,
+      "sha256": "388c54c55c93cf71571624be5dec5ae329413921c388e6f3e4598f1d72b37d29"
+    },
+    {
+      "path": "frontend/css/style.css",
+      "size_bytes": 19288,
+      "sha256": "57593bd8c0328d98600553e4254b8d6c5412dec8f3af0d9b7dc0cdca011b26e6"
+    },
+    {
+      "path": "frontend/js/api.js",
+      "size_bytes": 2718,
+      "sha256": "94fbed17308617a0b848f087c45d463d483580021eedc582792e9a61fb5bdfed"
+    },
+    {
+      "path": "frontend/js/app.js",
+      "size_bytes": 20269,
+      "sha256": "a34bec5248647824ac27c4c14ac0eb87957624a8bebb401d062b7f2ddab7600f"
+    },
+    {
+      "path": "frontend/js/camera.js",
+      "size_bytes": 4214,
+      "sha256": "dc078a9c76940e026531df131c9b461b1b2539c8d9e1f6ef438b4346cc07e745"
+    },
+    {
+      "path": "backend/app/config.py",
+      "size_bytes": 1745,
+      "sha256": "5dfca4f5232413e86037067d4752dccae9c18de26e9806ee42dbbc7c40e14e4d"
+    },
+    {
+      "path": "backend/app/main.py",
+      "size_bytes": 3075,
+      "sha256": "82ba698c393d2a962b2c18952285f8ee61ce9db4c4d7ec585f331c5ae9aa23c4"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/uploads/scan_8890ac1c18f9.jpg",
+      "size_bytes": 1413,
+      "sha256": "89a922fae8a684e1960de0e6c30347e9ac995dd34658c84f31908f3d49f2e835"
+    },
+    {
+      "path": "backend/uploads/scan_ce13cbc478c1.jpg",
+      "size_bytes": 1413,
+      "sha256": "89a922fae8a684e1960de0e6c30347e9ac995dd34658c84f31908f3d49f2e835"
+    },
+    {
+      "path": "backend/app/routes/plant_health.py",
+      "size_bytes": 6354,
+      "sha256": "4a8a502df4a3586ff4e54b1c3d2b06a1a0ca0f76759b70f11e0b1933425d3b82"
+    },
+    {
+      "path": "backend/app/routes/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/schemas/plant_health.py",
+      "size_bytes": 1942,
+      "sha256": "545d7122f9fdc12543de8ba52078783d650424bcab859b727bc92766fc38114d"
+    },
+    {
+      "path": "backend/app/schemas/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/services/database_service.py",
+      "size_bytes": 9702,
+      "sha256": "1fb5e0b826f43adc624d6e2252394ce74242f9ba656ec0111b9dc1adcae0cba1"
+    },
+    {
+      "path": "backend/app/services/inference_service.py",
+      "size_bytes": 7946,
+      "sha256": "d6141b406d9e1bbd7e6f5ab66a528e47c99b0b1730eb9622e4c6f9d76b39bfed"
+    },
+    {
+      "path": "backend/app/services/recommendation_service.py",
+      "size_bytes": 23371,
+      "sha256": "2daebc6fe607d5a2e952ba25743baa3f89a6a3eb36faeb240135d8df7e52dc7b"
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/utils/image_utils.py",
+      "size_bytes": 2568,
+      "sha256": "1d881eeb9dfd7203bee2cdb2b863d7995cfd2e5083006292b80cb0fa383a21ea"
+    },
+    {
+      "path": "backend/app/utils/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/model/class_labels.json",
+      "size_bytes": 1977,
+      "sha256": "2033ca6d8293d3dbc6c896d3d4ae3ed4dab6e9c41e41df90c419a99a1e11856f"
+    },
+    {
+      "path": "artifacts/model/model_config.json",
+      "size_bytes": 356,
+      "sha256": "81625245566cfcc422ff4c2bb7d45145314fb2a039ac66dee1bebf58964a5aeb"
+    },
+    {
+      "path": "artifacts/model/model_version.json",
+      "size_bytes": 269,
+      "sha256": "ccf5f96a3f5a090c5e26a4fa3c7f6b2aca93a45c9d5796f94df7681dd74d4550"
+    },
+    {
+      "path": "artifacts/model/plant_health_model.keras",
+      "size_bytes": 28593480,
+      "sha256": "6360f9539dc646334bb5d1a39b4b9f459b6d564d88653dd3cbc35f5741d56079"
+    }
+  ]
+}

@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { fetchCrops, predictYield, type CropInfo } from "./api";
 import AnalyzePanel from "./AnalyzePanel";
 import Chart3D from "./Chart3D";
 import FarmMap from "./FarmMap";
-import TextMorph from "./TextMorph";
-import TiltedCarousel from "./TiltedCarousel";
-
-const YIELD_MORPH = ["AI Yield", "Predict yield", "Sentinel"];
+import { PageHeader } from "./SiteChrome";
 
 const PUNE = { lat: 18.5204, lon: 73.8567 };
 
 export default function YieldPage() {
+  const { t } = useTranslation();
   const [lat, setLat] = useState(PUNE.lat);
   const [lon, setLon] = useState(PUNE.lon);
   const [crops, setCrops] = useState<CropInfo[]>([]);
@@ -31,7 +30,7 @@ export default function YieldPage() {
 
   function gps() {
     if (!navigator.geolocation) {
-      setError("Geolocation is not supported.");
+      setError(t("errors.geoUnsupported"));
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -40,7 +39,7 @@ export default function YieldPage() {
         setLon(pos.coords.longitude);
         setError(null);
       },
-      (err) => setError(err.message),
+      () => setError(t("errors.locationDenied")),
       { enableHighAccuracy: true, timeout: 12000 }
     );
   }
@@ -59,90 +58,99 @@ export default function YieldPage() {
   }
 
   const sat = result?.satellite;
+  const selected = crops.find((c) => c.id === crop);
 
   return (
     <>
-      <TextMorph texts={YIELD_MORPH} className="hero-morph" />
-      <p className="hero-sub">Sentinel-2 + climate at this pin</p>
+      <PageHeader
+        kicker={t("yield.kicker")}
+        title={t("yield.title")}
+        text={t("yield.text")}
+      />
 
-      <div className="card">
-        <h2>Location</h2>
+      <section className="panel">
+        <h2>{t("yield.location")}</h2>
         <FarmMap lat={lat} lon={lon} onPick={(a, b) => { setLat(a); setLon(b); }} />
         <div className="grid2">
           <div>
-            <label>Latitude</label>
+            <label>{t("common.latitude")}</label>
             <input type="number" step="0.0001" value={lat} onChange={(e) => setLat(+e.target.value)} />
           </div>
           <div>
-            <label>Longitude</label>
+            <label>{t("common.longitude")}</label>
             <input type="number" step="0.0001" value={lon} onChange={(e) => setLon(+e.target.value)} />
           </div>
         </div>
-        <button className="btn secondary fx-slide" type="button" onClick={gps} style={{ marginTop: 10 }}>
-          Detect GPS
+        <button className="btn btn-ghost" type="button" onClick={gps}>
+          {t("common.gps")}
         </button>
-      </div>
+      </section>
 
-      <TiltedCarousel height={320}>
-        <div className="card">
-          <h2>Crop & season</h2>
-          <div className="chips">
-            {crops.map((c) => (
-              <button
-                type="button"
-                key={c.id}
-                className={crop === c.id ? "chip on fx-fill" : "chip fx-fill"}
-                onClick={() => {
-                  setCrop(c.id);
-                  if (c.season === "Rabi" || c.season === "Kharif") setSeason(c.season);
-                }}
-              >
-                {c.emoji} {c.id}
-              </button>
-            ))}
+      <section className="panel">
+        <h2>{t("yield.cropSeason")}</h2>
+        <div className="grid2">
+          <div>
+            <label>{t("yield.crop")}</label>
+            <select
+              value={crop}
+              onChange={(e) => {
+                const id = e.target.value;
+                setCrop(id);
+                const next = crops.find((c) => c.id === id);
+                if (next && (next.season === "Rabi" || next.season === "Kharif")) setSeason(next.season);
+              }}
+            >
+              {crops.map((c) => (
+                <option key={c.id} value={c.id}>{t(`crops.${c.id}`, { defaultValue: c.id })}</option>
+              ))}
+            </select>
           </div>
-          <div style={{ marginTop: 10 }}>
-            <label>Season window for satellite</label>
+          <div>
+            <label>{t("seasons.satellite")}</label>
             <select value={season} onChange={(e) => setSeason(e.target.value)}>
-              <option>Kharif</option>
-              <option>Rabi</option>
-              <option>Zaid</option>
+              <option value="Kharif">{t("seasons.Kharif")}</option>
+              <option value="Rabi">{t("seasons.Rabi")}</option>
+              <option value="Zaid">{t("seasons.Zaid")}</option>
             </select>
           </div>
         </div>
-        <div className="card">
-          <h2>How yield is scored</h2>
-          <p className="muted">
-            Sentinel-2 NDVI / EVI at this pin, plus climate. First lookup can take 30–60 seconds.
-            The number is a model estimate, not a weighed harvest.
-          </p>
-        </div>
-      </TiltedCarousel>
+        {selected && <p className="muted">{t(`cropInfo.${selected.id}`, { defaultValue: selected.info })}</p>}
+      </section>
 
-      <p className="muted">First Sentinel lookup can take 30–60 seconds.</p>
       {error && <p className="error">{error}</p>}
-      <button className="btn fx-raise" type="button" onClick={run} disabled={busy}>
-        {busy ? "Fetching satellite…" : "Predict yield"}
+      <button className="btn btn-block" type="button" onClick={run} disabled={busy || crops.length === 0}>
+        {busy ? t("yield.fetching") : t("yield.run")}
       </button>
 
       {result && (
-        <div className="result-box">
-          <div className="muted">Estimated yield</div>
-          <div className="result-crop">
-            {Math.round(result.yield_kg_ha).toLocaleString()} {result.unit}
-          </div>
-          <div className="result-conf">
-            80% interval {result.interval_80pct?.[0]} – {result.interval_80pct?.[1]}
+        <section className="result">
+          <p className="kicker">{t("yield.estimated")} · {t(`crops.${result.crop || crop}`, { defaultValue: result.crop || crop })}</p>
+          <h2>
+            {Math.round(result.yield_kg_ha).toLocaleString()} <span>{result.unit}</span>
+          </h2>
+          <div className="kpi-row">
+            <article>
+              <span>{t("yield.interval")}</span>
+              <strong>{result.interval_80pct?.[0]} – {result.interval_80pct?.[1]}</strong>
+            </article>
+            <article>
+              <span>{t("yield.season")}</span>
+              <strong>{t(`seasons.${result.season || season}`, { defaultValue: result.season || season })}</strong>
+            </article>
+            <article>
+              <span>{t("yield.ndvi")}</span>
+              <strong>{sat?.latest_ndvi ?? sat?.ndvi_mean ?? "—"}</strong>
+            </article>
           </div>
           <p className="muted">{result.disclaimer}</p>
           {sat && (
             <>
               <p className="muted">
-                NDVI {sat.latest_ndvi ?? sat.ndvi_mean} ({sat.source}
-                {sat.latest_date ? ` · ${sat.latest_date}` : ""})
-                <br />
-                {result.ndvi_interpretation}
-                {sat.note ? ` ${sat.note}` : ""}
+                {t("yield.source", {
+                  source: sat.source,
+                  date: sat.latest_date ? ` · ${sat.latest_date}` : "",
+                  note: `${result.ndvi_interpretation || ""}${sat.note ? ` ${sat.note}` : ""}`,
+                })}
               </p>
               {Array.isArray(sat.series) && sat.series.length > 0 && (
                 <Chart3D
@@ -179,7 +187,7 @@ export default function YieldPage() {
               />
             </>
           )}
-        </div>
+        </section>
       )}
     </>
   );

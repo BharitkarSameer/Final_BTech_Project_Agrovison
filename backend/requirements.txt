@@ -10,3 +10,6 @@ lightgbm>=4.0.0
 pystac-client>=0.7.0
 planetary-computer>=1.0.0
 python-dotenv>=1.0.0
+python-multipart>=0.0.9
+pillow>=10.0.0
+tensorflow>=2.16.0

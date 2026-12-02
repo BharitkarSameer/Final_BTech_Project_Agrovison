@@ -1,22 +1,20 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { autofill, PLAN_KEY, recommend, type Autofill } from "./api";
 import Chart3D from "./Chart3D";
 import FarmMap from "./FarmMap";
-import TextMorph from "./TextMorph";
-import TiltedCarousel from "./TiltedCarousel";
-
-const REC_MORPH = ["Recommend crop", "Crop AI", "Best crop"];
+import { PageHeader } from "./SiteChrome";
 
 const PUNE = { lat: 18.5204, lon: 73.8567 };
 
-function badge(src?: string) {
+function badge(src: string | undefined, label: string) {
   if (!src) return null;
-  const label = src === "api" ? "Live API" : src === "district" ? "District avg" : "Fallback";
   return <span className={`src ${src}`}>{label}</span>;
 }
 
 export default function Recommend() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [lat, setLat] = useState(PUNE.lat);
   const [lon, setLon] = useState(PUNE.lon);
@@ -31,7 +29,7 @@ export default function Recommend() {
     rainfall: 750,
   });
   const [sources, setSources] = useState<Record<string, string>>({});
-  const [note, setNote] = useState<string | null>(null);
+  const [fillMeta, setFillMeta] = useState<{ district?: string; km?: number | string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
@@ -47,10 +45,10 @@ export default function Recommend() {
       rainfall: data.rainfall,
     });
     setSources(data.sources || {});
-    setNote(
+    setFillMeta(
       data.district
-        ? `Nearest district: ${data.district} (~${data.district_distance_km ?? "?"} km). ${data.npk_meta?.note ?? ""}`
-        : data.npk_meta?.note ?? null
+        ? { district: data.district, km: data.district_distance_km ?? "?" }
+        : null
     );
   }
 
@@ -68,7 +66,7 @@ export default function Recommend() {
 
   function gps() {
     if (!navigator.geolocation) {
-      setError("Geolocation is not supported. Drop a pin on the map.");
+      setError(t("errors.geoUnsupported"));
       return;
     }
     setBusy(true);
@@ -89,7 +87,7 @@ export default function Recommend() {
       },
       (err) => {
         setBusy(false);
-        setError(err.message || "Location permission denied.");
+        setError(t("errors.locationDenied"));
       },
       { enableHighAccuracy: true, timeout: 12000 }
     );
@@ -122,19 +120,27 @@ export default function Recommend() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const note = fillMeta?.district
+    ? t("recommend.note", {
+        district: t(`districts.${fillMeta.district}`, { defaultValue: fillMeta.district }),
+        km: fillMeta.km ?? "?",
+      })
+    : null;
   const top = result?.recommendations?.[0];
+  const sourceLabel = (src?: string) =>
+    src === "api" ? t("common.live") : src === "district" ? t("common.districtAvg") : t("common.fallback");
 
   return (
     <>
-      <TextMorph texts={REC_MORPH} className="hero-morph" />
-      <p className="hero-sub">Live climate & soil maps</p>
+      <PageHeader
+        kicker={t("recommend.kicker")}
+        title={t("recommend.title")}
+        text={t("recommend.text")}
+      />
 
-      <div className="card">
-        <h2>Farm location</h2>
-        <p className="muted">
-          Tap the map or use GPS. Coverage: Pune, Nashik, Ahmednagar, Satara, Solapur, Sangli,
-          Kolhapur, Latur.
-        </p>
+      <section className="panel">
+        <h2>{t("recommend.location")}</h2>
+        <p className="muted">{t("common.coverage")}</p>
         <FarmMap
           lat={lat}
           lon={lon}
@@ -145,40 +151,40 @@ export default function Recommend() {
         />
         <div className="grid2">
           <div>
-            <label>Latitude</label>
+            <label>{t("common.latitude")}</label>
             <input type="number" step="0.0001" value={lat} onChange={(e) => setLat(+e.target.value)} />
           </div>
           <div>
-            <label>Longitude</label>
+            <label>{t("common.longitude")}</label>
             <input type="number" step="0.0001" value={lon} onChange={(e) => setLon(+e.target.value)} />
           </div>
         </div>
-        <div style={{ marginTop: 10 }}>
-          <label>Season (for NPK table)</label>
+        <div className="field">
+          <label>{t("seasons.label")}</label>
           <select value={season} onChange={(e) => setSeason(e.target.value)}>
-            <option>Kharif</option>
-            <option>Rabi</option>
-            <option>Zaid</option>
+            <option value="Kharif">{t("seasons.Kharif")}</option>
+            <option value="Rabi">{t("seasons.Rabi")}</option>
+            <option value="Zaid">{t("seasons.Zaid")}</option>
           </select>
         </div>
-        <div className="grid2" style={{ marginTop: 10 }}>
-          <button className="btn secondary fx-slide" type="button" onClick={gps} disabled={busy}>
-            Detect GPS
+        <div className="action-row">
+          <button className="btn btn-ghost" type="button" onClick={gps} disabled={busy}>
+            {t("common.gps")}
           </button>
-          <button className="btn fx-raise" type="button" onClick={fill} disabled={busy}>
-            {busy ? "Loading…" : "Auto-fill"}
+          <button className="btn" type="button" onClick={fill} disabled={busy}>
+            {busy ? t("common.loading") : t("recommend.autofill")}
           </button>
         </div>
-        {note && <p className="muted" style={{ marginTop: 8 }}>{note}</p>}
-      </div>
+        {note && <p className="muted">{note}</p>}
+      </section>
 
-      <TiltedCarousel height={280}>
-        <div className="card">
-          <h2>Soil nutrients {badge(sources.N)}</h2>
+      <div className="split">
+        <section className="panel">
+          <h2>{t("recommend.soil")} {badge(sources.N, sourceLabel(sources.N))}</h2>
           <div className="grid3">
             {(["N", "P", "K"] as const).map((k) => (
               <div key={k}>
-                <label>{k} kg/ha</label>
+                <label>{t(`recommend.${k.toLowerCase()}`)}</label>
                 <input
                   type="number"
                   value={fields[k]}
@@ -187,12 +193,12 @@ export default function Recommend() {
               </div>
             ))}
           </div>
-        </div>
-        <div className="card">
-          <h2>Climate {badge(sources.temperature)}</h2>
+        </section>
+        <section className="panel">
+          <h2>{t("recommend.climate")} {badge(sources.temperature, sourceLabel(sources.temperature))}</h2>
           <div className="grid2">
             <div>
-              <label>Temperature °C</label>
+              <label>{t("recommend.temp")}</label>
               <input
                 type="number"
                 value={fields.temperature}
@@ -200,7 +206,7 @@ export default function Recommend() {
               />
             </div>
             <div>
-              <label>Humidity %</label>
+              <label>{t("recommend.humidity")}</label>
               <input
                 type="number"
                 value={fields.humidity}
@@ -208,7 +214,7 @@ export default function Recommend() {
               />
             </div>
             <div>
-              <label>pH {badge(sources.ph)}</label>
+              <label>{t("recommend.ph")} {badge(sources.ph, sourceLabel(sources.ph))}</label>
               <input
                 type="number"
                 step="0.1"
@@ -217,7 +223,7 @@ export default function Recommend() {
               />
             </div>
             <div>
-              <label>Rainfall 12 months mm</label>
+              <label>{t("recommend.rain")}</label>
               <input
                 type="number"
                 value={fields.rainfall}
@@ -225,32 +231,34 @@ export default function Recommend() {
               />
             </div>
           </div>
-        </div>
-      </TiltedCarousel>
+        </section>
+      </div>
 
       {error && <p className="error">{error}</p>}
-      <button className="btn fx-raise" type="button" onClick={run} disabled={busy}>
-        Recommend best crop
+      <button className="btn btn-block" type="button" onClick={run} disabled={busy}>
+        {busy ? t("recommend.scoring") : t("recommend.run")}
       </button>
 
       {top && (
-        <div className="result-box">
-          <div style={{ fontSize: 42 }}>{top.emoji}</div>
-          <div className="muted">Recommended crop</div>
-          <div className="result-crop">{top.crop}</div>
-          <div className="result-conf">
-            {top.confidence_pct}% blend score · {top.season}
-          </div>
-          <p className="muted">{top.info}</p>
+        <section className="result">
+          <p className="kicker">{t("recommend.recommended")}</p>
+          <h2>{t(`crops.${top.crop}`, { defaultValue: top.crop })}</h2>
+          <p className="result-stat">
+            {t("recommend.score", {
+              pct: top.confidence_pct,
+              season: t(`seasons.${top.season}`, { defaultValue: top.season }),
+            })}
+          </p>
+          <p className="muted">{t(`cropInfo.${top.crop}`, { defaultValue: top.info })}</p>
           <Chart3D
             bars={result.recommendations.map((c: any) => ({
-              label: c.crop,
+              label: t(`crops.${c.crop}`, { defaultValue: c.crop }),
               value: c.confidence_pct,
             }))}
             unit="%"
           />
           <button
-            className="btn result-cta fx-raise"
+            className="btn"
             type="button"
             onClick={() =>
               navigate("/yields", {
@@ -265,9 +273,9 @@ export default function Recommend() {
               })
             }
           >
-            Predict yield for all {result.recommendations.length} crops
+            {t("recommend.compare", { count: result.recommendations.length })}
           </button>
-        </div>
+        </section>
       )}
     </>
   );

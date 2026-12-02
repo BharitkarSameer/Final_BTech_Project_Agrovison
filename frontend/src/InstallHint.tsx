@@ -1,24 +1,26 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function InstallHint() {
+  const { t } = useTranslation();
   const [hidden, setHidden] = useState(() => localStorage.getItem("hideInstall") === "1");
   if (hidden) return null;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   return (
-    <div className="install-banner">
-      <strong>Use it like an app.</strong>{" "}
-      {ios
-        ? "In Safari, tap Share → Add to Home Screen."
-        : "In Chrome, open the menu → Install app / Add to Home Screen."}
+    <div className="notice">
+      <p>
+        <strong>{t("install.title")}</strong>{" "}
+        {ios ? t("install.ios") : t("install.chrome")}
+      </p>
       <button
-        className="btn secondary fx-offset"
-        style={{ marginTop: 8 }}
+        type="button"
+        className="btn btn-ghost btn-sm"
         onClick={() => {
           localStorage.setItem("hideInstall", "1");
           setHidden(true);
         }}
       >
-        Got it
+        {t("install.dismiss")}
       </button>
     </div>
   );

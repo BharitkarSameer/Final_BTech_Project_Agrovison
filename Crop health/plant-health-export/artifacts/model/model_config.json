@@ -1,0 +1,16 @@
+{
+  "model_name": "PlantHealth_MobileNetV2",
+  "architecture": "MobileNetV2",
+  "input_shape": [
+    224,
+    224,
+    3
+  ],
+  "num_classes": 18,
+  "normalization": "mobilenet_v2.preprocess_input [-1, 1]",
+  "confidence_threshold": 0.6,
+  "initial_epochs": 4,
+  "finetune_epochs": 4,
+  "fine_tune_at_layer": 100,
+  "saved_format": "keras"
+}

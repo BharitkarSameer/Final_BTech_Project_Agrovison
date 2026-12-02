@@ -1,0 +1,8 @@
+{
+  "version": "v1.0.0-1795271856",
+  "trained_at": "2026-11-21T14:37:36Z",
+  "framework": "TensorFlow 2.20.0 / Keras 3.12.0",
+  "architecture": "MobileNetV2 (ImageNet Pretrained Transfer Learning)",
+  "classes_trained": 18,
+  "status": "trained_and_validated"
+}

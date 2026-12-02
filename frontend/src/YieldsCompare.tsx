@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { PLAN_KEY, predictYieldsBatch } from "./api";
 import AnalyzePanel from "./AnalyzePanel";
 import Chart3D from "./Chart3D";
-import TextMorph from "./TextMorph";
-import TiltedCarousel from "./TiltedCarousel";
-
-const PLAN_MORPH = ["Yield plan", "AI analysis", "All crops"];
+import { PageHeader } from "./SiteChrome";
 
 type Rec = { crop: string; confidence_pct: number; emoji?: string; season?: string; info?: string };
 
 export default function YieldsCompare() {
+  const { t } = useTranslation();
   const loc = useLocation();
   const [plan, setPlan] = useState<any>(null);
   const [busy, setBusy] = useState(false);
@@ -52,11 +51,12 @@ export default function YieldsCompare() {
   if (!plan) {
     return (
       <>
-        <TextMorph texts={PLAN_MORPH} className="hero-morph" />
-        <p className="muted">Run crop recommend first, then open yields for those crops.</p>
-        <Link className="btn fx-raise" to="/recommend">
-          Go to recommend
-        </Link>
+        <PageHeader
+          kicker={t("compare.kicker")}
+          title={t("compare.emptyTitle")}
+          text={t("compare.emptyText")}
+        />
+        <Link className="btn" to="/recommend">{t("compare.go")}</Link>
       </>
     );
   }
@@ -67,71 +67,76 @@ export default function YieldsCompare() {
 
   return (
     <>
-      <TextMorph texts={PLAN_MORPH} className="hero-morph" />
-      <p className="hero-sub">
-        {plan.district ? `${plan.district} · ` : ""}
-        {plan.lat?.toFixed(4)}, {plan.lon?.toFixed(4)} · {plan.season}
-      </p>
-      <p className="muted">
-        One Sentinel scene set is reused for every recommended crop. Then open AI analysis on each
-        card for fertiliser / IPM notes (needs LLM_API_KEY in `.env`).
-      </p>
+      <PageHeader
+        kicker={t("compare.kicker")}
+        title={t("compare.title")}
+        text={t("compare.text", {
+          where: plan.district ? `${t(`districts.${plan.district}`, { defaultValue: plan.district })} · ` : "",
+          lat: Number(plan.lat).toFixed(4),
+          lon: Number(plan.lon).toFixed(4),
+          season: t(`seasons.${plan.season}`, { defaultValue: plan.season }),
+        })}
+      />
+      <p className="muted">{t("compare.hint")}</p>
 
-      {busy && <p className="muted">Fetching satellite + scoring {recs.length} crops… this can take a minute.</p>}
+      {busy && <p className="status">{t("compare.busy", { count: recs.length })}</p>}
       {error && <p className="error">{error}</p>}
 
       {yields.length > 0 && (
-        <TiltedCarousel height={520}>
-          <div className="card">
-            <h2>Yield comparison</h2>
+        <>
+          <section className="panel">
+            <h2>{t("compare.chartTitle")}</h2>
             <Chart3D
               bars={yields.map((y: any) => ({
-                label: y.crop,
+                label: t(`crops.${y.crop}`, { defaultValue: y.crop }),
                 value: y.yield_kg_ha,
               }))}
+              unit=" kg/ha"
             />
+          </section>
+          <div className="result-grid">
+            {yields.map((y: any) => {
+              const rec = recs.find((r) => r.crop === y.crop);
+              return (
+                <article className="panel" key={y.crop}>
+                  <div className="panel-top">
+                    <h2>{t(`crops.${y.crop}`, { defaultValue: y.crop })}</h2>
+                    {rec ? <span className="src api">{t("compare.suit", { pct: rec.confidence_pct })}</span> : null}
+                  </div>
+                  <p className="result-stat">
+                    {Math.round(y.yield_kg_ha).toLocaleString()} {y.unit}
+                  </p>
+                  <p className="muted">
+                    {t("yield.interval")} {y.interval_80pct?.[0]} – {y.interval_80pct?.[1]} · {t(`seasons.${y.season}`, { defaultValue: y.season })}
+                  </p>
+                  <AnalyzePanel
+                    context={{
+                      lat: plan.lat,
+                      lon: plan.lon,
+                      district: plan.district,
+                      crop: y.crop,
+                      season: y.season,
+                      yield_kg_ha: y.yield_kg_ha,
+                      interval_80pct: y.interval_80pct,
+                      confidence_pct: rec?.confidence_pct,
+                      N: fields.N,
+                      P: fields.P,
+                      K: fields.K,
+                      ph: fields.ph,
+                      temperature: fields.temperature,
+                      humidity: fields.humidity,
+                      rainfall: fields.rainfall,
+                      ndvi: y.satellite?.latest_ndvi ?? y.satellite?.ndvi_mean,
+                      ndvi_interpretation: y.ndvi_interpretation,
+                      climate: y.climate,
+                      soil: y.soil,
+                    }}
+                  />
+                </article>
+              );
+            })}
           </div>
-          {yields.map((y: any) => {
-            const rec = recs.find((r) => r.crop === y.crop);
-            return (
-              <div className="card yield-card" key={y.crop}>
-                <h2>
-                  {rec?.emoji || "🌱"} {y.crop}{" "}
-                  {rec ? <span className="src api">{rec.confidence_pct}% suit</span> : null}
-                </h2>
-                <p className="result-crop" style={{ fontSize: "1.6rem", margin: "0.2rem 0" }}>
-                  {Math.round(y.yield_kg_ha).toLocaleString()} {y.unit}
-                </p>
-                <p className="muted">
-                  80% interval {y.interval_80pct?.[0]} – {y.interval_80pct?.[1]} · {y.season}
-                </p>
-                <AnalyzePanel
-                  context={{
-                    lat: plan.lat,
-                    lon: plan.lon,
-                    district: plan.district,
-                    crop: y.crop,
-                    season: y.season,
-                    yield_kg_ha: y.yield_kg_ha,
-                    interval_80pct: y.interval_80pct,
-                    confidence_pct: rec?.confidence_pct,
-                    N: fields.N,
-                    P: fields.P,
-                    K: fields.K,
-                    ph: fields.ph,
-                    temperature: fields.temperature,
-                    humidity: fields.humidity,
-                    rainfall: fields.rainfall,
-                    ndvi: y.satellite?.latest_ndvi ?? y.satellite?.ndvi_mean,
-                    ndvi_interpretation: y.ndvi_interpretation,
-                    climate: y.climate,
-                    soil: y.soil,
-                  }}
-                />
-              </div>
-            );
-          })}
-        </TiltedCarousel>
+        </>
       )}
     </>
   );
