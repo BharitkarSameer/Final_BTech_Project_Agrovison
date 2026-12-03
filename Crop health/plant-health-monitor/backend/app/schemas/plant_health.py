@@ -26,6 +26,8 @@ class AnalysisResponse(BaseModel):
     confidence_threshold: float
     explanation: str
     crop_match_warning: Optional[str] = None
+    looks_like: Optional[str] = None
+    source: Optional[Dict[str, str]] = None
     top_candidates: List[CandidatePrediction] = []
     symptoms: List[str] = []
     causes: Optional[str] = None

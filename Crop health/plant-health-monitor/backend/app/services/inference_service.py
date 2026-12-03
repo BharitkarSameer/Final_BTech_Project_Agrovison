@@ -142,6 +142,15 @@ class PlantHealthInferenceService:
         # 3. Predict probabilities
         predictions = self.model(preprocessed, training=False).numpy()[0]
 
+        # When the farmer picked a crop this model knows, only compare the conditions of that crop.
+        # If the photo clearly looks like another crop, say so as well.
+        crops = [parse_class_string(c)["crop"] for c in self.class_names]
+        looks_like = crops[int(np.argmax(predictions))] if float(np.max(predictions)) >= settings.CONFIDENCE_THRESHOLD else None
+        picked = np.array([c == crop_hint for c in crops])
+        if picked.any():
+            predictions = np.where(picked, predictions, 0.0)
+            predictions = predictions / max(float(predictions.sum()), 1e-9)
+
         # Top prediction
         top_idx = int(np.argmax(predictions))
         top_confidence = float(predictions[top_idx])
@@ -151,7 +160,7 @@ class PlantHealthInferenceService:
         parsed = parse_class_string(raw_class_name)
 
         # All top probabilities for transparency
-        top_indices = np.argsort(predictions)[::-1][:3]
+        top_indices = [i for i in np.argsort(predictions)[::-1][:3] if predictions[i] > 0]
         top_candidates = []
         for idx in top_indices:
             p = parse_class_string(self.class_names[idx])
@@ -185,7 +194,10 @@ class PlantHealthInferenceService:
 
         # 5. Crop hint consistency check
         crop_match_warning = None
-        if crop_hint and crop_hint.lower() not in crop.lower() and crop.lower() not in crop_hint.lower():
+        if picked.any():
+            if looks_like and looks_like != crop_hint:
+                crop_match_warning = f"Selected crop was '{crop_hint}', but model detected visual features resembling '{looks_like}'."
+        elif crop_hint and crop_hint.lower() not in crop.lower() and crop.lower() not in crop_hint.lower():
             crop_match_warning = f"Selected crop was '{crop_hint}', but model detected visual features resembling '{crop}'."
 
         # 6. Retrieve verified agricultural recommendations
@@ -201,6 +213,7 @@ class PlantHealthInferenceService:
             "confidence_threshold": settings.CONFIDENCE_THRESHOLD * 100.0,
             "explanation": explanation,
             "crop_match_warning": crop_match_warning,
+            "looks_like": (looks_like if picked.any() else crop) if crop_match_warning else None,
             "top_candidates": top_candidates,
             "symptoms": advisory["symptoms"],
             "causes": advisory["causes"],

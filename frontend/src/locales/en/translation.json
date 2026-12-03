@@ -320,7 +320,13 @@
       }
     },
     "farmSources": "Prices, doses and dates",
-    "farmSourcesText": "These were typed in by hand from the documents below. My farm shows the page beside each dose."
+    "farmSourcesText": "These were typed in by hand from the documents below. My farm shows the page beside each dose.",
+    "leafTitle": "How the leaf scan was tested",
+    "leafText": "Cotton and sugarcane have their own model. We removed copies of photos, kept shots taken together on one side, and tested on photos that were not used for training. They still come from the same photo sets, so a new field can give worse results.",
+    "leafOther": "We also scanned 297 photos of other plants as if they were cotton or sugarcane. It refused 292 of them.",
+    "leafOtherUse": "Other plants, to learn what is not cotton or sugarcane",
+    "leafResized": "We made the photos smaller and cropped them. Their authors did not check or approve this website.",
+    "leafOlderUse": "The other five crops, and other plants"
   },
   "analyze": {
     "title": "Growing notes",
@@ -409,17 +415,17 @@
   },
   "health": {
     "title": "Read a leaf photograph",
-    "text": "One leaf, in daylight. The model covers apple, maize, bell pepper, potato, and tomato.",
+    "text": "One leaf, in daylight. It knows cotton, sugarcane, tomato, potato, maize, apple and bell pepper.",
     "scan": "Scan a leaf",
-    "help": "Photograph one leaf in daylight. The model knows apple, maize, bell pepper, potato, and tomato.",
+    "help": "Pick your crop, then photograph one leaf in daylight so that it fills the picture.",
     "modelMissing": "The leaf model is not loaded. Scans will fail until the model file is available.",
     "empty": "No photo yet",
     "previewAlt": "Leaf selected for analysis",
     "camera": "Open camera",
     "capture": "Capture",
     "upload": "Upload photo",
-    "hint": "Crop hint (optional)",
-    "auto": "Auto",
+    "hint": "Which crop is it?",
+    "auto": "Not sure",
     "reading": "Reading the leaf…",
     "analyze": "Analyze health",
     "badFile": "Choose a JPEG, PNG, or WEBP photo of a leaf.",
@@ -440,7 +446,7 @@
       "Diseased": "Diseased",
       "Uncertain": "Uncertain"
     },
-    "experimental": "Early trial. We tested it on 55 photos taken in fields. It gave a clear answer for half of them. Those answers were nearly always right about sick or healthy, but named the right disease only about half the time. Few of the photos showed healthy leaves, so be careful with a healthy result.",
+    "experimental": "This is a trial. It tells sick leaves from healthy ones better than it names the disease. Pick a crop to see how it did in our tests.",
     "verdict": {
       "Healthy": "This leaf looks healthy",
       "Diseased": "This leaf looks sick",
@@ -449,18 +455,28 @@
     "say": {
       "Healthy": "We saw no sign of disease in this photo. Keep checking the plants, because a photo can miss early disease.",
       "Diseased": "The photo alone cannot settle which disease it is. These are the closest matches:",
-      "Uncertain": "Try again with one leaf that fills the picture, in daylight and in focus. Photos of crops other than the five listed cannot be read."
+      "Uncertain": "Try again with one leaf that fills the picture, in daylight and in focus. Crops that are not in the list cannot be read."
     },
     "officer": "Before you spray or buy anything, show the leaf to your Krishi Vigyan Kendra or agriculture officer.",
     "about": "Read about the closest match: {{disease}}",
-    "kept": "Photos you scan are stored on our server so this list can show them. Remove deletes a scan."
+    "kept": "Photos you scan are stored on our server so this list can show them. Remove deletes a scan.",
+    "pickCrop": "Pick the crop for a better answer. “Not sure” only works for tomato, potato, maize, apple and bell pepper.",
+    "notThisCrop": "This photo does not look like {{selected}}. Check the crop you picked, or take a closer photo of one leaf.",
+    "source": "Advice taken from:",
+    "tested": {
+      "Sugarcane": "Tested on 496 sugarcane photos it had not seen. It named the right condition in 469 (95%). It misses some mosaic and calls it healthy. The photos come from Maharashtra.",
+      "Cotton": "Tested on 450 cotton photos it had not seen. It named the right condition in 397 (88%). It often mixes up jassid damage and leaf reddening, and it is less sure about healthy leaves. The photos come from one research field in Bangladesh, so it may do worse in your field.",
+      "older": "Tested on 55 field photos of these five crops. When the crop was picked, it gave a clear answer for 44, and 41 of those were right about sick or healthy. It named the right disease for only 22 of the 37 sick leaves it was clear about."
+    }
   },
   "plants": {
     "Apple": "Apple",
     "Corn (Maize)": "Maize",
     "Bell Pepper": "Bell pepper",
     "Potato": "Potato",
-    "Tomato": "Tomato"
+    "Tomato": "Tomato",
+    "Cotton": "Cotton",
+    "Sugarcane": "Sugarcane"
   },
   "install": {
     "title": "Install on a phone.",

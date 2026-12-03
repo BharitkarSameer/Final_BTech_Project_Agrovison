@@ -18,6 +18,7 @@ from ..schemas.plant_health import (
     DeleteResponse,
     HealthCheckResponse
 )
+from ..services.field_crop_service import CROPS as FIELD_CROPS, field_crop_service
 from ..services.inference_service import inference_service
 from ..services.database_service import database_service
 from ..utils.image_utils import save_uploaded_image
@@ -52,7 +53,8 @@ async def analyze_plant_image(
     4. Enriches with ICAR-compliant agricultural management recommendations.
     5. Stores scan record in database and saves image reference.
     """
-    if not inference_service.is_ready():
+    service = field_crop_service if crop in FIELD_CROPS else inference_service
+    if not service.is_ready():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Plant health model is not loaded or ready. Verify model artifact exists."
@@ -66,7 +68,7 @@ async def analyze_plant_image(
 
     # Execute inference
     try:
-        prediction = inference_service.predict(contents, crop_hint=crop)
+        prediction = service.predict(contents, crop)
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:

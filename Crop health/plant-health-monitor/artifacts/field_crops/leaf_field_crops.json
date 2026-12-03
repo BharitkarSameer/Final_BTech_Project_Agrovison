@@ -1,0 +1,76 @@
+{
+ "version": "field-crops-2026-12-03",
+ "net": "efficientnet_b0",
+ "size": 256,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "softening": 0.75,
+ "classes": [
+  {
+   "crop": "cotton",
+   "label": "Bacterial blight"
+  },
+  {
+   "crop": "cotton",
+   "label": "Healthy"
+  },
+  {
+   "crop": "cotton",
+   "label": "Jassid damage"
+  },
+  {
+   "crop": "cotton",
+   "label": "Leaf curl virus"
+  },
+  {
+   "crop": "cotton",
+   "label": "Leaf reddening"
+  },
+  {
+   "crop": "cotton",
+   "label": "Variegation"
+  },
+  {
+   "crop": "cotton",
+   "label": "Weedkiller damage"
+  },
+  {
+   "crop": "other",
+   "label": "Other plant"
+  },
+  {
+   "crop": "sugarcane",
+   "label": "Healthy"
+  },
+  {
+   "crop": "sugarcane",
+   "label": "Mosaic"
+  },
+  {
+   "crop": "sugarcane",
+   "label": "Red rot"
+  },
+  {
+   "crop": "sugarcane",
+   "label": "Rust"
+  },
+  {
+   "crop": "sugarcane",
+   "label": "Yellow leaf"
+  }
+ ],
+ "photos": {
+  "train": 2724,
+  "tune": 648,
+  "test": 946
+ },
+ "other_plants": 960
+}

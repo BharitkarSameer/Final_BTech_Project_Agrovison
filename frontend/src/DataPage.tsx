@@ -21,6 +21,15 @@ const SOURCE_USE: Record<string, string> = {
   boundaries: "map",
 };
 
+/** Photos the leaf scan learned from. CC BY 4.0 asks for this credit. */
+const LEAF_PHOTOS = [
+  { crop: "Sugarcane", title: "Sugarcane Leaf Disease Dataset", by: "S. Daphal, S. Koli, Savitribai Phule Pune University, 2022", url: "https://doi.org/10.17632/9424skmnrk.1" },
+  { crop: "Cotton", title: "SAR-CLD-2024: A Comprehensive Dataset for Cotton Leaf Disease Detection", by: "P. Bishshash, M. A. S. Nirob, M. H. Shikder, A. Sarower, Daffodil International University, 2024", url: "https://doi.org/10.17632/b3jy2p6k8w.2" },
+  { crop: "", title: "MH-SoyaHealthVision", by: "S. Shinde, V. Attar, COEP Technological University, 2024", url: "https://doi.org/10.17632/hkbgh5s3b7.1" },
+  { crop: "older", title: "PlantDoc", by: "D. Singh, N. Jain, P. Jain, P. Kayal, S. Kumawat, N. Batra, 2020", url: "https://github.com/pratikkayal/PlantDoc-Dataset" },
+  { crop: "older", title: "PlantVillage", by: "D. Hughes, M. Salathé, Penn State and EPFL, 2015", url: "https://github.com/spMohanty/PlantVillage-Dataset", sa: true },
+];
+
 export default function DataPage() {
   const { t } = useTranslation();
   const [a, setA] = useState<About | null>(null);
@@ -138,6 +147,31 @@ function Body({ a }: { a: About }) {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="panel">
+        <h2>{t("data.leafTitle")}</h2>
+        <p>{t("data.leafText")}</p>
+        <ul className="limits">
+          {["Sugarcane", "Cotton"].map((c) => (
+            <li key={c}>
+              <strong>{t(`plants.${c}`)}.</strong> {t(`health.tested.${c}`)}
+            </li>
+          ))}
+        </ul>
+        <p>{t("data.leafOther")}</p>
+        <ul className="sources">
+          {LEAF_PHOTOS.map((s) => (
+            <li key={s.url}>
+              <strong>{s.crop === "older" ? t("data.leafOlderUse") : s.crop ? t(`plants.${s.crop}`) : t("data.leafOtherUse")}</strong>
+              <a href={s.url} target="_blank" rel="noreferrer" lang="en">{s.title}</a>
+              <span lang="en">
+                {s.by} · <a href={`https://creativecommons.org/licenses/${s.sa ? "by-sa" : "by"}/4.0/`} target="_blank" rel="noreferrer">{s.sa ? "CC BY-SA 4.0" : "CC BY 4.0"}</a>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="muted small">{t("data.leafResized")}</p>
       </section>
 
       <section className="panel">

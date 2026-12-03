@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { normalizeLang, type Lang } from "./i18n";
+import { fieldLeafText } from "./fieldLeafText";
 
 /** English guide lines, shown in Hindi or Marathi. The diagnosis keys stay English. */
 const leafHi: Record<string, string> = {
@@ -843,6 +844,7 @@ export function useLeafText() {
     const table = TABLES[lang];
     if (!table) return text;
     if (table[text]) return table[text];
+    if (fieldLeafText[text]) return fieldLeafText[text][lang === "hi" ? 0 : 1];
     const observed = text.match(OBSERVED);
     if (observed) {
       const name = table[observed[1]] || observed[1];

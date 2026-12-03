@@ -1,0 +1,136 @@
+{
+ "version": "field-crops-2026-12-03",
+ "sure": 0.8,
+ "crops": {
+  "Sugarcane": {
+   "photos": 496,
+   "healthy": 102,
+   "healthy_right": 94,
+   "healthy_unsure": 4,
+   "sick": 394,
+   "sick_right": 377,
+   "named_first": 365,
+   "named_listed": 375,
+   "said_sick": 377,
+   "sick_unsure": 13,
+   "right_condition": 469,
+   "by_condition": {
+    "Healthy": {
+     "photos": 102,
+     "right": 98,
+     "mistaken_for": {
+      "Mosaic": 3,
+      "Yellow leaf": 1
+     }
+    },
+    "Mosaic": {
+     "photos": 81,
+     "right": 67,
+     "mistaken_for": {
+      "Healthy": 11,
+      "Yellow leaf": 2
+     }
+    },
+    "Red rot": {
+     "photos": 111,
+     "right": 109,
+     "mistaken_for": {
+      "Rust": 2
+     }
+    },
+    "Rust": {
+     "photos": 96,
+     "right": 95,
+     "mistaken_for": {
+      "Red rot": 1
+     }
+    },
+    "Yellow leaf": {
+     "photos": 106,
+     "right": 100,
+     "mistaken_for": {
+      "Rust": 4,
+      "Mosaic": 1
+     }
+    }
+   },
+   "other_plants": {
+    "known_plants": 278,
+    "known_plants_refused": 273,
+    "new_plant": 19,
+    "new_plant_refused": 19
+   }
+  },
+  "Cotton": {
+   "photos": 450,
+   "sick": 396,
+   "sick_right": 381,
+   "named_first": 343,
+   "named_listed": 355,
+   "said_sick": 381,
+   "sick_unsure": 15,
+   "healthy": 54,
+   "healthy_right": 39,
+   "healthy_unsure": 10,
+   "right_condition": 397,
+   "by_condition": {
+    "Bacterial blight": {
+     "photos": 51,
+     "right": 47,
+     "mistaken_for": {
+      "Leaf reddening": 4
+     }
+    },
+    "Healthy": {
+     "photos": 54,
+     "right": 46,
+     "mistaken_for": {
+      "Jassid damage": 5,
+      "Leaf curl virus": 3
+     }
+    },
+    "Jassid damage": {
+     "photos": 47,
+     "right": 21,
+     "mistaken_for": {
+      "Leaf reddening": 16,
+      "Healthy": 5
+     }
+    },
+    "Leaf curl virus": {
+     "photos": 92,
+     "right": 84,
+     "mistaken_for": {
+      "Bacterial blight": 3,
+      "Jassid damage": 3
+     }
+    },
+    "Leaf reddening": {
+     "photos": 124,
+     "right": 118,
+     "mistaken_for": {
+      "Jassid damage": 6
+     }
+    },
+    "Variegation": {
+     "photos": 25,
+     "right": 24,
+     "mistaken_for": {
+      "Leaf reddening": 1
+     }
+    },
+    "Weedkiller damage": {
+     "photos": 57,
+     "right": 57,
+     "mistaken_for": {}
+    }
+   },
+   "other_plants": {
+    "known_plants": 278,
+    "known_plants_refused": 273,
+    "new_plant": 19,
+    "new_plant_refused": 19
+   }
+  }
+ }
+}

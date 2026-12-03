@@ -17,7 +17,8 @@ type Props = {
 };
 
 const PARTS = ["now", "money", "feed", "dates", "field"];
-const LEAF_CROPS = ["maize", "tomato", "potato"];
+/** Crop on this page: crop name on the leaf scan page. */
+const LEAF_CROPS: Record<string, string> = { maize: "Corn (Maize)", tomato: "Tomato", potato: "Potato", cotton: "Cotton", sugarcane: "Sugarcane" };
 const THREE = ["low", "mid", "high"] as const;
 
 export default function FarmResults(p: Props) {
@@ -48,8 +49,8 @@ export default function FarmResults(p: Props) {
           <AnalyzePanel context={body} k="farmPlan" send={farmNotes} />
         </section>
       )}
-      {LEAF_CROPS.includes(r.crop) && (
-        <p className="notice-line">{t("farm.leaf")} <Link to="/health">{t("home.leafLink")}</Link></p>
+      {LEAF_CROPS[r.crop] && (
+        <p className="notice-line">{t("farm.leaf")} <Link to={`/health?crop=${encodeURIComponent(LEAF_CROPS[r.crop])}`}>{t("home.leafLink")}</Link></p>
       )}
     </div>
   );

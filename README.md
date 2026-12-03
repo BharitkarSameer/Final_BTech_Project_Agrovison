@@ -53,7 +53,7 @@ Copy `.env.example` to `.env`, add a key from [Google AI Studio](https://aistudi
 - In tests on 7,989 past harvests the typical error was 26.5%. In the 2015-16 drought only 37% of harvests fell inside the range shown.
 - The ten fruit, vegetable and spice crops use a Maharashtra average, because no recent district yield is published.
 - Weather, map pictures, the satellite check and the AI plan use outside services and need the internet. Everything else runs on this server alone.
-- The leaf scan is a trial. On 55 field photos it told sick from healthy well, but named the right disease only about half the time.
+- The leaf scan is a trial. For cotton and sugarcane it named the right condition in 88% of 450 and 95% of 496 photos it had not seen. Those photos come from the same sets it learned from, and the cotton ones from Bangladesh, so a new field can give worse results. For tomato, potato, maize, apple and bell pepper it tells sick from healthy well on 55 field photos, but names the right disease only about half the time.
 
 **Privacy.** My farm answers are saved only in the browser. The server uses them to work out the plan and does not store them. Field corners are used to read the satellite image and are not stored. Map pictures come from Esri. The AI plan sends the farm figures, without name or position, to Google Gemini. Leaf photos are stored on the server until removed, and there is no login.
 
@@ -88,5 +88,9 @@ python -m pipeline.check_leaf
 ```powershell
 python docs/make_report.py
 ```
+
+## Train the cotton and sugarcane leaf model again
+
+The photos and the training tools are not in the repository. The photo download is about 6.5 GB and keeps under 1 GB. Training needs an NVIDIA graphics card and its own environment (`.venv`) with the CUDA build of `torch` and `torchvision`, plus `onnx`. Run `python -m pipeline.leaf_photos` first, then `leaf_split`, `leaf_train --save` and `leaf_test`. Each script explains itself at the top. The published model was trained for 10 rounds and then 4 more with photos of other plants.
 
 The report takes its test results and coverage from the product file. Its screenshots are in `docs/report_figures/` and are replaced by hand.

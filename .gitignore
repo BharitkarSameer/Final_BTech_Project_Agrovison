@@ -8,3 +8,5 @@ frontend/dist/
 *.egg-info/
 .mypy_cache/
 .env
+# Leaf photos for training: made again by python -m pipeline.leaf_photos
+leaf_photos/

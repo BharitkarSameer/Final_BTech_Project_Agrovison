@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import {
   analyzePlant,
   deletePlantScan,
@@ -11,7 +12,9 @@ import {
 import { useLeafText } from "./leafCopy";
 import { PageHeader } from "./SiteChrome";
 
-const CROP_HINTS = ["", "Tomato", "Potato", "Corn (Maize)", "Apple", "Bell Pepper"];
+/** Cotton and sugarcane have their own model, which only works when the farmer picks the crop. */
+const FIELD_CROPS = ["Cotton", "Sugarcane"];
+const CROP_HINTS = ["", ...FIELD_CROPS, "Tomato", "Potato", "Corn (Maize)", "Apple", "Bell Pepper"];
 
 function statusClass(status: string) {
   const key = status.toLowerCase();
@@ -27,7 +30,8 @@ export default function Health() {
   const streamRef = useRef<MediaStream | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [crop, setCrop] = useState("");
+  const [params] = useSearchParams();
+  const [crop, setCrop] = useState(() => CROP_HINTS.find((c) => c === params.get("crop")) ?? "");
   const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<Blob | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
@@ -207,12 +211,17 @@ export default function Health() {
               type="button"
               key={name || "auto"}
               className={crop === name ? "chip on" : "chip"}
-              onClick={() => setCrop(name)}
+              onClick={() => {
+                setCrop(name);
+                setResult(null);
+              }}
             >
               {name ? t(`plants.${name}`, { defaultValue: name }) : t("health.auto")}
             </button>
           ))}
         </div>
+
+        <p className="muted small">{t(FIELD_CROPS.includes(crop) ? `health.tested.${crop}` : crop ? "health.tested.older" : "health.pickCrop")}</p>
 
         <button className="btn btn-block" type="button" disabled={busy || !file} onClick={analyze}>
           {busy ? t("health.reading") : t("health.analyze")}
@@ -236,10 +245,12 @@ export default function Health() {
           )}
           {result.crop_match_warning && crop && (
             <p className="error">
-              {t("health.cropMismatch", {
-                selected: t(`plants.${crop}`, { defaultValue: crop }),
-                detected: t(`plants.${result.crop}`, { defaultValue: result.crop }),
-              })}
+              {result.looks_like
+                ? t("health.cropMismatch", {
+                    selected: t(`plants.${crop}`, { defaultValue: crop }),
+                    detected: t(`plants.${result.looks_like}`, { defaultValue: result.looks_like }),
+                  })
+                : t("health.notThisCrop", { selected: t(`plants.${crop}`, { defaultValue: crop }) })}
             </p>
           )}
           {result.health_status !== "Healthy" && <p className="notice-line">{t("health.officer")}</p>}
@@ -256,6 +267,11 @@ export default function Health() {
               <Advice title={t("health.prevention")} items={result.preventive_measures} tx={tx} />
               <Advice title={t("health.management")} items={result.management_practices} tx={tx} />
               <Advice title={t("health.next")} items={result.next_steps} tx={tx} />
+              {result.source && (
+                <p className="muted small">
+                  {t("health.source")} <a href={result.source.url} target="_blank" rel="noreferrer">{result.source.name}</a>
+                </p>
+              )}
             </details>
           )}
           <p className="muted small">{t("health.model", { version: result.model_version })}</p>

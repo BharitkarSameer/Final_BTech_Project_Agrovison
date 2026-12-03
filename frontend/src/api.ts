@@ -296,6 +296,8 @@ export type PlantScan = {
   confidence_threshold?: number;
   explanation: string;
   crop_match_warning?: string | null;
+  looks_like?: string | null;
+  source?: { name: string; url: string } | null;
   top_candidates: PlantCandidate[];
   symptoms: string[];
   causes?: string | null;
