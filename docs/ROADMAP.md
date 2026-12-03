@@ -24,7 +24,7 @@
 | M4 | District flow on the website | District, season and water source in; ranked crops with yield range and history out | Done |
 | M5 | Data and limits page | Sources, coverage, measured error and known gaps visible inside the product | Done |
 | M6 | English, Hindi, Marathi | Whole new flow works in all three | Done; wording still needs a check by native speakers |
-| M7 | Automated checks | API and data tests pass; flow checked in a browser at phone and laptop width | Done: 44 tests, including My farm |
+| M7 | Automated checks | API and data tests pass; flow checked in a browser at phone and laptop width | Done: 72 tests, including the features added later |
 | M8 | Project report (Word) | Test results and coverage in it come from the file the website uses | Done |
 
 ## Stretch, only after every must-have passes
@@ -49,12 +49,28 @@ Added after the MVP was judged correct but too general. The district pages stay 
 | F6 | My field from space | Built. Greenness against nearby farmland. It is not a yield prediction |
 | F7 | Honest leaf scan | Built. Sick, healthy or not sure, with possible causes instead of one name |
 
+## Third step: from a plan to a helper
+
+| # | Feature | Outcome |
+|---|---|---|
+| H1 | Field by latitude and longitude | Built. Type or paste a point, then mark a square of the farm's size |
+| H2 | Mandi price beside the government price | Built. The farmer enters the price. The site links to the official page and does not copy it |
+| H3 | Compare two or three crops | Built. Same calculation as the plan, which does not change unless asked |
+| H4 | Leaf scan for cotton and sugarcane | Built. Right condition on 95% of 496 sugarcane and 88% of 450 cotton test photos. Still a trial in real fields |
+| H5 | Patches that are weak every year | Built. 64% of marked patches were weak again later, against 24% of all patches |
+| H6 | Pale leaves | Built. 67% of marked patches were pale again, against 10% of all patches. It is not a nitrogen test |
+| H7 | Soil moisture, and a warning when the marked land is not farmland | Built. Soil moisture is for the area and comes from a weather model |
+| H8 | Schemes and state farm news | Built. Nine schemes, to be checked again before each season |
+| H9 | Voice and text helper in three languages | Built. Not yet tried with real farmers' voices. The microphone needs HTTPS on a phone |
+| H10 | New design | Built for phone and laptop |
+| H11 | Full project report | Done, with screenshots, sources, methods and test results |
+
 ## Deliberately deferred
 
 - A tested farm-level yield model. It needs field boundaries, sowing dates and crop-cut measurements.
 - Deep learning on satellite images.
-- Ranking crops by profit. It needs a maintained market price feed. Government cost data stops at 2021-22.
-- Retraining the leaf-photo model. It needs many more field photos.
+- Ranking every crop by profit. It needs a maintained market price feed. Government cost data stops at 2021-22. Farmers can compare two or three crops with their own prices and costs.
+- Soybean in the leaf scan. The photos are ready, but the model is not trained.
 - Accounts, notifications and full offline use. Crop lists already opened can be seen again offline.
 
 ## Schedule

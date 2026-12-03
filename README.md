@@ -74,7 +74,7 @@ Copy `.env.example` to `.env`, add a key from [Google AI Studio](https://aistudi
 | `data/product/` | The data file behind the district pages |
 | `pipeline/` | Scripts that download, test and build the data |
 | `tests/` | Automated checks |
-| `docs/` | Report, roadmap and the script that builds the report |
+| `docs/` | Report, roadmap and the scripts that build the report |
 | `Crop health/` | Leaf scan model |
 | `legacy/` | First version, kept for reference and not loaded |
 
@@ -97,4 +97,4 @@ python docs/make_report.py
 
 The photos and the training tools are not in the repository. The photo download is about 6.5 GB and keeps under 1 GB. Training needs an NVIDIA graphics card and its own environment (`.venv`) with the CUDA build of `torch` and `torchvision`, plus `onnx`. Run `python -m pipeline.leaf_photos` first, then `leaf_split`, `leaf_train --save` and `leaf_test`. Each script explains itself at the top. The published model was trained for 10 rounds and then 4 more with photos of other plants.
 
-The report takes its test results and coverage from the product file. Its screenshots are in `docs/report_figures/` and are replaced by hand.
+The report takes its test results and coverage from the product file. `docs/report_charts.py` draws its charts. Its screenshots are in `docs/report_figures/` and are replaced by hand. With Microsoft Word installed, the page numbers in the contents are filled in.
