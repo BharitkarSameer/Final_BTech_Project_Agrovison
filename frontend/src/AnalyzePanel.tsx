@@ -1,13 +1,18 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { analyzeFarm } from "./api";
+import { analyzeFarm, type Notes } from "./api";
 import { normalizeLang, type Lang } from "./i18n";
 import LanguageSelect from "./LanguageSelect";
 
 export default function AnalyzePanel({
   context,
+  k = "analyze",
+  send = analyzeFarm,
 }: {
-  context: Record<string, unknown>;
+  context: object;
+  /** Translation group for the button and headings. */
+  k?: string;
+  send?: (body: object) => Promise<Notes>;
 }) {
   const { t, i18n } = useTranslation();
   const selectId = useId();
@@ -43,11 +48,11 @@ export default function AnalyzePanel({
     setBusy(true);
     setText(null);
     try {
-      const data = await analyzeFarm({ ...context, language: lang });
+      const data = await send({ ...context, language: lang });
       cache.current[lang] = data.analysis;
       setText(data.analysis);
     } catch (e: any) {
-      setError(e.message || t("analyze.failed"));
+      setError(e.message || t(`${k}.failed`));
     } finally {
       setBusy(false);
     }
@@ -56,12 +61,12 @@ export default function AnalyzePanel({
   return (
     <div className="analyze-wrap">
       <button className="btn btn-ghost" type="button" onClick={() => load(explainLang)} disabled={busy}>
-        {busy ? t("analyze.busy") : t("analyze.button")}
+        {busy ? t(`${k}.busy`) : t(`${k}.button`)}
       </button>
       {open && (
         <div className="analyze-box">
           <div className="explain-bar">
-            <p className="kicker">{t("analyze.resultTitle")}</p>
+            <p className="kicker">{t(`${k}.resultTitle`)}</p>
             <LanguageSelect
               id={selectId}
               labelKey="language.explanation"
@@ -73,7 +78,7 @@ export default function AnalyzePanel({
               }}
             />
           </div>
-          {busy && <p className="muted">{t("analyze.sending")}</p>}
+          {busy && <p className="muted">{t(`${k}.sending`)}</p>}
           {error && <p className="error">{error}</p>}
           {text && <pre className="analyze-text">{text}</pre>}
         </div>

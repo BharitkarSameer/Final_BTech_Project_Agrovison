@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import os
+import re
 from contextlib import asynccontextmanager
+from datetime import date, timedelta
 from pathlib import Path
+from typing import Literal
 
-from fastapi import APIRouter, FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+import requests
 
 try:
     from dotenv import load_dotenv
@@ -17,326 +20,295 @@ try:
 except ImportError:
     pass
 
-from backend.config import (
-    CROP_EMOJI,
-    CROP_INFO,
-    CROP_PROFILES,
-    PUNE_CROPS,
-    REGION_CENTER,
-    ROOT,
-    SERVICE_BBOX,
-    SERVICE_DISTRICTS,
-)
-from backend.services.bbox import bbox_error, nearest_district
-from backend.services.cache import autofill_cache
-from backend.services.npk import npk_for_point
-from backend.services.recommend import recommend_crops
-from backend.services.soil import fetch_soil_data
-from backend.services.weather import fetch_annual_climate, fetch_current_weather
-from backend.services.llm import analyze_farm, lang_error, llm_configured, normalize_lang
-from backend.services.yield_pred import predict_yield, predict_yield_batch
+from backend.config import DISTRICTS_GEOJSON, ROOT
+from backend.services import advisor, farm, field, weather
 from backend.services import plant_health_bridge as plant_health
+from backend.services.llm import analyze_farm, farm_plan, lang_error, llm_configured, normalize_lang
+
+Season = Literal["Kharif", "Rabi", "Summer", "Annual"]
+Water = Literal["rainfed", "limited", "assured"]
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    advisor.product()  # fail at start, not on the first farmer's request, if the data file is missing
     if plant_health.database_service is not None and plant_health.inference_service is not None:
         try:
             await plant_health.database_service.initialize()
             plant_health.inference_service.initialize()
         except Exception as exc:
-            print(f"Plant health startup failed: {exc}")
+            print(f"Leaf scan startup failed: {exc}")
     elif plant_health.load_error:
-        print(f"Plant health module unavailable: {plant_health.load_error}")
+        print(f"Leaf scan unavailable: {plant_health.load_error}")
     yield
     db = plant_health.database_service
     if db is not None and getattr(db, "mongo_client", None):
         db.mongo_client.close()
 
 
-app = FastAPI(title="Maharashtra Crop AI", version="1.2.0", lifespan=lifespan)
-api = APIRouter()
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
-class LatLon(BaseModel):
-    lat: float = Field(..., ge=-90, le=90)
-    lon: float = Field(..., ge=-180, le=180)
-    season: str | None = None
-
-
-class RecommendBody(BaseModel):
-    lat: float | None = None
-    lon: float | None = None
-    season: str | None = None
-    N: float | None = None
-    P: float | None = None
-    K: float | None = None
-    temperature: float | None = None
-    humidity: float | None = None
-    ph: float | None = None
-    rainfall: float | None = None
-
-
-class YieldBody(BaseModel):
-    lat: float
-    lon: float
-    crop: str
-    season: str = "Kharif"
-
-
-class YieldBatchBody(BaseModel):
-    lat: float
-    lon: float
-    crops: list[str]
-    season: str = "Kharif"
+app = FastAPI(title="CropSense Maharashtra", version="2.0.0", lifespan=lifespan)
+api = APIRouter(prefix="/api")
 
 
 class AnalyzeBody(BaseModel):
-    lat: float | None = None
-    lon: float | None = None
-    district: str | None = None
+    district: str
     crop: str
-    season: str = "Kharif"
-    yield_kg_ha: float | None = None
-    interval_80pct: list[float] | None = None
-    confidence_pct: float | None = None
-    N: float | None = None
-    P: float | None = None
-    K: float | None = None
-    ph: float | None = None
-    temperature: float | None = None
-    humidity: float | None = None
-    rainfall: float | None = None
-    ndvi: float | None = None
-    ndvi_interpretation: str | None = None
-    climate: dict | None = None
-    soil: dict | None = None
+    season: Season
+    water: Water = "limited"
+    ph: float | None = Field(None, ge=3, le=11)
     language: str | None = None
 
 
-def _guard(lat: float, lon: float) -> None:
-    err = bbox_error(lat, lon)
-    if err:
-        raise HTTPException(status_code=400, detail=err)
+class Harvest(BaseModel):
+    year: str = Field(pattern=r"^20\d\d-\d\d$")
+    quintals: float = Field(ge=0, le=100000)
+    acres: float = Field(gt=0, le=1000)
 
 
-def _autofill(lat: float, lon: float, season: str | None) -> dict:
-    key = f"{round(lat, 4)}:{round(lon, 4)}:{season or 'all'}"
-    cached = autofill_cache.get(key)
-    if cached:
-        return cached
+class SoilTest(BaseModel):
+    ph: float | None = Field(None, ge=3, le=11)
+    n: float | None = Field(None, ge=0, le=2000)
+    p: float | None = Field(None, ge=0, le=500)
+    k: float | None = Field(None, ge=0, le=5000)
 
-    npk = npk_for_point(lat, lon, season)
-    soil = fetch_soil_data(lat, lon)
-    annual = fetch_annual_climate(lat, lon)
-    current = fetch_current_weather(lat, lon)
 
-    ph_value = None
-    ph_source = "district"
-    if soil and soil.get("ph_h2o") is not None:
-        ph_value = round(float(soil["ph_h2o"]), 2)
-        ph_source = "api"
-    else:
-        ph_value = npk["ph"]
-        ph_source = npk["source"]
+class Point(BaseModel):
+    lat: float = Field(ge=15, le=23)
+    lon: float = Field(ge=72, le=81.5)
 
-    temp = None
-    hum = None
-    rain = None
-    clim_source = "fallback"
-    if annual:
-        temp = annual.get("temperature_mean_c")
-        hum = annual.get("humidity_mean_pct")
-        rain = annual.get("rainfall_12m_mm")
-        clim_source = "api"
-    if current:
-        if temp is None:
-            temp = current.get("temperature_now_c")
-        if hum is None:
-            hum = current.get("humidity_now_pct")
 
-    if temp is None:
-        temp = 25.0
-        clim_source = "fallback"
-    if hum is None:
-        hum = 60.0
-    if rain is None:
-        rain = 750.0
-        clim_source = "fallback"
+class FarmBody(BaseModel):
+    """Sent in the body, not the address, so a farm's details do not end up in access logs. Nothing is stored."""
 
-    district_name, dist_km = nearest_district(lat, lon)
-    payload = {
-        "lat": lat,
-        "lon": lon,
-        "in_region": True,
-        "district": district_name,
-        "district_distance_km": round(dist_km, 1),
-        "N": npk["N"],
-        "P": npk["P"],
-        "K": npk["K"],
-        "ph": ph_value,
-        "temperature": temp,
-        "humidity": hum,
-        "rainfall": rain,
-        "soil": soil,
-        "weather_annual": annual,
-        "weather_current": current,
-        "npk_meta": {
-            "source": npk["source"],
-            "year": npk["year"],
-            "season": npk["season"],
-            "district": npk.get("district", district_name),
-            "note": (
-                f"N-P-K kg/ha is the {npk.get('district', district_name)} district average "
-                "(not a laboratory soil test). pH/texture come from SoilGrids when available. "
-                "Climate is live Open-Meteo for this coordinate."
-            ),
-        },
-        "sources": {
-            "N": npk["source"],
-            "P": npk["source"],
-            "K": npk["source"],
-            "ph": ph_source,
-            "temperature": clim_source,
-            "humidity": clim_source,
-            "rainfall": clim_source,
-        },
-    }
-    autofill_cache.set(key, payload)
-    return payload
+    district: str
+    crop: str
+    season: Season
+    water: Water = "limited"
+    acres: float = Field(gt=0, le=1000)
+    sowing: date | None = None
+    price: float | None = Field(None, gt=0, le=200000)
+    cost_per_acre: float | None = Field(None, ge=0, le=2000000)
+    soil: SoilTest = SoilTest()
+    harvests: list[Harvest] = Field(default=[], max_length=5)
+    place: Point | None = None
+    language: str | None = None
+
+    @model_validator(mode="after")
+    def near_now(self):
+        if self.sowing and not date.today() - timedelta(550) <= self.sowing <= date.today() + timedelta(370):
+            raise ValueError("The sowing date must be within the last 18 months or the next 12.")
+        return self
+
+
+class FieldBody(BaseModel):
+    corners: list[Point] = Field(min_length=3, max_length=20)
+
+
+def _district(name: str) -> str:
+    if name not in advisor.product()["districts"]:
+        raise HTTPException(404, f"Unknown district: {name}")
+    return name
+
+
+def _crop(district: str, crop: str, season: str) -> dict:
+    detail = advisor.crop_detail(_district(district), crop, season)
+    if detail is None:
+        raise HTTPException(404, "No official record for this crop in this district and season")
+    return detail
 
 
 @api.get("/health")
 def health():
     engine = plant_health.inference_service
-    ready = bool(engine and engine.is_ready())
+    p = advisor.product()
     return {
         "ok": True,
-        "region": "Maharashtra-8",
-        "districts": SERVICE_DISTRICTS,
+        "data_built": p["built"],
+        "districts": len(p["districts"]),
+        "crops": len(p["crops"]),
         "llm_configured": llm_configured(),
-        "plant_health": ready,
-        "plant_health_error": None if ready else plant_health.load_error,
+        "leaf_scan": bool(engine and engine.is_ready()),
     }
 
 
-@api.get("/crops")
-def crops():
+@api.get("/meta")
+def meta():
+    p = advisor.product()
     return {
-        "crops": [
-            {
-                "id": c,
-                "emoji": CROP_EMOJI.get(c, "🌱"),
-                "info": CROP_INFO.get(c, ""),
-                "season": CROP_PROFILES[c]["season"],
-            }
-            for c in PUNE_CROPS
-        ],
-        "bbox": SERVICE_BBOX,
-        "center": REGION_CENTER,
-        "districts": SERVICE_DISTRICTS,
+        "districts": p["districts"],
+        "crops": list(p["crops"].values()),
+        "latest_year": p["latest_year"],
+        "window_years": p["window_years"],
+        "advice": llm_configured(),
     }
 
 
-@api.post("/autofill")
-def autofill(body: LatLon):
-    _guard(body.lat, body.lon)
-    return _autofill(body.lat, body.lon, body.season)
+@api.get("/districts.geojson")
+def districts_geojson():
+    return FileResponse(DISTRICTS_GEOJSON, media_type="application/geo+json", headers={"Cache-Control": "public, max-age=86400"})
 
 
-@api.post("/recommend")
-def recommend(body: RecommendBody):
-    values = {
-        "N": body.N,
-        "P": body.P,
-        "K": body.K,
-        "temperature": body.temperature,
-        "humidity": body.humidity,
-        "ph": body.ph,
-        "rainfall": body.rainfall,
-    }
-    autofill_data = None
-    if body.lat is not None and body.lon is not None:
-        _guard(body.lat, body.lon)
-        autofill_data = _autofill(body.lat, body.lon, body.season)
-        for k in values:
-            if values[k] is None:
-                values[k] = autofill_data[k]
-
-    missing = [k for k, v in values.items() if v is None]
-    if missing:
-        raise HTTPException(status_code=400, detail=f"Missing fields: {missing}")
-
-    try:
-        ranked = recommend_crops(
-            float(values["N"]),
-            float(values["P"]),
-            float(values["K"]),
-            float(values["temperature"]),
-            float(values["humidity"]),
-            float(values["ph"]),
-            float(values["rainfall"]),
-        )
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=503, detail=str(e)) from e
-
-    return {"inputs": values, "autofill": autofill_data, "recommendations": ranked}
+@api.get("/recommend")
+def recommend(district: str, season: Season, water: Water = "limited", ph: float | None = Query(None, ge=3, le=11)):
+    """GET, so the installed app can show the last answer again without a connection."""
+    return advisor.recommend(_district(district), season, water, ph)
 
 
-@api.post("/yield")
-def yield_endpoint(body: YieldBody):
-    _guard(body.lat, body.lon)
-    crop = body.crop.lower().strip()
-    if crop not in PUNE_CROPS:
-        raise HTTPException(status_code=400, detail=f"Unsupported crop. Choose from {PUNE_CROPS}")
-    try:
-        return predict_yield(body.lat, body.lon, crop, body.season)
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=503, detail=str(e)) from e
+@api.get("/crop")
+def crop(district: str = Query(...), crop: str = Query(...), season: Season = Query(...)):
+    return _crop(district, crop, season)
 
 
-@api.post("/yield/batch")
-def yield_batch(body: YieldBatchBody):
-    _guard(body.lat, body.lon)
-    if not body.crops:
-        raise HTTPException(status_code=400, detail="crops list is empty")
-    crops = []
-    for c in body.crops:
-        name = c.lower().strip()
-        if name not in PUNE_CROPS:
-            raise HTTPException(status_code=400, detail=f"Unsupported crop: {c}")
-        crops.append(name)
-    try:
-        return predict_yield_batch(body.lat, body.lon, crops, body.season)
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=503, detail=str(e)) from e
+@api.get("/about")
+def about():
+    return {**advisor.about(), "farm_sources": farm.guide()["sources"]}
 
 
 @api.post("/analyze")
-def analyze_endpoint(body: AnalyzeBody):
+def analyze(body: AnalyzeBody):
+    lang = normalize_lang(body.language)
+    _crop(body.district, body.crop, body.season)
+    if not llm_configured():
+        raise HTTPException(503, lang_error("missing_key", lang))
+    # The figures are looked up here, so the text can only be about numbers this product publishes.
+    result = advisor.recommend(body.district, body.season, body.water, body.ph)
+    item = next((c for c in result["crops"] if c["crop"] == body.crop), None)
+    if item is None:
+        raise HTTPException(400, "This crop normally needs irrigation in this district")
+    facts = {
+        "district": body.district,
+        "season": "long-duration or perennial crop" if body.season == "Annual" else body.season,
+        "crop": advisor.product()["crops"][body.crop]["name"],
+        "farmer_water_source": body.water,
+        "soil_ph_from_farmer": body.ph,
+        "soil_ph_check": item["ph_check"],
+        "typical_yield_kg_per_ha": item["yield"],
+        "yield_range_kg_per_ha": [item["low"], item["high"]],
+        "yield_is": "an assumed district figure repeated in the official table, not measured harvests" if item["standing"] else "district average from official statistics" if item["tier"] == "field" else "Maharashtra state average, no district figure exists",
+        "state_average_kg_per_ha": item["state_yield"],
+        "share_of_local_crop_area_irrigated": item["irr_share"],
+        "evidence": item["evidence"],
+    }
+    try:
+        text = analyze_farm({**facts, "language": lang})
+    except Exception as e:
+        raise HTTPException(502, str(e)) from e
+    return {"analysis": text, "language": lang, "model": os.environ.get("LLM_MODEL", "gemini-3.6-flash")}
+
+
+def _farm(body: FarmBody) -> dict:
+    _district(body.district)
+    out = farm.my_farm(body.model_dump())
+    if out is None:
+        raise HTTPException(404, "No official record for this crop in this district and season")
+    return out
+
+
+def _weather(body: FarmBody) -> dict:
+    if body.place:
+        lat, lon = body.place.lat, body.place.lon
+    else:
+        lat, lon = advisor.centre(body.district)
+    return {**weather.report(lat, lon, body.sowing), "from_field": body.place is not None}
+
+
+@api.get("/farm/choices")
+def farm_choices(district: str, season: Season, water: Water = "limited", ph: float | None = Query(None, ge=3, le=11)):
+    return {"crops": farm.choices(_district(district), season, water, ph)}
+
+
+@api.post("/farm")
+def my_farm(body: FarmBody):
+    return _farm(body)
+
+
+@api.post("/farm/weather")
+def farm_weather(body: FarmBody):
+    _district(body.district)
+    try:
+        return _weather(body)
+    except requests.RequestException as e:
+        raise HTTPException(502, "The weather service did not answer") from e
+
+
+@api.post("/farm/field")
+def farm_field(body: FieldBody):
+    try:
+        return field.look([(c.lat, c.lon) for c in body.corners])
+    except field.FieldError as e:
+        raise HTTPException(422, f"field.{e}") from e
+    except ImportError as e:
+        raise HTTPException(503, "field.missing") from e
+    except Exception as e:  # the image service fails in many ways; none of them should look like a result
+        print(f"Field reading failed: {type(e).__name__}: {e}")
+        raise HTTPException(502, "field.failed") from e
+
+
+def _readable(v):
+    """2026-12-10 as 10 December 2026, so the model has no date format to copy or misread."""
+    if isinstance(v, dict):
+        return {k: _readable(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_readable(x) for x in v]
+    if isinstance(v, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", v):
+        d = date.fromisoformat(v)
+        return f"{d.day} {d:%B %Y}"
+    if isinstance(v, str) and re.fullmatch(r"\d\d-\d\d", v):
+        d = date.fromisoformat(f"2024-{v}")
+        return f"{d.day} {d:%B}"
+    return v
+
+
+def _plan_facts(body: FarmBody, r: dict, w: dict | None) -> dict:
+    """Only what the page itself shows, in words a language model cannot misread."""
+    sold = "quintals of " + {"cotton": "seed cotton (kapas)", "rice": "paddy"}.get(body.crop, "produce")
+    feed = r["fertiliser"]
+    named = {"nitrogen": feed["ratings"]["n"], "phosphorus": feed["ratings"]["p"], "potassium": feed["ratings"]["k"], "pH for this crop": r["ph_check"]}
+    facts = {
+        "today": date.today().isoformat(),
+        "farm": {"district": body.district, "crop": advisor.product()["crops"][body.crop]["name"], "season": body.season,
+                 "field_acres": body.acres, "water_source": {"rainfed": "rain only", "limited": "a few waterings", "assured": "water all season"}[body.water]},
+        "sowing_date": r["calendar"]["sowing"] or "not decided",
+        "days_since_sowing": r["calendar"]["day"],
+        "advised_sowing_window": r["calendar"]["window"],
+        "sowing_timing": r["calendar"]["timing"],
+        "expected_harvest": {"unit": f"{sold} from the whole field", "low": r["quintals"]["low"], "high": r["quintals"]["high"],
+                             "based_on": "the farmer's own past harvests and the district record" if r["yield"]["n"] else "the district average only"},
+        "steps": [{k: v for k, v in s.items() if v is not None} for s in r["calendar"]["steps"] if s.get("state") != "past"],
+        "soil_test": {"done": "yes, do not advise another test", "ratings": {k: v for k, v in named.items() if v}} if any(named.values()) else "not done",
+    }
+    if feed["dose"]:
+        facts["fertiliser_for_whole_field"] = {"option_with_DAP": feed["with_dap"], "option_without_DAP": feed["plain"],
+                                               "recommended_for_this_region": feed["dose"]["own_region"]}
+    else:
+        facts["fertiliser_for_whole_field"] = "no official dose found; follow the Soil Health Card or ask the KVK"
+    if w:
+        facts["weather_next_7_days"] = [{"date": d["date"], "rain_mm": round(d["rain"]), "max_c": round(d["max"]), "min_c": round(d["min"]),
+                                         "dry_and_calm": d["spray"]} for d in w["days"]]
+        facts["weather_warnings"] = w["alerts"]
+        facts["rain_against_normal"] = w["rain"]
+    return _readable(facts)
+
+
+@api.post("/farm/notes")
+def farm_notes(body: FarmBody):
     lang = normalize_lang(body.language)
     if not llm_configured():
-        raise HTTPException(status_code=503, detail=lang_error("missing_key", lang))
+        raise HTTPException(503, lang_error("missing_key", lang))
+    r = _farm(body)
+    if r["too_dry"]:
+        raise HTTPException(400, "This crop normally needs irrigation in this district")
     try:
-        text = analyze_farm(body.model_dump())
+        w = _weather(body)
+    except requests.RequestException:
+        w = None
+    try:
+        return {"analysis": farm_plan(_plan_facts(body, r, w), lang), "language": lang}
     except Exception as e:
-        raise HTTPException(status_code=502, detail=str(e)) from e
-    return {
-        "analysis": text,
-        "language": lang,
-        "model": os.environ.get("LLM_MODEL", "gemini-3.6-flash"),
-    }
+        raise HTTPException(502, str(e)) from e
 
 
 app.include_router(api)
-app.include_router(api, prefix="/api")
 
 if plant_health.router is not None and plant_health.settings is not None:
     app.include_router(plant_health.router)
@@ -346,15 +318,13 @@ if plant_health.router is not None and plant_health.settings is not None:
 
 DIST = ROOT / "frontend" / "dist"
 if DIST.exists():
-    assets = DIST / "assets"
-    if assets.exists():
-        app.mount("/assets", StaticFiles(directory=assets), name="assets")
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 
     @app.get("/{full_path:path}")
     def spa(full_path: str):
         if full_path.startswith("api/"):
             raise HTTPException(status_code=404)
-        target = DIST / full_path
-        if full_path and target.is_file():
+        target = (DIST / full_path).resolve()
+        if full_path and target.is_relative_to(DIST.resolve()) and target.is_file():
             return FileResponse(target)
-        return FileResponse(DIST / "index.html")
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})

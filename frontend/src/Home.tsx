@@ -1,121 +1,82 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { BRAND } from "./brand";
-import FieldCarousel from "./FieldCarousel";
+import { Link, useNavigate } from "react-router-dom";
+import { fetchMeta, type Meta } from "./api";
 import InstallHint from "./InstallHint";
-import { MarketingHeader, SiteFooter } from "./SiteChrome";
-
-const FEATURES = [
-  { title: "features.recommendTitle", text: "features.recommendText", href: "/recommend" },
-  { title: "features.yieldTitle", text: "features.yieldText", href: "/yield" },
-  { title: "features.satelliteTitle", text: "features.satelliteText", href: "/yield" },
-  { title: "features.weatherTitle", text: "features.weatherText", href: "/recommend" },
-  { title: "features.soilTitle", text: "features.soilText", href: "/recommend" },
-  { title: "features.healthTitle", text: "features.healthText", href: "/health" },
-];
-
-const STEPS = [
-  { n: "01", title: "steps.s1t", text: "steps.s1d" },
-  { n: "02", title: "steps.s2t", text: "steps.s2d" },
-  { n: "03", title: "steps.s3t", text: "steps.s3d" },
-  { n: "04", title: "steps.s4t", text: "steps.s4d" },
-];
+import { AppHeader, SiteFooter } from "./SiteChrome";
 
 export default function Home() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const go = useNavigate();
+  const [meta, setMeta] = useState<Meta | null>(null);
+  useEffect(() => {
+    fetchMeta().then(setMeta).catch(() => undefined);
+  }, []);
+  const names = [...(meta?.districts ?? [])].sort((a, b) =>
+    t(`districts.${a}`).localeCompare(t(`districts.${b}`), i18n.resolvedLanguage)
+  );
+
   return (
-    <div className="site" id="top">
-      <MarketingHeader />
+    <div className="site">
+      <AppHeader />
       <main>
         <section className="hero">
           <div className="hero-copy">
-            <p className="kicker">{t("hero.kicker")}</p>
-            <h1>{t("hero.title")}</h1>
-            <p className="lede">{t("hero.lede")}</p>
-            <div className="hero-actions">
-              <Link className="btn" to="/recommend">{t("hero.explore")}</Link>
-              <a className="btn btn-ghost" href="#how">{t("hero.discover")}</a>
+            <h1>{t("home.title")}</h1>
+            <p className="lede">{t("home.lede")}</p>
+            <div className="hero-pick">
+              <label htmlFor="home-district">{t("pick.district")}</label>
+              <select
+                id="home-district"
+                value=""
+                onChange={(e) => e.target.value && go(`/recommend?district=${encodeURIComponent(e.target.value)}`)}
+              >
+                <option value="">{t("pick.choose")}</option>
+                {names.map((d) => (
+                  <option key={d} value={d}>{t(`districts.${d}`)}</option>
+                ))}
+              </select>
+              <Link className="more-link" to="/recommend">{t("home.map")}</Link>
             </div>
+            <div className="hero-actions"><Link className="btn" to="/farm">{t("home.farm")}</Link></div>
           </div>
           <figure className="hero-photo">
-            <img src="/images/sprinkler.jpg" alt={t("slides.rowsCaption")} />
+            <img src="/images/sprinkler.jpg" alt={t("home.photo")} />
           </figure>
         </section>
 
-        <div className="wrap">
-          <InstallHint />
-        </div>
-
-        <section className="section" aria-label="Field photography">
+        <section className="section section-soft">
           <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">{t("slides.kicker")}</p>
-              <h2>{t("slides.title")}</h2>
-            </div>
-            <FieldCarousel />
-          </div>
-        </section>
-
-        <section className="section" id="features">
-          <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">{t("features.kicker")}</p>
-              <h2>{t("features.title", { name: BRAND.name })}</h2>
-              <p>{t("features.intro")}</p>
-            </div>
-            <div className="feature-grid">
-              {FEATURES.map((item) => (
-                <Link className="feature-card" key={item.title} to={item.href}>
-                  <h3>{t(item.title)}</h3>
-                  <p>{t(item.text)}</p>
-                  <span>{t("features.open")}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section section-soft" id="how">
-          <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">{t("steps.kicker")}</p>
-              <h2>{t("steps.title")}</h2>
-            </div>
+            <div className="section-head"><h2>{t("home.howTitle")}</h2></div>
             <ol className="steps">
-              {STEPS.map((step) => (
-                <li key={step.n}>
-                  <span>{step.n}</span>
-                  <h3>{t(step.title)}</h3>
-                  <p>{t(step.text)}</p>
+              {[1, 2, 3].map((n) => (
+                <li key={n}>
+                  <span>{n}</span>
+                  <h3>{t(`home.s${n}t`)}</h3>
+                  <p>{t(`home.s${n}d`)}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="section" id="about">
+        <section className="section">
           <div className="wrap about-grid">
             <div>
-              <p className="kicker">{t("about.kicker")}</p>
-              <h2>{t("about.title")}</h2>
-              <p className="lede">{t("about.body", { name: BRAND.name })}</p>
+              <h2>{t("home.dataTitle")}</h2>
+              <p className="lede">{t("home.dataText")}</p>
+              <Link className="btn btn-ghost" to="/data">{t("home.dataLink")}</Link>
             </div>
             <div className="about-panel">
-              <p><strong>{t("recommend.climate")}</strong> {t("about.climate")}</p>
-              <p><strong>{t("recommend.soil")}</strong> {t("about.soil")}</p>
-              <p><strong>NPK</strong> {t("about.npk")}</p>
-              <p><strong>NDVI</strong> {t("about.canopy")}</p>
-              <p><strong>{t("yield.kicker")}</strong> {t("about.yield")}</p>
+              <p><strong>{t("home.yes")}</strong> {t("home.yesText")}</p>
+              <p><strong>{t("home.no")}</strong> {t("home.noText")}</p>
+              <p>
+                <strong>{t("home.leaf")}</strong> {t("home.leafText")}{" "}
+                <Link to="/health">{t("home.leafLink")}</Link>
+              </p>
             </div>
           </div>
-        </section>
-
-        <section className="closing">
-          <div className="wrap closing-inner">
-            <h2>{t("closing.title")}</h2>
-            <p>{t("closing.body")}</p>
-            <Link className="btn" to="/yield">{t("closing.cta")}</Link>
-          </div>
+          <div className="wrap"><InstallHint /></div>
         </section>
       </main>
       <SiteFooter />

@@ -9,100 +9,273 @@ async function parse(res: Response) {
   return data;
 }
 
-export type CropInfo = {
-  id: string;
-  emoji: string;
-  info: string;
-  season: string;
+export const SEASONS = ["Kharif", "Rabi", "Summer", "Annual"] as const;
+export type Season = (typeof SEASONS)[number];
+export const WATERS = ["rainfed", "limited", "assured"] as const;
+export type Water = (typeof WATERS)[number];
+
+export type Meta = {
+  districts: string[];
+  crops: { id: string; name: string; tier: "field" | "horticulture"; seasons: Season[]; ph: number[] | null }[];
+  latest_year: string;
+  window_years: [string, string];
+  advice: boolean;
 };
 
-export type Autofill = {
-  lat: number;
-  lon: number;
-  N: number;
-  P: number;
-  K: number;
-  ph: number;
-  temperature: number;
-  humidity: number;
-  rainfall: number;
-  district?: string;
-  district_distance_km?: number;
-  sources: Record<string, string>;
-  npk_meta: {
-    note: string;
-    source: string;
-    year: number | null;
-    season: string;
-    district?: string;
+/** Yields are kg per hectare. */
+export type CropRecord = {
+  district: string;
+  crop: string;
+  season: Season;
+  tier: "field" | "horticulture";
+  yield: number;
+  low: number;
+  high: number;
+  state_yield: number;
+  years_used: number;
+  area_ha: number;
+  share: number;
+  good_years: number | null;
+  years_10: number | null;
+  /** The official table repeats one assumed yield instead of measured harvests. */
+  standing: boolean;
+  area_trend_pct: number | null;
+  irr_share: number;
+  typical_error_pct: number | null;
+  water_need: "low" | "medium" | "high";
+  evidence: "strong" | "moderate" | "limited";
+};
+
+export type RankedCrop = CropRecord & {
+  score: number;
+  fit: "strong" | "good" | "possible";
+  parts: { local: number; yield: number; stable: number; water: number };
+  ph_check: "ideal" | "tolerable" | "outside" | null;
+};
+
+export type Satellite = {
+  year: number;
+  now: number;
+  normal: number;
+  pct: number;
+  usual_swing_pct: number;
+  class: "above" | "normal" | "below";
+  history: Record<string, number>;
+};
+
+export type Soil = { cycle: string; samples: number; N: number[]; P: number[]; K: number[]; OC: number[] };
+
+export type Recommendation = {
+  district: string;
+  season: Season;
+  water: Water;
+  ph: number | null;
+  crops: RankedCrop[];
+  needs_irrigation: string[];
+  satellite: Satellite | null;
+  soil: Soil | null;
+  period: [string, string];
+};
+
+export type CropDetail = CropRecord & {
+  /** year, kg per ha, area in ha, left out of the average */
+  history: [string, number, number | null, boolean][];
+  ph_range: number[] | null;
+  period: [string, string];
+};
+
+type Score = { median_ape: number; within_25pct: number };
+export type SatelliteTest = {
+  cases: number;
+  mean: { median_ape: number };
+  ndvi: { median_ape: number };
+  ndvi_gain_log_err: [number, number, number];
+};
+
+export type About = {
+  built: string;
+  latest_year: string;
+  window_years: [string, string];
+  cleaning: { rows: number; outliers: number; min_area_ha: number };
+  coverage: { district: string; field: number; horticulture: number }[];
+  weights: Record<"local" | "yield" | "stable" | "water", number>;
+  evaluation: {
+    cases: number;
+    years: [string, string];
+    lag_years: number;
+    methods: Record<"state" | "last" | "mean" | "median" | "shrunk" | "ml", Score>;
+    per_crop: { crop: string; season: Season; cases: number; median_ape: number }[];
+    range: { target_pct: number; measured_pct: number; cases: number; by_year: Record<string, number> };
+    satellite_test: Record<"Kharif" | "Rabi", SatelliteTest>;
   };
-  soil: Record<string, number | null> | null;
+  sources: Record<string, { title: string; publisher: string; page: string; rows: number; years?: string[]; retrieved_utc: string }>;
+  farm_sources: Record<string, Source>;
+  ranking_check: {
+    top1_unchanged_pct: number;
+    top3_overlap_pct: number;
+    backcheck: Record<"top5" | "rest", { cases: number; still_grown_pct: number; yield_at_or_above_state_pct: number }>;
+  } | null;
 };
 
-export async function fetchCrops() {
-  return parse(await fetch(`${API}/crops`)) as Promise<{
-    crops: CropInfo[];
-    bbox: { lat_min: number; lat_max: number; lon_min: number; lon_max: number };
-    center: { lat: number; lon: number };
-  }>;
+export type DistrictShapes = GeoJSON.FeatureCollection<
+  GeoJSON.Polygon | GeoJSON.MultiPolygon,
+  { district: string; lat: number; lon: number }
+>;
+
+const kept = new Map<string, Promise<unknown>>();
+
+/** Files that do not change during a visit are fetched once. A failed fetch can be tried again. */
+function once<T>(path: string): Promise<T> {
+  if (!kept.has(path)) {
+    const p = fetch(`${API}${path}`).then(parse);
+    p.catch(() => kept.delete(path));
+    kept.set(path, p);
+  }
+  return kept.get(path) as Promise<T>;
 }
 
-export async function autofill(lat: number, lon: number, season?: string) {
-  return parse(
-    await fetch(`${API}/autofill`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat, lon, season }),
-    })
-  ) as Promise<Autofill>;
+export const fetchMeta = () => once<Meta>("/meta");
+export const fetchAbout = () => once<About>("/about");
+export const fetchShapes = () => once<DistrictShapes>("/districts.geojson");
+
+export async function recommend(q: { district: string; season: string; water: string; ph?: string }) {
+  const params = new URLSearchParams({ district: q.district, season: q.season, water: q.water });
+  if (q.ph) params.set("ph", q.ph);
+  return parse(await fetch(`${API}/recommend?${params}`)) as Promise<Recommendation>;
 }
 
-export async function recommend(body: Record<string, number | string | null>) {
-  return parse(
-    await fetch(`${API}/recommend`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    })
-  );
+export async function cropDetail(district: string, crop: string, season: string) {
+  const params = new URLSearchParams({ district, crop, season });
+  return parse(await fetch(`${API}/crop?${params}`)) as Promise<CropDetail>;
 }
 
-export async function predictYield(lat: number, lon: number, crop: string, season: string) {
+async function post<T>(path: string, body: unknown): Promise<T> {
   return parse(
-    await fetch(`${API}/yield`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat, lon, crop, season }),
-    })
-  );
-}
-
-export async function predictYieldsBatch(
-  lat: number,
-  lon: number,
-  crops: string[],
-  season: string
-) {
-  return parse(
-    await fetch(`${API}/yield/batch`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat, lon, crops, season }),
-    })
-  );
-}
-
-export async function analyzeFarm(body: Record<string, unknown>) {
-  return parse(
-    await fetch(`${API}/analyze`, {
+    await fetch(`${API}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     })
-  ) as Promise<{ analysis: string; model?: string }>;
+  );
 }
 
-export const PLAN_KEY = "cropai_plan";
+export type Notes = { analysis: string };
+export const analyzeFarm = (body: object) => post<Notes>("/analyze", body);
+
+type Three = { low: number; mid: number; high: number };
+type Source = { title: string; publisher: string; url: string };
+type NPK<T> = Record<"n" | "p" | "k", T>;
+export type Products = Partial<Record<"urea" | "dap" | "ssp" | "mop", { kg: number; bags: number }>>;
+
+export type CropChoice = Pick<RankedCrop, "crop" | "fit" | "tier" | "standing" | "yield" | "low" | "high" | "water_need"> & {
+  /** Rupees at the usual yield and the official price, before costs. */
+  value_per_acre: number | null;
+};
+
+export type FarmBody = {
+  district: string;
+  crop: string;
+  season: string;
+  water: string;
+  acres: number;
+  sowing: string | null;
+  price: number | null;
+  cost_per_acre: number | null;
+  soil: Partial<Record<"ph" | "n" | "p" | "k", number | null>>;
+  harvests: { year: string; quintals: number; acres: number }[];
+  place: { lat: number; lon: number } | null;
+};
+
+export type FarmStep = {
+  kind: "weed" | "water" | "thin" | "feed";
+  from: number | null;
+  to: number | null;
+  stage: string | null;
+  dates?: [string, string];
+  state?: "past" | "now" | "later";
+  n_pct?: number;
+  pk_pct?: number;
+};
+
+/** Yields are kg per hectare as officially weighed. Multiply by sold_factor for the weight a farmer sells. */
+export type FarmResult = {
+  crop: string;
+  acres: number;
+  tier: "field" | "horticulture";
+  standing: boolean;
+  district_yield: { yield: number; low: number; high: number };
+  sold_factor: number;
+  quintals: Three;
+  yield: Three & {
+    n: number;
+    pct: number;
+    used: { year: string; farm: number; district: number; same_year: boolean; pct: number; odd: boolean }[];
+  };
+  official_price: { rs: number; year: string; kind: "msp" | "frp"; source: Source } | null;
+  income: {
+    price: number;
+    own_price: boolean;
+    gross: Three;
+    cost: number | null;
+    net: Three | null;
+    break_even_quintals: number | null;
+  } | null;
+  fertiliser: {
+    dose: {
+      general: NPK<[number, number]>;
+      adjusted: NPK<[number, number]>;
+      region: string;
+      own_region: boolean;
+      source: Source;
+      page: number | null;
+    } | null;
+    ratings: NPK<"low" | "medium" | "high" | null>;
+    tested?: boolean;
+    kg?: NPK<number>;
+    plain?: Products;
+    with_dap?: Products;
+  };
+  calendar: {
+    steps: FarmStep[];
+    sowing: string | null;
+    day: number | null;
+    window: [string, string] | null;
+    late: string | null;
+    timing: "early" | "in" | "late" | null;
+    source: Source | null;
+    page: number | null;
+  };
+  ph_check: "ideal" | "tolerable" | "outside" | null;
+};
+
+export type FarmWeather = {
+  days: { date: string; rain: number; chance: number | null; max: number; min: number; wind: number; spray: boolean }[];
+  alerts: { key: "heavy" | "hold" | "dry" | "heat" | "cold"; date: string | null; value: number }[];
+  rain: { since_sowing: boolean; mm: number; normal_mm: number; years: number; pct: number | null } | null;
+  from_field: boolean;
+};
+
+/** Greenness is NDVI. rank is the share of nearby farmland that is less green than the field. */
+export type FieldReading = { date: string; field: number; around: number; rank: number };
+export type FieldLook = {
+  latest: FieldReading & { class: "weaker" | "similar" | "greener" };
+  age_days: number;
+  bare: boolean;
+  weak_pct: number;
+  series: FieldReading[];
+  cells: [number, number, number, number, number][];
+};
+
+export async function farmChoices(q: { district: string; season: string; water: string; ph: number | null }) {
+  const params = new URLSearchParams({ district: q.district, season: q.season, water: q.water });
+  if (q.ph) params.set("ph", String(q.ph));
+  return ((await parse(await fetch(`${API}/farm/choices?${params}`))) as { crops: CropChoice[] }).crops;
+}
+export const myFarm = (b: FarmBody) => post<FarmResult>("/farm", b);
+export const farmWeather = (b: FarmBody) => post<FarmWeather>("/farm/weather", b);
+export const farmNotes = (b: object) => post<Notes>("/farm/notes", b);
+export const farmField = (corners: [number, number][]) =>
+  post<FieldLook>("/farm/field", { corners: corners.map(([lat, lon]) => ({ lat, lon })) });
 
 export type PlantCandidate = {
   crop: string;
@@ -154,10 +327,26 @@ export async function plantHealthStatus() {
   }>;
 }
 
+/** A random label kept on this phone, so its list shows its own scans. It is not a login and protects nothing. */
+function phoneId() {
+  const key = "cropsense.phone";
+  try {
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return "no-storage";
+  }
+}
+
 export async function analyzePlant(file: Blob, crop?: string) {
   const body = new FormData();
   const name = file instanceof File && file.name ? file.name : "scan.jpg";
   body.append("file", file, name);
+  body.append("user_id", phoneId());
   if (crop) body.append("crop", crop);
   return parse(
     await fetch(`${API}/plant-health/analyze`, { method: "POST", body })
@@ -165,7 +354,7 @@ export async function analyzePlant(file: Blob, crop?: string) {
 }
 
 export async function plantHistory() {
-  return parse(await fetch(`${API}/plant-health/history?limit=12`)) as Promise<{
+  return parse(await fetch(`${API}/plant-health/history?limit=12&user_id=${phoneId()}`)) as Promise<{
     success: boolean;
     total: number;
     scans: PlantHistoryItem[];

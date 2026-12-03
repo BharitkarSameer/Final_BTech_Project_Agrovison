@@ -1,64 +1,92 @@
-# Crop recommendation + yield (8 Maharashtra districts)
+# CropSense
 
-Website / PWA for:
+A website for farmers in Maharashtra, covering 34 districts and 30 crops in English, Hindi and Marathi.
 
-**Pune, Nashik, Ahmednagar, Satara, Solapur, Sangli, Kolhapur, Latur.**
+- **My district** shows which crops do well in a district, their usual yield and how steady they are, from official harvest records up to 2024-25.
+- **My farm** makes a plan for one field: likely harvest and income, fertiliser in bags, season dates, weather alerts and a satellite check.
+- **Leaf scan** (trial) tells whether a leaf looks sick or healthy.
 
-Two flows:
+More to read:
 
-1. **Recommend a crop** — live Open-Meteo climate + SoilGrids maps at the pin; N-P-K kg/ha from the nearest district table (labelled as district average).
-2. **Estimate yield** — live Sentinel-2 NDVI at the pin; kg/ha from a model trained on **synthetic regional harvest trends** until a data.gov.in APY key is available.
+- [Project report](docs/CropSense_Project_Report.docx): sources, method, test results, limits and next steps
+- [Two-day roadmap](docs/ROADMAP.md): priorities, milestones and what was finished
+- [Data pipeline](pipeline/README.md): how the data file is rebuilt
 
-Install on a phone: Chrome/Safari → **Add to Home Screen**.
+## Run it
 
-## Local run
+You need Python 3.11 or newer and Node.js 18 or newer. From the project folder:
 
-```bash
+```powershell
 python -m pip install -r backend/requirements.txt
-python -m ml.train_crop
-python -m ml.build_yield_dataset
-python -m ml.train_yield
-
-cd frontend
-npm install
-npm run build
-cd ..
-
-python -m uvicorn backend.app:app --host 0.0.0.0 --port 8000
+```
+```powershell
+npm --prefix frontend install
+```
+```powershell
+npm --prefix frontend run build
+```
+```powershell
+python run_server.py
 ```
 
-- On the **laptop**: http://127.0.0.1:8000  
-- On your **phone (same Wi-Fi)**: http://10.1.232.223:8000  
-  (If your laptop IP changed, run `ipconfig` and use the Wi-Fi IPv4.)
+Open http://127.0.0.1:8000. The first three commands are needed once, and the build again after any change in `frontend/`.
 
-`127.0.0.1` only works on the laptop. The phone needs `0.0.0.0` plus the laptop’s LAN IP.
+If port 8000 is in use, stop the other server or choose another port:
 
-If it still fails: Windows Firewall → allow Python on **Private** networks, or share a **hotspot** (many campus Wi-Fi networks block phone↔PC). GPS in the browser needs HTTPS except on localhost, so on `http://10.x...` use the map pin if Detect GPS is blocked.
-
-Frontend hot reload: `cd frontend && npm run dev` (proxies `/api` to port 8000).
-
-## AI fertiliser / IPM analysis (Gemini key)
-
-1. Copy [`.env.example`](.env.example) to **`.env`** in the **project root** (same folder as `run_server.py`).
-2. Get a key from [Google AI Studio](https://aistudio.google.com/apikey) and paste:
-
-```
-LLM_API_KEY=your-gemini-api-key-here
-LLM_MODEL=gemini-3.6-flash
+```powershell
+$env:PORT = 8010; python run_server.py
 ```
 
-3. Restart uvicorn. Without this key, yield still works; **AI analysis & roadmap** fails until the key is set.
+TensorFlow is only used by the leaf scan. Without it, the rest of the site still works.
 
-Do not commit `.env`. If that model name fails, check [AI Studio](https://aistudio.google.com/) for the current Flash model id.
+**On a phone:** join the same Wi-Fi and open the phone address that `run_server.py` prints. If it does not load, allow Python through Windows Firewall on private networks, or use a phone hotspot. Browsers allow "Use my location" only over HTTPS or on the laptop itself, so on the phone pick the district from the list or the map.
 
-## Live vs table data
+## Optional: AI plan and growing notes
 
-| Input | Live at the coordinate? | Source |
-|---|---|---|
-| Temperature, humidity, rainfall | Yes | Open-Meteo (no key) |
-| pH, clay, SOC, total N | Yes | SoilGrids (no key) |
-| N, P, K kg/ha | No (no public GPS API) | Nearest of 8 districts in `india_soil_data.csv` |
-| NDVI / EVI / NDWI | Yes | Sentinel-2, Planetary Computer (no key) |
-| Yield kg/ha model labels | Training only | Synthetic trends by district/crop/year |
+Copy `.env.example` to `.env`, add a key from [Google AI Studio](https://aistudio.google.com/apikey) as `LLM_API_KEY`, and restart. Without a key the AI text is hidden and everything else works. Never commit `.env`.
 
-Coordinates outside the 8-district bbox return HTTP 400.
+## What to know before relying on it
+
+- My farm moves the district figure using the harvests a farmer enters. That step is our own method and is not tested, because no public farm records exist.
+- Income uses government support prices unless the farmer enters a price. Markets may pay less.
+- A published fertiliser dose for the right region exists for only some crops. The page says when a dose is missing or comes from another region.
+- In tests on 7,989 past harvests the typical error was 26.5%. In the 2015-16 drought only 37% of harvests fell inside the range shown.
+- The ten fruit, vegetable and spice crops use a Maharashtra average, because no recent district yield is published.
+- Weather, map pictures, the satellite check and the AI plan use outside services and need the internet. Everything else runs on this server alone.
+- The leaf scan is a trial. On 55 field photos it told sick from healthy well, but named the right disease only about half the time.
+
+**Privacy.** My farm answers are saved only in the browser. The server uses them to work out the plan and does not store them. Field corners are used to read the satellite image and are not stored. Map pictures come from Esri. The AI plan sends the farm figures, without name or position, to Google Gemini. Leaf photos are stored on the server until removed, and there is no login.
+
+**Before public hosting,** serve it over HTTPS, add a login for leaf photos, and check the terms of the Esri map pictures and Open-Meteo, which is free for non-commercial use.
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `backend/` | FastAPI server |
+| `frontend/` | React website |
+| `data/official/` | Source tables and `manifest.json` (origin, date, checksum) |
+| `data/official/farm_guide.json` | Support prices, fertiliser doses and dates for My farm, each with its source |
+| `data/product/` | The data file behind the district pages |
+| `pipeline/` | Scripts that download, test and build the data |
+| `tests/` | Automated checks |
+| `docs/` | Report, roadmap and the script that builds the report |
+| `Crop health/` | Leaf scan model |
+| `legacy/` | First version, kept for reference and not loaded |
+
+## Check it and rebuild the report
+
+```powershell
+python -m pip install -r pipeline/requirements.txt
+```
+```powershell
+python -m pytest tests -q
+```
+```powershell
+python -m pipeline.check_leaf
+```
+```powershell
+python docs/make_report.py
+```
+
+The report takes its test results and coverage from the product file. Its screenshots are in `docs/report_figures/` and are replaced by hand.

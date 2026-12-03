@@ -1,7 +1,10 @@
 """Start the API + PWA on all network interfaces (phone on same Wi-Fi)."""
+import os
 import socket
 
 import uvicorn
+
+PORT = int(os.environ.get("PORT", 8000))
 
 
 def lan_ips() -> list[str]:
@@ -19,14 +22,14 @@ def lan_ips() -> list[str]:
 
 if __name__ == "__main__":
     ips = lan_ips()
-    print("Laptop browser:  http://127.0.0.1:8000")
+    print(f"Laptop browser:  http://127.0.0.1:{PORT}")
     for ip in ips:
-        print(f"Phone (same Wi-Fi): http://{ip}:8000")
+        print(f"Phone (same Wi-Fi): http://{ip}:{PORT}")
     print("If the phone cannot load, allow Python through Windows Firewall,")
     print("or use a phone hotspot — campus Wi-Fi often blocks device-to-device.")
     uvicorn.run(
         "backend.app:app",
         host="0.0.0.0",
-        port=8000,
+        port=PORT,
         reload=False,
     )

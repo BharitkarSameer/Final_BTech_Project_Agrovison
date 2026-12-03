@@ -23,15 +23,6 @@ function statusClass(status: string) {
 export default function Health() {
   const { t } = useTranslation();
   const tx = useLeafText();
-  const scanExplanation = (scan: PlantScan) => {
-    const cropName = t(`plants.${scan.crop}`, { defaultValue: scan.crop });
-    const pct = scan.confidence.toFixed(2);
-    if (scan.health_status === "Healthy") return t("health.explainHealthy", { crop: cropName, pct });
-    if (scan.health_status === "Uncertain") {
-      return t("health.explainUncertain", { pct, threshold: scan.confidence_threshold ?? 60 });
-    }
-    return t("health.explainDisease", { disease: tx(scan.disease), crop: cropName, pct });
-  };
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -154,28 +145,23 @@ export default function Health() {
     }
   }
 
+  const sick = result?.health_status === "Diseased";
+  const causes = (result?.top_candidates ?? []).filter((c) => c.condition !== "Healthy").slice(0, 3);
+
   return (
     <>
       <PageHeader
-        kicker={t("health.kicker")}
         title={t("health.title")}
         text={t("health.text")}
       />
+
+      <p className="notice-line">{t("health.experimental")}</p>
 
       <section className="panel">
         <h2>{t("health.scan")}</h2>
         <p className="muted">
           {t("health.help")}{" "}
-          {modelError ||
-            (modelInfo
-              ? modelInfo.model_loaded
-                ? t("health.modelMeta", {
-                    version: modelInfo.model_version,
-                    count: modelInfo.classes_count,
-                    storage: modelInfo.storage_backend,
-                  })
-                : t("health.modelMissing")
-              : "")}
+          {(modelError || (modelInfo && !modelInfo.model_loaded)) && t("health.modelMissing")}
         </p>
 
         <div className="scan-stage">
@@ -235,57 +221,50 @@ export default function Health() {
       </section>
 
       {result && (
-        <section className="result">
-          <div className="scan-head">
-            <span className={`health-pill ${statusClass(result.health_status)}`}>{t(`health.status.${result.health_status}`, { defaultValue: result.health_status })}</span>
-            <span className="result-conf">{t("health.confidence", { pct: result.confidence.toFixed(1) })}</span>
-          </div>
-          <div className="result-crop" style={{ textAlign: "center" }}>
-            {t(`plants.${result.crop}`, { defaultValue: result.crop })}
-          </div>
-          <p className="scan-disease">{tx(result.disease)}</p>
-          <p className="muted">{scanExplanation(result)}</p>
-          {result.crop_match_warning && (
+        <section className="result" aria-live="polite">
+          <h2 className={`verdict ${statusClass(result.health_status)}`}>{t(`health.verdict.${result.health_status}`)}</h2>
+          <p>{t(`health.say.${result.health_status}`)}</p>
+          {/* The right disease is usually among the first three, but the first one alone is right only half the time. */}
+          {sick && (
+            <ul className="scan-list">
+              {causes.map((c) => (
+                <li key={`${c.crop}-${c.condition}`}>
+                  <strong>{tx(c.condition)}</strong> ({t(`plants.${c.crop}`, { defaultValue: c.crop })})
+                </li>
+              ))}
+            </ul>
+          )}
+          {result.crop_match_warning && crop && (
             <p className="error">
-              {crop
-                ? t("health.cropMismatch", {
-                    selected: t(`plants.${crop}`, { defaultValue: crop }),
-                    detected: t(`plants.${result.crop}`, { defaultValue: result.crop }),
-                  })
-                : result.crop_match_warning}
+              {t("health.cropMismatch", {
+                selected: t(`plants.${crop}`, { defaultValue: crop }),
+                detected: t(`plants.${result.crop}`, { defaultValue: result.crop }),
+              })}
             </p>
           )}
-
-          {result.top_candidates?.length > 0 && (
-            <>
-              <h3>{t("health.matches")}</h3>
-              <ul className="scan-list">
-                {result.top_candidates.map((c) => (
-                  <li key={`${c.crop}-${c.condition}`}>
-                    {t(`plants.${c.crop}`, { defaultValue: c.crop })} · {tx(c.condition)} · {c.confidence.toFixed(1)}%
-                  </li>
-                ))}
-              </ul>
-            </>
+          {result.health_status !== "Healthy" && <p className="notice-line">{t("health.officer")}</p>}
+          {sick && (
+            <details>
+              <summary>{t("health.about", { disease: tx(result.disease) })}</summary>
+              <Advice title={t("health.symptoms")} items={result.symptoms} tx={tx} />
+              {result.causes && (
+                <>
+                  <h3>{t("health.cause")}</h3>
+                  <p className="muted">{tx(result.causes)}</p>
+                </>
+              )}
+              <Advice title={t("health.prevention")} items={result.preventive_measures} tx={tx} />
+              <Advice title={t("health.management")} items={result.management_practices} tx={tx} />
+              <Advice title={t("health.next")} items={result.next_steps} tx={tx} />
+            </details>
           )}
-
-          <Advice title={t("health.symptoms")} items={result.symptoms} tx={tx} />
-          {result.causes && (
-            <>
-              <h3>{t("health.cause")}</h3>
-              <p className="muted">{tx(result.causes)}</p>
-            </>
-          )}
-          <Advice title={t("health.prevention")} items={result.preventive_measures} tx={tx} />
-          <Advice title={t("health.management")} items={result.management_practices} tx={tx} />
-          <Advice title={t("health.next")} items={result.next_steps} tx={tx} />
-          <p className="muted">{t("health.model", { version: result.model_version })}</p>
+          <p className="muted small">{t("health.model", { version: result.model_version })}</p>
         </section>
       )}
 
       <section className="panel">
         <h2>{t("health.recent")}</h2>
-        {history.length === 0 && <p className="muted">{t("health.noHistory")}</p>}
+        <p className="muted small">{history.length ? t("health.kept") : t("health.noHistory")}</p>
         <div className="history-grid">
           {history.map((scan) => (
             <article key={scan.scan_id} className="history-card">
@@ -293,10 +272,11 @@ export default function Health() {
               <div>
                 <span className={`health-pill ${statusClass(scan.health_status)}`}>{t(`health.status.${scan.health_status}`, { defaultValue: scan.health_status })}</span>
                 <strong>
-                  {t(`plants.${scan.crop}`, { defaultValue: scan.crop })} · {tx(scan.disease)}
+                  {t(`plants.${scan.crop}`, { defaultValue: scan.crop })}
+                  {scan.health_status === "Diseased" && ` · ${tx(scan.disease)}?`}
                 </strong>
                 <span className="muted">
-                  {scan.confidence.toFixed(1)}% · {scan.timestamp?.slice(0, 16).replace("T", " ")}
+                  {scan.timestamp?.slice(0, 16).replace("T", " ")}
                 </span>
                 <button className="text-btn" type="button" onClick={() => removeScan(scan.scan_id)}>
                   {t("health.remove")}

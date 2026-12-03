@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: "CropSense",
         short_name: "CropSense",
-        description: "Crop recommendation and Sentinel yield for 8 Maharashtra districts",
+        description: "Crop choice, yield range, income, fertiliser and weather for farms in Maharashtra, from official records",
         theme_color: "#315C45",
         background_color: "#F8FAF7",
         display: "standalone",
@@ -25,12 +25,13 @@ export default defineConfig({
         ],
       },
       workbox: {
+        navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
         globPatterns: ["**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}"],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith("/api") || url.pathname.startsWith("/health"),
+            urlPattern: ({ url }) => url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/plant-health"),
             handler: "NetworkFirst",
-            options: { cacheName: "api-cache", expiration: { maxEntries: 40, maxAgeSeconds: 3600 } },
+            options: { cacheName: "api-cache", expiration: { maxEntries: 120, maxAgeSeconds: 30 * 86400 } },
           },
         ],
       },
@@ -43,8 +44,6 @@ export default defineConfig({
       "/api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
-        rewrite: (path) =>
-          path.startsWith("/api/plant-health") ? path : path.replace(/^\/api/, ""),
       },
       "/uploads": {
         target: "http://127.0.0.1:8000",

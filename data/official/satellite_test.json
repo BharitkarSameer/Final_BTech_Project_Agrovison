@@ -1,0 +1,50 @@
+{
+  "Kharif": {
+    "cases": 3918,
+    "mean": {
+      "median_ape": 31.7,
+      "mean_log_err": 0.432
+    },
+    "rain": {
+      "median_ape": 30.0,
+      "mean_log_err": 0.414
+    },
+    "ndvi": {
+      "median_ape": 30.8,
+      "mean_log_err": 0.424
+    },
+    "both": {
+      "median_ape": 29.6,
+      "mean_log_err": 0.414
+    },
+    "ndvi_gain_log_err": [
+      0.0086,
+      -0.003,
+      0.0188
+    ]
+  },
+  "Rabi": {
+    "cases": 1819,
+    "mean": {
+      "median_ape": 27.8,
+      "mean_log_err": 0.384
+    },
+    "rain": {
+      "median_ape": 27.9,
+      "mean_log_err": 0.365
+    },
+    "ndvi": {
+      "median_ape": 28.1,
+      "mean_log_err": 0.358
+    },
+    "both": {
+      "median_ape": 28.0,
+      "mean_log_err": 0.356
+    },
+    "ndvi_gain_log_err": [
+      0.0228,
+      -0.0017,
+      0.0483
+    ]
+  }
+}

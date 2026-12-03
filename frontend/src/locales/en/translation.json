@@ -4,230 +4,415 @@
     "explanation": "Explanation language"
   },
   "navigation": {
-    "home": "Home",
-    "features": "Features",
-    "how": "How It Works",
-    "about": "About",
-    "getStarted": "Get Started",
-    "recommend": "Recommend",
-    "yield": "Yield",
-    "compare": "Compare",
-    "health": "Health",
-    "newPrediction": "New prediction",
+    "recommend": "My district",
+    "data": "Data and limits",
+    "health": "Leaf scan",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
-  },
-  "hero": {
-    "kicker": "Agricultural intelligence",
-    "title": "Predict better. Grow smarter.",
-    "lede": "Transform agricultural data into actionable insights. Predict crop yields using satellite observations, weather patterns, soil characteristics, and machine learning.",
-    "explore": "Explore platform",
-    "discover": "Discover how it works"
-  },
-  "slides": {
-    "kicker": "Landscapes",
-    "title": "Fields the platform is built to read",
-    "label": "Agricultural landscapes",
-    "prev": "Previous landscape",
-    "next": "Next landscape",
-    "rowsTitle": "Cultivated rows",
-    "rowsCaption": "Even plantings across an open field.",
-    "harvestTitle": "Harvest light",
-    "harvestCaption": "A mature cereal stand at the end of the day.",
-    "opsTitle": "Field operations",
-    "opsCaption": "Machinery working through a standing crop.",
-    "adjacentTitle": "Adjacent crops",
-    "adjacentCaption": "Green cover beside a ripe grain field.",
-    "maizeTitle": "Young maize",
-    "maizeCaption": "A close view of a healthy crop row."
-  },
-  "features": {
-    "kicker": "Features",
-    "title": "What {{name}} actually does",
-    "intro": "Each item below is a workflow in this application, limited to the data sources already connected.",
-    "open": "Open",
-    "recommendTitle": "Crop recommendation",
-    "recommendText": "Rank crops for a pin using live climate, soil maps, and district nutrient averages.",
-    "yieldTitle": "Yield estimation",
-    "yieldText": "Estimate kilograms per hectare from a model that uses Sentinel-2 vegetation at the pin.",
-    "satelliteTitle": "Satellite observations",
-    "satelliteText": "Read NDVI and EVI from Sentinel-2 for the selected season window.",
-    "weatherTitle": "Weather intelligence",
-    "weatherText": "Pull temperature, humidity, and rainfall for the coordinate from Open-Meteo.",
-    "soilTitle": "Soil context",
-    "soilText": "Use SoilGrids pH and texture where available, with NPK from the nearest district table.",
-    "healthTitle": "Leaf health",
-    "healthText": "Photograph a leaf to classify common diseases for apple, maize, pepper, potato, and tomato."
-  },
-  "steps": {
-    "kicker": "How it works",
-    "title": "From a map pin to a yield estimate",
-    "s1t": "Select a location",
-    "s1d": "Drop a pin or use GPS inside the eight-district service area.",
-    "s2t": "Read the field data",
-    "s2d": "Auto-fill weather, soil, and district NPK, then adjust any value.",
-    "s3t": "Run the models",
-    "s3d": "Recommend a crop, or score yield from the satellite scene at that pin.",
-    "s4t": "Compare the results",
-    "s4d": "Review ranked crops, yield intervals, and optional agronomy notes."
-  },
-  "about": {
-    "kicker": "About",
-    "title": "Built for western and central Maharashtra",
-    "body": "{{name}} serves Pune, Nashik, Ahmednagar, Satara, Solapur, Sangli, Kolhapur, and Latur. Coordinates outside that area are rejected. Nutrient values labelled as district averages are not a laboratory soil test.",
-    "climate": "Live Open-Meteo at the coordinate.",
-    "soil": "SoilGrids pH and texture when the service responds.",
-    "npk": "Nearest of the eight district tables.",
-    "canopy": "Sentinel-2 NDVI and EVI at the pin.",
-    "yield": "A model trained on regional harvest trends, shown with an 80% interval."
-  },
-  "closing": {
-    "title": "Make every growing season more predictable.",
-    "body": "Use agricultural intelligence to understand crop productivity and make informed decisions.",
-    "cta": "Start predicting"
-  },
-  "footer": {
-    "platform": "Platform",
-    "coverage": "Coverage",
-    "coverageText": "Pune, Nashik, Ahmednagar, Satara, Solapur, Sangli, Kolhapur, and Latur.",
-    "recommend": "Crop recommendation",
-    "yield": "Yield estimate",
-    "compare": "Crop comparison",
-    "health": "Leaf health",
-    "copyright": "© {{year}} {{name}}. Estimates are model outputs, not a weighed harvest."
+    "closeMenu": "Close menu",
+    "farm": "My farm"
   },
   "brand": {
-    "description": "Crop recommendation, Sentinel-2 yield estimates, and leaf-health scans for eight Maharashtra districts."
+    "description": "What grows well in your district in Maharashtra, and a season plan for your own field."
   },
-  "install": {
-    "title": "Install on a phone.",
-    "ios": "In Safari, tap Share, then Add to Home Screen.",
-    "chrome": "In Chrome, open the menu and choose Install app or Add to Home Screen.",
-    "dismiss": "Dismiss"
+  "footer": {
+    "caution": "Figures are estimates based on official records, not a promise for any one farm. Ask your Krishi Vigyan Kendra or agriculture officer before a major decision."
   },
-  "common": {
-    "latitude": "Latitude",
-    "longitude": "Longitude",
-    "gps": "Use GPS",
-    "loading": "Loading…",
-    "live": "Live",
-    "districtAvg": "District average",
-    "fallback": "Fallback",
-    "coverage": "Coverage: Pune, Nashik, Ahmednagar, Satara, Solapur, Sangli, Kolhapur, Latur."
+  "home": {
+    "title": "Know your district. Plan your own farm.",
+    "lede": "See which crops do well in your district, based on government harvest records. Then add your own field to get its likely harvest, income, fertiliser and dates.",
+    "map": "Or pick it on the map",
+    "photo": "Rows of green crops below a hill",
+    "howTitle": "How it works",
+    "s1t": "Look at your district",
+    "s1d": "Pick one of 34 districts. See which crops are established there, their usual yield, and how steady it has been.",
+    "s2t": "Add your own field",
+    "s2d": "Enter your acres, water and crop. Past harvests, costs and your Soil Health Card make it more your own.",
+    "s3t": "Follow the season",
+    "s3d": "Get dates for feeding, watering and weeding, rain and heat alerts, and a satellite look at your field.",
+    "dataTitle": "Where the figures come from",
+    "dataText": "Yields come from harvest records published by the Ministry of Agriculture up to 2024-25. We tested our estimates against past harvests and publish how far off they were.",
+    "dataLink": "See the data and its limits",
+    "yes": "It can tell you",
+    "yesText": "which crops are established in your district, what your field may yield and earn, and what work is due this week.",
+    "no": "It cannot tell you",
+    "noText": "exactly what you will harvest, or the price your market will pay. It shows a range and says how sure it is.",
+    "leaf": "Leaf scan",
+    "leafText": "can often tell a sick leaf from a healthy one. It is much less reliable at naming the disease.",
+    "leafLink": "Try it",
+    "farm": "Plan my farm"
+  },
+  "pick": {
+    "title": "Find crops for your district",
+    "text": "The list updates as you change your answers.",
+    "district": "District",
+    "choose": "Choose a district",
+    "locate": "Use my location",
+    "privacy": "Your location stays on your phone.",
+    "locating": "Finding your district…",
+    "located": "District found from your location.",
+    "season": "Season",
+    "water": "Water",
+    "ph": "Soil pH (optional)",
+    "phHint": "For example 7.5",
+    "phHelp": "You can find it on your Soil Health Card.",
+    "phBad": "Enter a number from 3 to 11.",
+    "map": "Tap your district",
+    "see": "See the crops",
+    "start": "Choose a district to see its crops."
   },
   "seasons": {
     "Kharif": "Kharif",
+    "KharifNote": "Sown June to July",
     "Rabi": "Rabi",
-    "Zaid": "Zaid",
-    "Annual": "Annual",
-    "label": "Season for the nutrient table",
-    "satellite": "Season window for satellite"
+    "RabiNote": "Sown October to November",
+    "Summer": "Summer",
+    "SummerNote": "Sown January to February",
+    "Annual": "Year-round",
+    "AnnualNote": "Sugarcane, fruit, turmeric"
   },
-  "crops": {
-    "sugarcane": "Sugarcane",
-    "grapes": "Grapes",
-    "onion": "Onion",
-    "jowar": "Jowar",
-    "bajra": "Bajra",
-    "wheat": "Wheat",
-    "maize": "Maize",
-    "soybean": "Soybean",
-    "chickpea": "Chickpea",
-    "rice": "Rice",
-    "tomato": "Tomato",
-    "groundnut": "Groundnut",
-    "cotton": "Cotton"
+  "waters": {
+    "rainfed": "Rain only",
+    "rainfedNote": "No irrigation",
+    "limited": "Some irrigation",
+    "limitedNote": "A few waterings",
+    "assured": "Assured irrigation",
+    "assuredNote": "Water all season"
   },
-  "cropInfo": {
-    "sugarcane": "Long-duration cash crop; needs irrigation and warm months.",
-    "grapes": "Needs well-drained soil and a dry ripening window.",
-    "onion": "Grown in rabi or late kharif; needs moderate nitrogen and drainage.",
-    "jowar": "Sorghum. A drought-hardy cereal for rainfed kharif.",
-    "bajra": "Pearl millet. Suited to lighter soils and lower rainfall.",
-    "wheat": "Rabi cereal. Cooler nights and irrigation help tillering.",
-    "maize": "A flexible cereal for kharif when moisture is reliable.",
-    "soybean": "Kharif oilseed and legume on medium-black soils.",
-    "chickpea": "Rabi pulse. Uses residual moisture and prefers a neutral pH.",
-    "rice": "Only where rainfall or irrigation can hold water on the field.",
-    "tomato": "Irrigated vegetable. Sensitive to waterlogging.",
-    "groundnut": "Needs sandy loam and a dry spell at harvest.",
-    "cotton": "Kharif fibre crop on deeper soils with a long frost-free season."
+  "units": {
+    "qAcre": "quintal per acre",
+    "tAcre": "tonnes per acre",
+    "kgHa": "kg per hectare",
+    "ha": "hectares"
   },
-  "districts": {
-    "Pune": "Pune",
-    "Nashik": "Nashik",
-    "Ahmednagar": "Ahmednagar",
-    "Satara": "Satara",
-    "Solapur": "Solapur",
-    "Sangli": "Sangli",
-    "Kolhapur": "Kolhapur",
-    "Latur": "Latur"
+  "results": {
+    "title": "{{district}}, {{season}}: crops to consider",
+    "intro": "Best match first. Yields are based on official harvests from {{from}} to {{to}}.",
+    "range": "{{low}} to {{high}}",
+    "typical": "District average {{value}}",
+    "about": "About {{value}}",
+    "typicalState": "Maharashtra average. There is no district figure.",
+    "open": "See the full record",
+    "more": "Show {{n}} more",
+    "less": "Show fewer",
+    "emptyTitle": "No crop to suggest here",
+    "emptyWater": "Every crop on record for this season is normally irrigated in this district. Choose a different water source to see them.",
+    "emptyData": "The official records do not have enough recent harvests for this district and season. Try another season.",
+    "needTitle": "These need irrigation",
+    "needText": "Most farmers here irrigate these crops, so they are left out of the rain-only list.",
+    "caution": "These are district averages, not a forecast for your field.",
+    "cautionLink": "Data and limits"
   },
-  "recommend": {
-    "kicker": "Recommendation",
-    "title": "Choose a crop for this field",
-    "text": "Live climate and soil maps at the pin. NPK is the nearest district average, not a lab test.",
-    "location": "Location",
-    "soil": "Soil nutrients",
-    "climate": "Climate",
-    "n": "N kg/ha",
-    "p": "P kg/ha",
-    "k": "K kg/ha",
-    "temp": "Temperature °C",
-    "humidity": "Humidity %",
-    "ph": "pH",
-    "rain": "Rainfall, 12 months (mm)",
-    "autofill": "Auto-fill",
-    "scoring": "Scoring crops…",
-    "run": "Recommend a crop",
-    "note": "Nearest district: {{district}} (about {{km}} km). NPK in kg/ha is that district’s average, not a laboratory soil test. pH and texture come from SoilGrids when available. Climate is live for this coordinate.",
-    "recommended": "Recommended crop",
-    "score": "{{pct}}% suitability · {{season}}",
-    "compare": "Compare yield for {{count}} crops"
+  "fit": {
+    "strong": "Strong match",
+    "good": "Good match",
+    "possible": "Weaker match"
   },
-  "yield": {
-    "kicker": "Yield",
-    "title": "Estimate productivity at this pin",
-    "text": "Sentinel-2 vegetation plus climate. The first satellite lookup can take 30–60 seconds. The figure is a model estimate, not a weighed harvest.",
-    "location": "Location",
-    "cropSeason": "Crop and season",
-    "crop": "Crop",
-    "fetching": "Fetching satellite…",
-    "run": "Predict yield",
-    "estimated": "Estimated yield",
-    "interval": "80% interval",
-    "season": "Season",
-    "ndvi": "NDVI (vegetation index)",
-    "source": "Source {{source}}{{date}}. {{note}}",
-    "chart": "Vegetation readings"
+  "why": {
+    "area": "Grown on {{area}} hectares here, {{pct}}% of this season's crop area",
+    "areaAnnual": "Grown on {{area}} hectares here, {{pct}}% of the crop area",
+    "areaCensus": "Grown on {{area}} hectares here in the 2015-16 census",
+    "yieldSame": "Yield is close to the Maharashtra average",
+    "yieldAbove": "Yield is {{pct}}% above the Maharashtra average",
+    "yieldBelow": "Yield is {{pct}}% below the Maharashtra average",
+    "stable": "Normal or better harvest in {{good}} of the last {{total}} recorded years",
+    "noDistrict": "Only a state-level yield is published",
+    "water": {
+      "low": "Mostly grown on rain here",
+      "medium": "Partly irrigated here ({{pct}}% of its area)",
+      "high": "Needs irrigation"
+    },
+    "shrinking": "Its area here has fallen {{pct}}% in seven years",
+    "ph": {
+      "ideal": "Your soil pH suits this crop",
+      "tolerable": "Your soil pH is workable, but not ideal",
+      "outside": "Your soil pH is outside this crop's limits"
+    },
+    "standing": "The official table repeats one yield every year here, so treat it as a rough guide",
+    "thin": "Thinner record: {{n}} recent harvests, or a small area"
   },
-  "compare": {
-    "kicker": "Compare",
-    "emptyTitle": "No recommendation to score yet",
-    "emptyText": "Run a crop recommendation first. This page then estimates yield for those crops at the same pin.",
-    "go": "Go to recommendation",
-    "title": "Yield across the recommended crops",
-    "text": "{{where}}{{lat}}, {{lon}} · {{season}}. One satellite scene is reused for every crop.",
-    "hint": "Agronomy notes need a Gemini key in the project .env file. Yield still runs without it.",
-    "busy": "Scoring {{count}} crops from the satellite scene. This can take a minute.",
-    "chartTitle": "Yield comparison",
-    "suit": "{{pct}}% suit"
+  "sat": {
+    "above": "Fields were greener than usual in monsoon {{year}}",
+    "normal": "Fields were about as green as usual in monsoon {{year}}",
+    "below": "Fields were less green than usual in monsoon {{year}}",
+    "text": "Satellite greenness was {{pct}}% against the ten years before. It normally moves about {{swing}}% from year to year.",
+    "chart": "Satellite greenness (NDVI), late July to October, by year. {{list}}",
+    "note": "NASA MODIS, farmland only, late July to October. This shows how the season went. It does not change the yields above."
+  },
+  "soil": {
+    "title": "Soil test results in this district",
+    "text": "Share of {{samples}} Soil Health Card samples, {{cycle}}.",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "N": "Nitrogen",
+    "P": "Phosphorus",
+    "K": "Potassium",
+    "OC": "Organic carbon",
+    "note": "Your own field may differ. Test your soil before buying fertiliser."
+  },
+  "crop": {
+    "back": "Back to the list",
+    "missing": "There is no official record for this crop in this district and season.",
+    "tooDry": "About {{pct}}% of this crop's area here is irrigated. We do not suggest it on rain alone.",
+    "expect": "Usual yield in this district",
+    "expectState": "Usual yield in Maharashtra",
+    "metric": "{{low}} to {{high}} kg per hectare",
+    "how": "Average of {{n}} harvests from {{from}} to {{to}}: {{mean}} {{unit}}. The range shows how far real harvests have strayed from this kind of average.",
+    "howStanding": "The official table gives the same yield year after year here. That points to a standing assumption, not measured harvests, so we show it as a rough guide without a range.",
+    "howState": "No district yield is published for this crop. This is the average for all of Maharashtra over {{n}} years. It moved between {{low}} and {{high}}, but your district may be well outside that.",
+    "error": "In tests on past years, half of the estimates for this crop were off by more than {{pct}}%.",
+    "farm": "One farm can do much better or worse than its district.",
+    "weight": {
+      "cotton": "Official cotton figures are for lint. Seed cotton (kapas) weighs about three times as much.",
+      "rice": "Official rice figures are for milled rice. Paddy weighs about one and a half times as much."
+    },
+    "area": "Area in this district",
+    "areaNote": "Average of recent years",
+    "areaNoteCensus": "Agriculture Census 2015-16",
+    "trend": "Change in area",
+    "trendNote": "Last three years against seven years earlier",
+    "state": "Maharashtra average",
+    "stateNote": "Same crop and years",
+    "good": "Normal or better harvests",
+    "goodNote": "Years within 25% of the usual yield, or above it",
+    "irr": "Irrigated share",
+    "irrNote": "Part of this crop's area that farmers irrigate",
+    "ph": "Best soil pH",
+    "phNote": "Can grow from {{lo}} to {{hi}} (FAO)",
+    "source": "Yields: Ministry of Agriculture and Farmers Welfare.",
+    "mineTitle": "Growing this yourself?",
+    "mineText": "Add your acres and past harvests to see what your own field may give and earn, with dates and fertiliser.",
+    "mineLink": "Plan it for my farm"
+  },
+  "chart": {
+    "title": "Harvests in this district",
+    "titleState": "Harvests across Maharashtra",
+    "alt": "Yield by year, {{from}} to {{to}}. The full figures are in the table below.",
+    "area": "{{area}} hectares",
+    "left": "Left out: looks like a recording error",
+    "harvest": "Official yield",
+    "range": "Expected range",
+    "rangeState": "State low and high",
+    "mean": "Average used",
+    "table": "Show the figures",
+    "year": "Year",
+    "areaHead": "Hectares",
+    "note": "Note"
+  },
+  "data": {
+    "title": "Data and limits",
+    "text": "What the figures are based on, how well they did when tested, and what they cannot tell you.",
+    "limitsTitle": "What to keep in mind",
+    "limits": {
+      "farm": {
+        "t": "District, not farm.",
+        "d": "On the district pages every yield is an average over a whole district. Soil, seed, sowing date and care can put one field far above or below it."
+      },
+      "horticulture": {
+        "t": "Fruit and vegetables are less certain.",
+        "d": "The government publishes no recent district yields for these ten crops. We show the Maharashtra average and the district's area from the 2015-16 census, split evenly between the crop's seasons when we rank it."
+      },
+      "drought": {
+        "t": "A bad drought can break the range.",
+        "d": "The range is built from past years. In the 2015-16 drought most harvests fell outside it."
+      },
+      "standing": {
+        "t": "Some summer yields are assumptions.",
+        "d": "For a few crops, mostly in summer, the official table repeats one figure every year. We mark these and leave repeated figures out of our accuracy tests."
+      },
+      "price": {
+        "t": "Government prices, not market prices.",
+        "d": "Income uses the support price unless you enter your own. Markets can pay less. Onions, fruit, turmeric and potatoes have no support price. Income does not change the order of the crops."
+      },
+      "water": {
+        "t": "Irrigation figures are old.",
+        "d": "The share of each crop that is irrigated comes mostly from the 2015-16 census, and may have changed since."
+      },
+      "satellite": {
+        "t": "Satellite images do not set the yield.",
+        "d": "We tested this and the gain was too small to rely on. They only show how green the last monsoon season was."
+      },
+      "weights": {
+        "t": "The ranking involves judgement.",
+        "d": "We chose how much each reason counts. The weights are listed below."
+      },
+      "mine": {
+        "t": "My farm is an adjustment, not a tested forecast.",
+        "d": "It moves the district figure using the harvests you enter. The district estimate is tested. This extra step is not, because no public farm records exist to test it on."
+      },
+      "dose": {
+        "t": "Fertiliser doses do not cover everything.",
+        "d": "We only use doses published by government bodies and agricultural universities. Some crops have none, and some come from another region. The page says so when that happens."
+      }
+    },
+    "yieldTitle": "How we estimate yield",
+    "yieldText": "For field crops we take the average of the district's official harvests from {{from}} to {{to}}. The range comes from how far past harvests strayed from the same kind of average.",
+    "testText": "We repeated this for every year from {{from}} to {{to}}, using only records that would have existed at the time, and compared {{cases}} estimates with the real harvest. The bars show the typical error of each method. Shorter is better.",
+    "methods": {
+      "mean": "Seven-year average (used here)",
+      "ml": "Machine learning",
+      "shrunk": "Average pulled towards the state",
+      "median": "Seven-year middle value",
+      "last": "Last known harvest",
+      "state": "State average"
+    },
+    "barsNote": "Half of the estimates were closer than this, half were further away. Machine learning did no better than the simple average, so we use the average.",
+    "rangeText": "The range aims to include {{target}}% of harvests. In the test it included {{measured}}%, but only {{bad}}% in {{year}}.",
+    "rankTitle": "How we order the crops",
+    "rankText": "Each crop gets a score from four things. A soil pH outside the crop's limits halves it.",
+    "weights": {
+      "local": "how widely the crop is grown in the district this season",
+      "yield": "its yield compared with the Maharashtra average",
+      "stable": "how often the harvest was normal or better",
+      "water": "how well its need for irrigation fits your water source"
+    },
+    "rankCheck": "When we changed the weights by up to half, the top crop stayed the same {{top1}}% of the time. We also ranked crops using only records up to 2017-18: {{a}}% of the top five were still grown in 2022 to 2025, against {{b}}% of the others. This shows the list matches what farmers do. It does not show which crop earns more.",
+    "satTitle": "Why satellite images do not set the yield",
+    "satText": "We added satellite greenness to the estimate and tested it on 2012 to 2024. The typical error barely moved, so we show the satellite reading separately.",
+    "satCases": "Estimates tested",
+    "satWithout": "Error without",
+    "satWith": "Error with",
+    "coverTitle": "Coverage: {{n}} districts, 30 crops",
+    "coverText": "20 field crops have district yields. 10 fruit, vegetable and spice crops have a state yield only. A crop appears in a district only if recent official records show it there.",
+    "coverOpen": "Crops in each district",
+    "coverField": "Field crops",
+    "coverHort": "Fruit, vegetables, spices",
+    "clean": "From {{rows}} yearly records, {{out}} looked like recording errors and were left out of the averages.",
+    "sourcesTitle": "Sources",
+    "sourcesText": "Every file is kept with its download date and a checksum, so anyone can check it.",
+    "got": "downloaded {{date}}",
+    "use": {
+      "yield": "Yields, older years",
+      "yieldNew": "Yields, recent years",
+      "hort": "Fruit and vegetable yields",
+      "irrigation": "Irrigated share and census area",
+      "irrigation2": "Irrigated share of tur and sesamum",
+      "ph": "Soil pH limits",
+      "sat": "Satellite greenness",
+      "soil": "Soil test results",
+      "map": "District map"
+    },
+    "mineTitle": "How My farm works out its figures",
+    "mine": {
+      "yield": {
+        "t": "Harvest.",
+        "d": "Each harvest you enter is compared with the district's harvest in the same year, so a drought year does not count against you. One year moves the estimate about two thirds of the way to your own level, three years about 85%. These shares are our judgement: we assume farms often differ from their district by about a third. The range is wider than the district's, because one farm varies more than a whole district."
+      },
+      "money": {
+        "t": "Income.",
+        "d": "Harvest times price, minus the costs you enter. Cotton is counted as kapas and rice as paddy, because that is what you sell."
+      },
+      "feed": {
+        "t": "Fertiliser.",
+        "d": "The published dose for your crop and region, 30% higher where your soil test is low and 30% lower where it is high."
+      },
+      "weather": {
+        "t": "Weather.",
+        "d": "A seven-day forecast from Open-Meteo for an area of about 10 km. Rain is compared with the same dates in the last ten years. Alerts follow simple rules, such as rain of 64.5 mm or more in a day."
+      },
+      "field": {
+        "t": "Satellite view of a field.",
+        "d": "Sentinel-2 images with 10-metre detail, cloudy ones left out, compared with farmland within about a kilometre. It does not change the harvest estimate."
+      },
+      "ai": {
+        "t": "Plan in plain words.",
+        "d": "Google Gemini writes it from the figures on the page. We discard an answer that contains a number we did not give it, but the wording can still be wrong."
+      }
+    },
+    "farmSources": "Prices, doses and dates",
+    "farmSourcesText": "These were typed in by hand from the documents below. My farm shows the page beside each dose."
   },
   "analyze": {
-    "button": "Agronomy notes",
-    "busy": "Preparing notes…",
-    "sending": "Writing notes from this field’s nutrients, climate, vegetation index, and yield. The yield number is not calculated again.",
-    "resultTitle": "AI-generated explanation",
-    "failed": "The explanation could not be written. The yield number is unchanged."
+    "title": "Growing notes",
+    "intro": "Short notes written by AI from the figures on this page. Check them with your agriculture officer.",
+    "button": "Write the notes",
+    "busy": "Writing…",
+    "sending": "This takes a few seconds.",
+    "resultTitle": "AI-written notes",
+    "failed": "The notes could not be written. Please try again."
+  },
+  "errors": {
+    "geoUnsupported": "Location is not available here. Please choose your district from the list.",
+    "locationDenied": "We could not read your location. Please choose your district from the list.",
+    "outside": "You seem to be outside the districts we cover. Please choose one from the list.",
+    "offline": "We could not reach the service. Check your connection.",
+    "failed": "Something went wrong while loading. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "crops": {
+    "rice": "Rice",
+    "wheat": "Wheat",
+    "jowar": "Jowar (sorghum)",
+    "bajra": "Bajra (pearl millet)",
+    "maize": "Maize",
+    "ragi": "Ragi (finger millet)",
+    "gram": "Gram (chickpea)",
+    "tur": "Tur (pigeon pea)",
+    "moong": "Moong (green gram)",
+    "urad": "Urad (black gram)",
+    "soybean": "Soybean",
+    "groundnut": "Groundnut",
+    "sunflower": "Sunflower",
+    "safflower": "Safflower",
+    "sesamum": "Sesame (til)",
+    "niger": "Niger seed",
+    "linseed": "Linseed",
+    "castor": "Castor",
+    "cotton": "Cotton",
+    "sugarcane": "Sugarcane",
+    "onion": "Onion",
+    "tomato": "Tomato",
+    "grapes": "Grapes",
+    "banana": "Banana",
+    "pomegranate": "Pomegranate",
+    "mango": "Mango",
+    "orange": "Orange (mandarin)",
+    "mosambi": "Mosambi (sweet lime)",
+    "turmeric": "Turmeric",
+    "potato": "Potato"
+  },
+  "districts": {
+    "Ahilyanagar": "Ahilyanagar (Ahmednagar)",
+    "Akola": "Akola",
+    "Amravati": "Amravati",
+    "Beed": "Beed",
+    "Bhandara": "Bhandara",
+    "Buldhana": "Buldhana",
+    "Chandrapur": "Chandrapur",
+    "Chhatrapati Sambhajinagar": "Chhatrapati Sambhajinagar (Aurangabad)",
+    "Dharashiv": "Dharashiv (Osmanabad)",
+    "Dhule": "Dhule",
+    "Gadchiroli": "Gadchiroli",
+    "Gondia": "Gondia",
+    "Hingoli": "Hingoli",
+    "Jalgaon": "Jalgaon",
+    "Jalna": "Jalna",
+    "Kolhapur": "Kolhapur",
+    "Latur": "Latur",
+    "Nagpur": "Nagpur",
+    "Nanded": "Nanded",
+    "Nandurbar": "Nandurbar",
+    "Nashik": "Nashik",
+    "Palghar": "Palghar",
+    "Parbhani": "Parbhani",
+    "Pune": "Pune",
+    "Raigad": "Raigad",
+    "Ratnagiri": "Ratnagiri",
+    "Sangli": "Sangli",
+    "Satara": "Satara",
+    "Sindhudurg": "Sindhudurg",
+    "Solapur": "Solapur",
+    "Thane": "Thane",
+    "Wardha": "Wardha",
+    "Washim": "Washim",
+    "Yavatmal": "Yavatmal"
   },
   "health": {
-    "kicker": "Health",
     "title": "Read a leaf photograph",
     "text": "One leaf, in daylight. The model covers apple, maize, bell pepper, potato, and tomato.",
     "scan": "Scan a leaf",
     "help": "Photograph one leaf in daylight. The model knows apple, maize, bell pepper, potato, and tomato.",
     "modelMissing": "The leaf model is not loaded. Scans will fail until the model file is available.",
-    "modelMeta": "{{version}} · {{count}} classes · {{storage}}",
     "empty": "No photo yet",
     "previewAlt": "Leaf selected for analysis",
     "camera": "Open camera",
@@ -240,7 +425,6 @@
     "badFile": "Choose a JPEG, PNG, or WEBP photo of a leaf.",
     "needPhoto": "Take or upload a leaf photo first.",
     "cameraBlocked": "Camera permission was blocked. Upload a photo instead.",
-    "matches": "Closest matches",
     "symptoms": "Symptoms",
     "cause": "Cause",
     "prevention": "Prevention",
@@ -248,18 +432,28 @@
     "next": "Next steps",
     "model": "Model {{version}}",
     "recent": "Recent scans",
-    "noHistory": "Scans you run on this machine show up here.",
+    "noHistory": "Scans you run on this phone show up here.",
     "remove": "Remove",
-    "confidence": "{{pct}}% confidence",
-    "explainDisease": "Detected {{disease}} on {{crop}} with {{pct}}% confidence, from the pattern on the leaf.",
-    "explainHealthy": "{{crop}} foliage looks healthy, with {{pct}}% confidence.",
-    "explainUncertain": "The highest confidence is {{pct}}%, below the {{threshold}}% line. The photo may be unclear, or this plant may not be one the model knows.",
     "cropMismatch": "You selected {{selected}}, but the leaf looks like {{detected}}.",
     "status": {
       "Healthy": "Healthy",
       "Diseased": "Diseased",
       "Uncertain": "Uncertain"
-    }
+    },
+    "experimental": "Early trial. We tested it on 55 photos taken in fields. It gave a clear answer for half of them. Those answers were nearly always right about sick or healthy, but named the right disease only about half the time. Few of the photos showed healthy leaves, so be careful with a healthy result.",
+    "verdict": {
+      "Healthy": "This leaf looks healthy",
+      "Diseased": "This leaf looks sick",
+      "Uncertain": "Not sure about this leaf"
+    },
+    "say": {
+      "Healthy": "We saw no sign of disease in this photo. Keep checking the plants, because a photo can miss early disease.",
+      "Diseased": "The photo alone cannot settle which disease it is. These are the closest matches:",
+      "Uncertain": "Try again with one leaf that fills the picture, in daylight and in focus. Photos of crops other than the five listed cannot be read."
+    },
+    "officer": "Before you spray or buy anything, show the leaf to your Krishi Vigyan Kendra or agriculture officer.",
+    "about": "Read about the closest match: {{disease}}",
+    "kept": "Photos you scan are stored on our server so this list can show them. Remove deletes a scan."
   },
   "plants": {
     "Apple": "Apple",
@@ -268,12 +462,249 @@
     "Potato": "Potato",
     "Tomato": "Tomato"
   },
-  "errors": {
-    "geoUnsupported": "This browser cannot read GPS. Drop a pin on the map.",
-    "locationDenied": "Location permission was denied.",
-    "failed": "Request failed."
+  "install": {
+    "title": "Install on a phone.",
+    "ios": "In Safari, tap Share, then Add to Home Screen.",
+    "chrome": "In Chrome, open the menu and choose Install app or Add to Home Screen.",
+    "dismiss": "Dismiss"
   },
-  "chart": {
-    "label": "Comparison chart"
+  "farm": {
+    "title": "My farm",
+    "text": "Three answers give you a plan. Anything more you add makes it fit your field better.",
+    "fieldTitle": "Your field",
+    "acres": "Size in acres",
+    "acresHint": "40 guntha is one acre. One hectare is 2.5 acres.",
+    "cropTitle": "Your crop",
+    "cropWait": "Choose your district first.",
+    "cropNone": "There is no crop to suggest for this season and water source. Try another.",
+    "cropNote": "In order of how well each crop does in your district. The money is the usual harvest at the government price, before your costs.",
+    "perAcre": "About {{v}} per acre",
+    "noPrice": "No government price for this crop",
+    "moreTitle": "Make it fit your {{crop}}",
+    "moreText": "All of this is optional.",
+    "sowing": "Sowing or planting date",
+    "sowingHint": "Not sown yet? Use the date you plan.",
+    "sowingBad": "Choose a date within the last 18 months or the next 12.",
+    "harvestTitle": "My past harvests",
+    "harvestText": "The total you harvested of this crop in this season. Include bad years too, or the estimate will be too high.",
+    "sold": {
+      "cotton": "Enter the weight of kapas, not lint.",
+      "rice": "Enter the weight of paddy, not milled rice."
+    },
+    "year": "Crop year",
+    "yearPick": "Choose",
+    "qty": {
+      "q": "Quintals harvested",
+      "t": "Tonnes harvested"
+    },
+    "harvestAcres": "From how many acres",
+    "harvestAdd": "Add another year",
+    "moneyTitle": "My price and costs",
+    "price": {
+      "q": "Price I expect, ₹ per quintal",
+      "t": "Price I expect, ₹ per tonne"
+    },
+    "priceHint": "Leave empty to use the government price.",
+    "cost": "My costs, ₹ per acre",
+    "costHint": "Seed, fertiliser, sprays, labour, machines, water and transport.",
+    "soilTitle": "My Soil Health Card",
+    "soilText": "Copy the numbers from your card, in kg per hectare. Leave out any you do not have.",
+    "soilN": "Available nitrogen (N)",
+    "soilP": "Available phosphorus (P)",
+    "soilK": "Available potassium (K)",
+    "privacy": "Your answers are saved only on this phone. Our server uses them to work out the plan and does not keep them.",
+    "clear": "Delete my answers",
+    "clearAsk": "Delete everything you entered about your farm from this phone?",
+    "numBad": "Enter a number from {{lo}} to {{hi}}.",
+    "needAcres": "Enter the size of your field to see your plan.",
+    "start": "Choose your district, acres and crop to see your plan.",
+    "resultTitle": "{{crop}} on {{acres}} acres, {{district}}",
+    "jump": "Parts of the plan",
+    "parts": {
+      "now": "This week",
+      "money": "Harvest and income",
+      "feed": "Fertiliser",
+      "dates": "Season dates",
+      "field": "My field from space",
+      "plan": "Plan in plain words"
+    },
+    "source": "Source:",
+    "page": "page {{n}}",
+    "between": "{{a}} to {{b}}",
+    "dayN": "Day {{n}} after sowing",
+    "dayBefore": "Days until sowing: {{n}}",
+    "nothingDue": "No dated farm work is due in the next seven days.",
+    "needSowing": "Add your sowing date above to see the work due this week.",
+    "weatherWait": "Getting your weather…",
+    "weatherFailed": "The weather service did not answer. The rest of your plan still works.",
+    "alerts": {
+      "heavy": "Very heavy rain is forecast on {{date}}: about {{v}} mm. Clear the drains and delay spraying.",
+      "hold": "Rain is forecast on {{date}}: about {{v}} mm. Wait with spraying and top dressing, or it may wash away.",
+      "dry": "Almost no rain is forecast until {{date}}. Check the soil and plan your watering.",
+      "heat": "Very hot on {{date}}: up to {{v}}°C. Water in the evening or early morning if you can.",
+      "cold": "Cold night on {{date}}: down to {{v}}°C. Light watering in the evening can protect tender crops."
+    },
+    "mm": "mm",
+    "sprayYes": "Fine to spray",
+    "sprayNo": "Do not spray",
+    "sprayNote": "Fine to spray means a dry day, no rain of 5 mm or more the next day, and wind under 15 km an hour.",
+    "rainSown": "Rain since sowing: {{mm}} mm. The average for the same dates in the last {{years}} years is {{normal}} mm.",
+    "rainMonth": "Rain in the last 30 days: {{mm}} mm. The average for the same dates in the last {{years}} years is {{normal}} mm.",
+    "rainLess": "That is {{pct}}% less than normal.",
+    "rainMore": "That is {{pct}}% more than normal.",
+    "rainUsual": "That is close to normal.",
+    "weatherField": "Weather for the area around your field.",
+    "weatherDistrict": "Weather for the middle of your district. Mark your field below for your own area.",
+    "expect": "Likely harvest from your {{acres}} acres",
+    "unit": {
+      "q": "quintals",
+      "t": "tonnes",
+      "cotton": "quintals of kapas",
+      "rice": "quintals of paddy"
+    },
+    "unitShort": {
+      "q": "quintal",
+      "t": "tonne"
+    },
+    "perAcreYield": "About {{v}} {{unit}} per acre. The district average is {{d}}.",
+    "perAcreState": "About {{v}} {{unit}} per acre. The Maharashtra average is {{d}}.",
+    "onlyDistrict": "So far this is your district's usual yield on your acres. The range is wide because farms differ a lot. Add your past harvests above to make it your own.",
+    "onlyState": "So far this is the Maharashtra average on your acres, because no district yield is published. Add your past harvests above to make it your own.",
+    "movedUp": "Your past harvests raised the estimate by {{pct}}%.",
+    "movedDown": "Your past harvests lowered the estimate by {{pct}}%.",
+    "movedNone": "Your past harvests match the average.",
+    "movedWhy": "We do not move it all the way, because one season can be luck. Each year you add counts for more.",
+    "cmpYear": "{{year}}: you got {{mine}} {{unit}} per acre, the district {{theirs}}.",
+    "cmpMean": "{{year}}: you got {{mine}} {{unit}} per acre. There is no district figure for that year yet, so we used the average, {{theirs}}.",
+    "cmpState": "{{year}}: you got {{mine}} {{unit}} per acre. The Maharashtra average is {{theirs}}.",
+    "odd": "{{years}} was left out because it is more than four times the district yield. Please check the quantity and acres.",
+    "untested": "How wide the range is, and how far your harvests move it, is our own judgement. We have no farm records to test it on.",
+    "record": "See the district record for this crop",
+    "moneyHead": "What it may earn",
+    "noOfficial": "The government sets no price for this crop. Add the price you expect above to see your income.",
+    "low": "Poor harvest",
+    "mid": "Middle",
+    "high": "Good harvest",
+    "sales": "Sales",
+    "costs": "Your costs",
+    "left": "Left for you",
+    "atOwn": "At your price of {{price}} per {{unit}}.",
+    "atOfficial": {
+      "msp": "At the government support price (MSP) of {{price}} per {{unit}} for {{year}}.",
+      "frp": "At the government cane price (FRP) of {{price}} per {{unit}} for {{year}}."
+    },
+    "breakEven": "You need about {{v}} {{unit}} to cover your costs.",
+    "addCost": "Add your costs above to see what is left for you.",
+    "priceWarn": {
+      "msp": "MSP is paid at government buying centres for good-quality produce. Your market may pay less or more, so add your local price if you know it.",
+      "frp": "This is the price for a basic sugar recovery of 10.25%. Your mill's price depends on its own recovery and deductions."
+    },
+    "mandi": "Check today's market price:",
+    "noDose": "We found no official fertiliser dose for this crop, season and water source. Follow your Soil Health Card, or ask your Krishi Vigyan Kendra.",
+    "doseTested": "For the whole season on {{acres}} acres, adjusted to your soil test. Choose one of the two.",
+    "doseGeneral": "For the whole season on {{acres}} acres, if your soil is average. Choose one of the two. Add your Soil Health Card above to adjust it.",
+    "otherRegion": "This dose was recommended for {{from}}. We found none for your region, so check it with your agriculture officer first.",
+    "regions": {
+      "vidarbha": "Vidarbha",
+      "marathwada": "Marathwada",
+      "western": "Western Maharashtra",
+      "khandesh": "Khandesh",
+      "konkan": "Konkan"
+    },
+    "withDap": "With DAP",
+    "noDap": "Without DAP",
+    "products": {
+      "urea": "Urea",
+      "dap": "DAP",
+      "ssp": "Single super phosphate",
+      "mop": "Muriate of potash"
+    },
+    "kg": "kg",
+    "bags": "{{n}} bags",
+    "doseHa": "In kg per hectare: nitrogen {{n}}, phosphate {{p}}, potash {{k}}. Bags are 45 kg for urea and 50 kg for the others.",
+    "doseRule": "The general dose is {{n}}, {{p}} and {{k}}. We add 30% where your soil is low and take off 30% where it is high.",
+    "cardFirst": "If your Soil Health Card lists a dose for this crop, follow the card. Count any manure or compost you add as well.",
+    "window": "Advised sowing time: {{a}} to {{b}}.",
+    "lateLimit": "With a late variety, up to {{d}}.",
+    "timing": {
+      "early": "Your date is earlier than this.",
+      "in": "Your date fits.",
+      "late": "Your date is later than this. Ask about varieties for late sowing."
+    },
+    "noSteps": "We found no official dates for this crop, season and water source. Your Krishi Vigyan Kendra can give you a schedule.",
+    "steps": {
+      "weed": "Remove weeds",
+      "water": "Give water",
+      "thin": "Thin out crowded plants",
+      "feedAll": "Fertiliser: {{n}}% of the nitrogen, {{pk}}% of the phosphate and potash",
+      "feedN": "Top dressing: {{n}}% of the nitrogen, about {{kg}} kg of urea"
+    },
+    "stages": {
+      "tillering": "At tillering",
+      "panicle": "When panicles form",
+      "flowering": "At flowering",
+      "boll": "When bolls fill",
+      "podfill": "When pods fill"
+    },
+    "atSowing": "At sowing",
+    "afterDay": "{{n}} days after sowing",
+    "afterDays": "{{a}} to {{b}} days after sowing",
+    "state": {
+      "past": "Date passed",
+      "now": "Due now"
+    },
+    "datesNote": "These are the official timings. Move a step if your crop is ahead or behind, the soil is still wet, or rain is close.",
+    "leaf": "Worried about a leaf? The scan can look at a photo of this crop."
+  },
+  "farmPlan": {
+    "intro": "AI turns the figures on this page into a short plan. It can make mistakes, so trust the figures above over the text. Pressing the button sends your farm details, without your name or field location, to Google Gemini.",
+    "button": "Write my plan",
+    "busy": "Writing…",
+    "sending": "This can take up to a minute.",
+    "resultTitle": "Written by AI",
+    "failed": "The plan could not be written. Please try again."
+  },
+  "fieldMap": {
+    "intro": "Mark your field on a map to compare how green it is with the farmland around it. It can show a weak patch you may want to walk to.",
+    "privacy": "The corners are saved only on this phone. They go to our server when you check the field and are not kept. The map pictures come from Esri, which can see the area you look at.",
+    "open": "Mark my field",
+    "how": "Zoom in until you can see your field, then tap each corner in order, going around it.",
+    "undo": "Undo last corner",
+    "clear": "Start again",
+    "finding": "Finding your location…",
+    "noGeo": "We could not read your location. Move the map to your field instead.",
+    "corners": "Corners marked: {{n}}. You need at least 3.",
+    "size": "Marked area: about {{acres}} acres.",
+    "useSize": "Use this size in my plan",
+    "check": "Check my field",
+    "busy": "Reading satellite images…",
+    "wait": "This usually takes 10 to 30 seconds.",
+    "errors": {
+      "crossed": "The lines cross each other. Start again and tap the corners in order around the field.",
+      "size": "This works for fields from 0.25 to 50 acres.",
+      "cloud": "We found no clear satellite image of your field in the last 75 days, or too little farmland around it to compare. In the monsoon, clouds often hide fields for weeks.",
+      "failed": "The satellite service did not answer. Please try again in a few minutes."
+    },
+    "class": {
+      "weaker": "Less green than most farmland nearby",
+      "similar": "About as green as the farmland nearby",
+      "greener": "Greener than most farmland nearby"
+    },
+    "bare": "Mostly bare soil, or a very young or dried crop",
+    "rank": "On {{date}} your field was greener than {{n}}% of the farmland within about a kilometre.",
+    "old": "That image is {{n}} days old. Clouds hid the field since then.",
+    "weak": "About {{pct}}% of your field is clearly less green than the rest. Walk to the orange patches and look at the plants.",
+    "key": {
+      "weak": "Less green than the rest",
+      "usual": "Like the rest of your field",
+      "strong": "Greener than the rest"
+    },
+    "chart": "Your field and nearby farmland",
+    "chartUnit": "greenness (NDVI), 0 is bare and 1 is very green",
+    "chartAlt": "Greenness of your field and of nearby farmland by date. The figures are in the table below.",
+    "mine": "My field",
+    "around": "Farmland nearby",
+    "date": "Date",
+    "caution": "Neighbours may grow another crop or have sown at another time, so a difference is not always a problem. Greenness does not tell you the yield or the cause."
   }
 }

@@ -1,0 +1,323 @@
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import AnalyzePanel from "./AnalyzePanel";
+import { farmNotes, type FarmBody, type FarmResult, type FarmStep, type FarmWeather, type Products } from "./api";
+import { money, saleUnit, SOWN_ONCE, useDates } from "./farmText";
+import FieldMap from "./FieldMap";
+import { useUnits } from "./units";
+
+type Props = {
+  r: FarmResult;
+  weather: FarmWeather | null | "failed";
+  body: FarmBody;
+  advice: boolean;
+  corners: [number, number][];
+  onCorners: (c: [number, number][]) => void;
+  onAcres: (a: number) => void;
+};
+
+const PARTS = ["now", "money", "feed", "dates", "field"];
+const LEAF_CROPS = ["maize", "tomato", "potato"];
+const THREE = ["low", "mid", "high"] as const;
+
+export default function FarmResults(p: Props) {
+  const { t } = useTranslation();
+  const { r, body } = p;
+  return (
+    <div className="farm-results">
+      <h2 className="farm-name">
+        {t("farm.resultTitle", { crop: t(`crops.${r.crop}`), acres: r.acres, district: t(`districts.${body.district}`) })}
+      </h2>
+      <nav className="chips" aria-label={t("farm.jump")}>
+        {[...PARTS, ...(p.advice ? ["plan"] : [])].map((k) => (
+          <a key={k} className="chip" href={`#farm-${k}`}>{t(`farm.parts.${k}`)}</a>
+        ))}
+      </nav>
+      <Now r={r} weather={p.weather} />
+      <Money r={r} body={body} />
+      <Feed r={r} />
+      <Dates r={r} />
+      <section className="panel" id="farm-field">
+        <h2>{t("farm.parts.field")}</h2>
+        <FieldMap district={body.district} corners={p.corners} acres={r.acres} onCorners={p.onCorners} onAcres={p.onAcres} />
+      </section>
+      {p.advice && (
+        <section className="panel" id="farm-plan">
+          <h2>{t("farm.parts.plan")}</h2>
+          <p className="muted">{t("farmPlan.intro")}</p>
+          <AnalyzePanel context={body} k="farmPlan" send={farmNotes} />
+        </section>
+      )}
+      {LEAF_CROPS.includes(r.crop) && (
+        <p className="notice-line">{t("farm.leaf")} <Link to="/health">{t("home.leafLink")}</Link></p>
+      )}
+    </div>
+  );
+}
+
+function Source({ s, page }: { s: { title: string; publisher: string; url: string } | null; page?: number | null }) {
+  const { t } = useTranslation();
+  if (!s) return null;
+  return (
+    <p className="muted small src">
+      {t("farm.source")} <a href={s.url} target="_blank" rel="noreferrer" lang="en">{s.title}</a>
+      <span lang="en">, {s.publisher}</span>
+      {page ? `, ${t("farm.page", { n: page })}` : ""}
+    </p>
+  );
+}
+
+/** Words for one job: what to do, and how much when the dose is known. */
+function useStep(r: FarmResult) {
+  const { t } = useTranslation();
+  const { num } = useUnits();
+  const d = useDates();
+  const range = (a: string, b: string) => (a === b ? d.day(a) : t("farm.between", { a: d.day(a), b: d.day(b) }));
+  return {
+    what(s: FarmStep) {
+      if (s.kind !== "feed") return t(`farm.steps.${s.kind}`);
+      if (s.pk_pct) return t("farm.steps.feedAll", { n: s.n_pct, pk: s.pk_pct });
+      const kgN = ((r.fertiliser.kg?.n ?? 0) * (s.n_pct ?? 0)) / 100;
+      return t("farm.steps.feedN", { n: s.n_pct, kg: num(Math.round(kgN / 0.46)) });
+    },
+    when(s: FarmStep) {
+      if (s.dates) return range(...s.dates);
+      if (s.stage) return t(`farm.stages.${s.stage}`);
+      if (s.from === 0) return t("farm.atSowing");
+      return s.from === s.to ? t("farm.afterDay", { n: s.from }) : t("farm.afterDays", { a: s.from, b: s.to });
+    },
+  };
+}
+
+function Now({ r, weather: w }: { r: FarmResult; weather: Props["weather"] }) {
+  const { t } = useTranslation();
+  const d = useDates();
+  const step = useStep(r);
+  const due = r.calendar.steps.filter((s) => s.state === "now");
+  const day = r.calendar.day;
+  const ok = w && w !== "failed" ? w : null;
+  return (
+    <section className="panel" id="farm-now">
+      <h2>{t("farm.parts.now")}</h2>
+      {day !== null && <p className="muted">{day >= 0 ? t("farm.dayN", { n: day }) : t("farm.dayBefore", { n: -day })}</p>}
+      {(due.length > 0 || Boolean(ok?.alerts.length)) && (
+        <ul className="jobs">
+          {due.map((s, i) => (
+            <li key={i}><strong>{step.what(s)}</strong> <span>{step.when(s)}</span></li>
+          ))}
+          {ok?.alerts.map((a) => (
+            <li key={a.key} className="warn">{t(`farm.alerts.${a.key}`, { date: a.date ? d.day(a.date) : "", v: a.value })}</li>
+          ))}
+        </ul>
+      )}
+      {!due.length && (
+        <p className="muted">
+          {t(SOWN_ONCE.includes(r.crop) ? "farm.noSteps" : r.calendar.sowing ? "farm.nothingDue" : "farm.needSowing")}
+        </p>
+      )}
+
+      {w === null && <p className="muted" role="status">{t("farm.weatherWait")}</p>}
+      {w === "failed" && <p className="error">{t("farm.weatherFailed")}</p>}
+      {ok && (
+        <>
+          <ul className="days">
+            {ok.days.map((x) => (
+              <li key={x.date} className={x.rain >= 5 ? "wet" : ""}>
+                <strong>{d.week(x.date)}</strong>
+                <span>{d.day(x.date)}</span>
+                <b>{Math.round(x.rain)} {t("farm.mm")}</b>
+                <span>{Math.round(x.max)}° / {Math.round(x.min)}°</span>
+                <em>{t(x.spray ? "farm.sprayYes" : "farm.sprayNo")}</em>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">{t("farm.sprayNote")}</p>
+          {ok.rain && (
+            <p>
+              {t(ok.rain.since_sowing ? "farm.rainSown" : "farm.rainMonth", { mm: ok.rain.mm, normal: ok.rain.normal_mm, years: ok.rain.years })}{" "}
+              {ok.rain.pct !== null && (
+                <strong>
+                  {t(ok.rain.pct <= -20 ? "farm.rainLess" : ok.rain.pct >= 20 ? "farm.rainMore" : "farm.rainUsual", { pct: Math.abs(ok.rain.pct) })}
+                </strong>
+              )}
+            </p>
+          )}
+          <p className="muted small src">
+            {t(ok.from_field ? "farm.weatherField" : "farm.weatherDistrict")}{" "}
+            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" lang="en">Weather data by Open-Meteo.com (CC BY 4.0)</a>
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function Money({ r, body }: { r: FarmResult; body: FarmBody }) {
+  const { t } = useTranslation();
+  const u = useUnits();
+  const unit = saleUnit(r.crop);
+  const amount = (quintals: number) => {
+    const v = quintals / unit.quintals;
+    return u.num(v >= 20 ? Math.round(v) : v);
+  };
+  /** Official kg per hectare to the weight a farmer sells from one acre. */
+  const perAcre = (kgHa: number) => amount((kgHa * r.sold_factor) / 247.105);
+  const y = r.yield;
+  const i = r.income;
+  const odd = y.used.filter((h) => h.odd);
+  const query = new URLSearchParams({ water: body.water, ...(body.soil.ph ? { ph: String(body.soil.ph) } : {}) });
+  const unitName = t(`farm.unit.${["cotton", "rice"].includes(r.crop) ? r.crop : unit.key}`);
+  return (
+    <section className="panel" id="farm-money">
+      <h2>{t("farm.parts.money")}</h2>
+      <div className="estimate">
+        <div>
+          <p className="muted">{t("farm.expect", { acres: r.acres })}</p>
+          <p className="big">
+            {t("results.range", { low: amount(r.quintals.low), high: amount(r.quintals.high) })}{" "}
+            <span>{unitName}</span>
+          </p>
+          <p className="muted small">
+            {t(r.tier === "field" ? "farm.perAcreYield" : "farm.perAcreState", { v: perAcre(y.mid), d: perAcre(r.district_yield.yield), unit: t(`farm.unit.${unit.key}`) })}
+          </p>
+        </div>
+        <div className="estimate-notes">
+          {y.n === 0 && <p>{t(r.tier === "field" ? "farm.onlyDistrict" : "farm.onlyState")}</p>}
+          {y.n > 0 && (
+            <p>{t(y.pct > 0 ? "farm.movedUp" : y.pct < 0 ? "farm.movedDown" : "farm.movedNone", { pct: Math.abs(y.pct) })} {t("farm.movedWhy")}</p>
+          )}
+          {y.used.filter((h) => !h.odd).map((h, k) => (
+            <p className="small" key={k}>
+              {t(h.same_year ? "farm.cmpYear" : r.tier === "field" ? "farm.cmpMean" : "farm.cmpState", { year: h.year, mine: perAcre(h.farm), theirs: perAcre(h.district), unit: t(`farm.unit.${unit.key}`) })}
+            </p>
+          ))}
+          {odd.length > 0 && <p className="error small">{t("farm.odd", { years: odd.map((h) => h.year).join(", ") })}</p>}
+          {r.standing && <p className="small">{t("why.standing")}.</p>}
+          <p className="small">{t("farm.untested")}</p>
+          <Link className="more-link" to={`/crop/${encodeURIComponent(body.district)}/${body.season}/${r.crop}?${query}`}>{t("farm.record")}</Link>
+        </div>
+      </div>
+
+      <h3>{t("farm.moneyHead")}</h3>
+      {!i && <p className="muted">{t("farm.noOfficial")}</p>}
+      {i && (
+        <>
+          <div className="table-scroll">
+            <table className="sums">
+              <thead>
+                <tr><th />{THREE.map((k) => <th className="n" key={k}>{t(`farm.${k}`)}</th>)}</tr>
+              </thead>
+              <tbody>
+                <tr><td>{t("farm.sales")}</td>{THREE.map((k) => <td className="n" key={k}>{money(i.gross[k])}</td>)}</tr>
+                {i.net && <tr><td>{t("farm.costs")}</td>{THREE.map((k) => <td className="n" key={k}>{money(i.cost!)}</td>)}</tr>}
+                {i.net && <tr className="total"><td>{t("farm.left")}</td>{THREE.map((k) => <td className={i.net![k] < 0 ? "n loss" : "n"} key={k}>{money(i.net![k])}</td>)}</tr>}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            {t(i.own_price ? "farm.atOwn" : `farm.atOfficial.${r.official_price!.kind}`, {
+              price: money(i.price * unit.quintals),
+              unit: t(`farm.unitShort.${unit.key}`),
+              year: r.official_price?.year,
+            })}{" "}
+            {i.break_even_quintals !== null && t("farm.breakEven", { v: amount(i.break_even_quintals), unit: t(`farm.unit.${unit.key}`) })}
+          </p>
+          {!i.net && <p className="muted">{t("farm.addCost")}</p>}
+          {!i.own_price && <p className="notice-line">{t(`farm.priceWarn.${r.official_price!.kind}`)}</p>}
+        </>
+      )}
+      <p className="muted small src">
+        {t("farm.mandi")} <a href="https://agmarknet.gov.in/" target="_blank" rel="noreferrer" lang="en">agmarknet.gov.in</a>
+      </p>
+      {i && !i.own_price && <Source s={r.official_price!.source} />}
+    </section>
+  );
+}
+
+function Feed({ r }: { r: FarmResult }) {
+  const { t } = useTranslation();
+  const { num } = useUnits();
+  const f = r.fertiliser;
+  const span = ([a, b]: [number, number]) => (a === b ? num(a) : `${num(a)}–${num(b)}`);
+  const bags = (x?: Products) => (
+    <ul className="bags">
+      {Object.entries(x ?? {}).map(([k, v]) => (
+        <li key={k}>
+          <strong>{t(`farm.products.${k}`)}</strong>
+          <span>{num(v!.kg)} {t("farm.kg")}</span>
+          <em>{t("farm.bags", { n: num(v!.bags) })}</em>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section className="panel" id="farm-feed">
+      <h2>{t("farm.parts.feed")}</h2>
+      {Object.values(f.ratings).some(Boolean) && (
+        <p className="ratings">
+          {(["n", "p", "k"] as const).map(
+            (k) => f.ratings[k] && <span key={k}>{t(`soil.${k.toUpperCase()}`)}: <strong>{t(`soil.${f.ratings[k]}`)}</strong></span>
+          )}
+        </p>
+      )}
+      {r.ph_check && <p>{t(`why.ph.${r.ph_check}`)}</p>}
+      {!f.dose ? (
+        <p className="muted">{t("farm.noDose")}</p>
+      ) : (
+        <>
+          <p>{t(f.tested ? "farm.doseTested" : "farm.doseGeneral", { acres: r.acres })}</p>
+          {!f.dose.own_region && <p className="notice-line">{t("farm.otherRegion", { from: t(`farm.regions.${f.dose.region}`) })}</p>}
+          <div className="split options">
+            <div><h3>{t("farm.withDap")}</h3>{bags(f.with_dap)}</div>
+            <div><h3>{t("farm.noDap")}</h3>{bags(f.plain)}</div>
+          </div>
+          <p className="muted small">
+            {t("farm.doseHa", { n: span(f.dose.adjusted.n), p: span(f.dose.adjusted.p), k: span(f.dose.adjusted.k) })}{" "}
+            {f.tested && t("farm.doseRule", { n: span(f.dose.general.n), p: span(f.dose.general.p), k: span(f.dose.general.k) })}
+          </p>
+          <Source s={f.dose.source} page={f.dose.page} />
+        </>
+      )}
+      <p className="notice-line">{t("farm.cardFirst")}</p>
+    </section>
+  );
+}
+
+function Dates({ r }: { r: FarmResult }) {
+  const { t } = useTranslation();
+  const d = useDates();
+  const step = useStep(r);
+  const c = r.calendar;
+  return (
+    <section className="panel" id="farm-dates">
+      <h2>{t("farm.parts.dates")}</h2>
+      {c.window && (
+        <p>
+          {t("farm.window", { a: d.monthDay(c.window[0]), b: d.monthDay(c.window[1]) })}{" "}
+          {c.late && t("farm.lateLimit", { d: d.monthDay(c.late) })}{" "}
+          {c.timing && <strong>{t(`farm.timing.${c.timing}`)}</strong>}
+        </p>
+      )}
+      {c.steps.length === 0 ? (
+        <p className="muted">{t("farm.noSteps")}</p>
+      ) : (
+        <>
+          <ol className="plan">
+            {c.steps.map((s, i) => (
+              <li key={i} className={s.state ?? "later"}>
+                <span>{step.when(s)}</span>
+                <strong>{step.what(s)}</strong>
+                {s.state && s.state !== "later" && <em>{t(`farm.state.${s.state}`)}</em>}
+              </li>
+            ))}
+          </ol>
+          <p className="muted small">{t("farm.datesNote")}</p>
+        </>
+      )}
+      <Source s={c.source} page={c.page} />
+      {c.steps.some((s) => s.kind === "feed") && r.fertiliser.dose?.source.url !== c.source?.url && (
+        <Source s={r.fertiliser.dose!.source} page={r.fertiliser.dose!.page} />
+      )}
+    </section>
+  );
+}

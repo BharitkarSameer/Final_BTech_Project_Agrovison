@@ -1,0 +1,156 @@
+{
+  "apy_des": {
+    "resource": "a000ce51-a257-42e3-8ab7-3cd212966f88",
+    "page": "https://ckan.indiadataportal.com/dataset/area-production-yield-apy",
+    "title": "Crop Wise Area Production Yield",
+    "publisher": "Directorate of Economics & Statistics (DES), Ministry of Agriculture & Farmers Welfare",
+    "host": "India Data Portal, Indian School of Business",
+    "file": "data/official/raw/apy_des_maharashtra.csv",
+    "filter": "state_name = Maharashtra",
+    "rows": 24671,
+    "years": [
+      "1997-1998",
+      "2022-2023"
+    ],
+    "sha256": "50dcd9c7d12ad32c434499ac327d8e03da424efac6bb0e5838da48ff462e3fbb",
+    "retrieved_utc": "2026-12-03T11:14:45+00:00"
+  },
+  "apy_upag": {
+    "resource": "9668b3f8-8e23-45a5-b290-4193cbacc670",
+    "page": "https://ckan.indiadataportal.com/dataset/area-production-yield-apy",
+    "title": "Crop-wise Area, Production & Yield (UPAG)",
+    "publisher": "DES via Unified Portal for Agricultural Statistics (UPAg)",
+    "host": "India Data Portal, Indian School of Business",
+    "file": "data/official/raw/apy_upag_maharashtra.csv",
+    "filter": "state_name = Maharashtra",
+    "rows": 8741,
+    "years": [
+      "2013-2014",
+      "2024-2025"
+    ],
+    "sha256": "2b7ef174282b5b5c84a29f03e8ad4d01191be59faf07a8b6e453a015ce5a9b9f",
+    "retrieved_utc": "2026-12-03T11:14:46+00:00"
+  },
+  "irrigated_area": {
+    "resource": "9b7efbbe-95cb-4ce9-81a1-aa91a62cdad7",
+    "page": "https://ckan.indiadataportal.com/dataset/land-use-statistics",
+    "title": "Land Use Statistics: Crop Wise Irrigated Area",
+    "publisher": "DES, Ministry of Agriculture & Farmers Welfare",
+    "host": "India Data Portal, Indian School of Business",
+    "file": "data/official/raw/irrigated_area_maharashtra.csv",
+    "filter": "state_name = Maharashtra",
+    "rows": 9520,
+    "years": [
+      "1998-1999",
+      "2023-2024"
+    ],
+    "sha256": "c532d159793c22204a03c79a470d2684c1aacef0839aeb2da55d87bae8b40f53",
+    "retrieved_utc": "2026-12-03T11:14:47+00:00"
+  },
+  "horticulture_state": {
+    "resource": "896cee79-d037-42fd-ab7e-e04653f29a4d",
+    "page": "https://ckan.indiadataportal.com/dataset/horticulture-area-and-production",
+    "title": "Horticulture Area and Production Statistics (state level)",
+    "publisher": "Department of Agriculture & Farmers Welfare",
+    "host": "India Data Portal, Indian School of Business",
+    "file": "data/official/raw/horticulture_state_maharashtra.csv",
+    "filter": "state_name = Maharashtra",
+    "rows": 3994,
+    "years": [
+      "2011-12",
+      "2025-26"
+    ],
+    "sha256": "7995ad0b283315f2fc2cedc8360baf539b3712242dfd9ad0a366f07ea20f574d",
+    "retrieved_utc": "2026-12-03T11:14:47+00:00"
+  },
+  "cost_of_cultivation": {
+    "resource": "cf3a725f-fb81-4ae8-b7ec-23443cd05d4c",
+    "page": "https://ckan.indiadataportal.com/dataset/cost-of-cultivation",
+    "title": "Cost of Cultivation",
+    "publisher": "DES, Ministry of Agriculture & Farmers Welfare",
+    "host": "India Data Portal, Indian School of Business",
+    "file": "data/official/raw/cost_of_cultivation_maharashtra.csv",
+    "filter": "state_name = Maharashtra",
+    "rows": 363,
+    "years": [
+      "1996-97",
+      "2021-22"
+    ],
+    "sha256": "d48647196cfcd205dca5887866f2c1ec4a06c63beeb0289ab8eda66bdc6fcc99",
+    "retrieved_utc": "2026-12-03T11:14:48+00:00"
+  },
+  "boundaries": {
+    "title": "geoBoundaries India ADM2 (2021), 34 Maharashtra districts, simplified",
+    "publisher": "geoBoundaries (William & Mary); source: Pathways Data Pvt. Ltd., lgdirectory.gov.in",
+    "page": "https://www.geoboundaries.org/",
+    "licence": "Open Data Commons Open Database License 1.0",
+    "file": "data/official/districts.geojson",
+    "rows": 34,
+    "sha256": "00c1721374038f7b5587d5d5aba00ff7bf94236e6c59145f189777c22e7383d5",
+    "retrieved_utc": "2026-12-03T11:17:08+00:00"
+  },
+  "climate": {
+    "title": "NASA POWER monthly rainfall (PRECTOTCORR) and air temperature (T2M), one interior point per district",
+    "publisher": "NASA Langley Research Center, POWER Project",
+    "page": "https://power.larc.nasa.gov/",
+    "file": "data/official/raw/nasa_power_monthly.csv",
+    "rows": 11832,
+    "years": [
+      "1997",
+      "2025"
+    ],
+    "sha256": "f4e33eee79b6152f92b1d4ea8b4fae293a5c8def79ffb0de108b60b330872d40",
+    "retrieved_utc": "2026-12-03T11:17:15+00:00"
+  },
+  "ecocrop": {
+    "title": "FAO ECOCROP crop environmental requirements (rainfall, temperature, soil pH)",
+    "publisher": "Food and Agriculture Organization of the UN; CSV copy maintained by the OpenCLIM project",
+    "page": "https://gaez.fao.org/pages/ecocrop",
+    "file": "data/official/raw/fao_ecocrop.csv",
+    "rows": 30,
+    "sha256": "a986c0a2e3eeab950dabcc3e2a6dd6d55f1ca72bba8098fbdab222c3f08c1174",
+    "retrieved_utc": "2026-12-03T11:24:10+00:00"
+  },
+  "agcensus": {
+    "title": "Agriculture Census: district crop area, irrigated and unirrigated (summed over social group and farm size)",
+    "publisher": "Agriculture Census Division, Ministry of Agriculture & Farmers Welfare",
+    "host": "India Data Portal, Indian School of Business",
+    "resource": "3ac73780-08c2-4e19-aa81-d8d68268fef8",
+    "page": "https://ckan.indiadataportal.com/dataset/agricultural-census-crop",
+    "file": "data/official/raw/agcensus_district_crop_maharashtra.csv",
+    "rows": 2744,
+    "source_rows": 60390,
+    "years": [
+      "2010-11",
+      "2015-16"
+    ],
+    "sha256": "c64170e3097b50a236caa7ec6b6b9a2780656a3094b9678a097a9ce0ec45137d",
+    "retrieved_utc": "2026-12-03T11:17:26+00:00"
+  },
+  "modis_ndvi": {
+    "title": "MODIS MOD13A1 v061 NDVI averaged over district cropland (2 km cells, ESA WorldCover 2021 mask)",
+    "publisher": "NASA LP DAAC (MODIS); European Space Agency (WorldCover); served by Microsoft Planetary Computer",
+    "page": "https://planetarycomputer.microsoft.com/dataset/modis-13A1-061",
+    "file": "data/official/raw/modis_ndvi_district.csv",
+    "rows": 8806,
+    "years": [
+      "2000",
+      "2026"
+    ],
+    "sha256": "d4b99d04908fcac57da2c8e55eb5464c5af1b977c4870359a8efdb8fb79436ae",
+    "retrieved_utc": "2026-12-03T11:21:15+00:00"
+  },
+  "soil_health": {
+    "title": "Soil Health Card nutrient status: share of tested samples that are low, medium or high (8 districts)",
+    "publisher": "Soil Health Card scheme, Ministry of Agriculture & Farmers Welfare; table compiled by the project team",
+    "page": "https://soilhealth.dac.gov.in/",
+    "file": "data/official/raw/soil_health_card_8_districts.csv",
+    "rows": 32,
+    "years": [
+      "2023-24",
+      "2026-27"
+    ],
+    "sha256": "c9531dd929fc6af658cf478265e84e5cbf8740555b6ee361d691a67e1ce71b9e",
+    "retrieved_utc": "2026-12-03T11:26:04+00:00"
+  }
+}

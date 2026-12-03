@@ -1,282 +1,202 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { autofill, PLAN_KEY, recommend, type Autofill } from "./api";
-import Chart3D from "./Chart3D";
-import FarmMap from "./FarmMap";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  fetchMeta,
+  fetchShapes,
+  recommend,
+  SEASONS,
+  WATERS,
+  type DistrictShapes,
+  type Meta,
+  type Recommendation,
+  type Season,
+} from "./api";
+import DistrictMap from "./DistrictMap";
+import { districtAt } from "./geo";
+import Results from "./Results";
 import { PageHeader } from "./SiteChrome";
 
-const PUNE = { lat: 18.5204, lon: 73.8567 };
-
-function badge(src: string | undefined, label: string) {
-  if (!src) return null;
-  return <span className={`src ${src}`}>{label}</span>;
+/** The season a farmer is most likely planning for now. */
+export function seasonNow(): Season {
+  const m = new Date().getMonth();
+  return m >= 3 && m <= 7 ? "Kharif" : m >= 8 && m <= 11 ? "Rabi" : "Summer";
 }
 
+/** Choices live in the address bar, so Back, reload and a shared link all keep them. */
 export default function Recommend() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [lat, setLat] = useState(PUNE.lat);
-  const [lon, setLon] = useState(PUNE.lon);
-  const [season, setSeason] = useState("Kharif");
-  const [fields, setFields] = useState({
-    N: 55,
-    P: 27,
-    K: 185,
-    temperature: 25,
-    humidity: 60,
-    ph: 6.8,
-    rainfall: 750,
-  });
-  const [sources, setSources] = useState<Record<string, string>>({});
-  const [fillMeta, setFillMeta] = useState<{ district?: string; km?: number | string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { t, i18n } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const district = params.get("district") ?? "";
+  const season = params.get("season") ?? seasonNow();
+  const water = params.get("water") ?? "limited";
+  const ph = params.get("ph") ?? "";
+
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [shapes, setShapes] = useState<DistrictShapes | null>(null);
+  const [result, setResult] = useState<Recommendation | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<any>(null);
-
-  function applyFill(data: Autofill) {
-    setFields({
-      N: data.N,
-      P: data.P,
-      K: data.K,
-      temperature: data.temperature,
-      humidity: data.humidity,
-      ph: data.ph,
-      rainfall: data.rainfall,
-    });
-    setSources(data.sources || {});
-    setFillMeta(
-      data.district
-        ? { district: data.district, km: data.district_distance_km ?? "?" }
-        : null
-    );
-  }
-
-  async function fill() {
-    setBusy(true);
-    setError(null);
-    try {
-      applyFill(await autofill(lat, lon, season));
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function gps() {
-    if (!navigator.geolocation) {
-      setError(t("errors.geoUnsupported"));
-      return;
-    }
-    setBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const la = pos.coords.latitude;
-        const lo = pos.coords.longitude;
-        setLat(la);
-        setLon(lo);
-        try {
-          applyFill(await autofill(la, lo, season));
-          setError(null);
-        } catch (e: any) {
-          setError(e.message);
-        } finally {
-          setBusy(false);
-        }
-      },
-      (err) => {
-        setBusy(false);
-        setError(t("errors.locationDenied"));
-      },
-      { enableHighAccuracy: true, timeout: 12000 }
-    );
-  }
-
-  async function run() {
-    setBusy(true);
-    setError(null);
-    try {
-      const data = await recommend({ lat, lon, season, ...fields });
-      setResult(data);
-      const plan = {
-        lat,
-        lon,
-        season,
-        fields,
-        district: data.autofill?.district,
-        recommendations: data.recommendations,
-      };
-      sessionStorage.setItem(PLAN_KEY, JSON.stringify(plan));
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
+  const [geo, setGeo] = useState<string | null>(null);
+  const [phText, setPhText] = useState(ph);
+  const [attempt, setAttempt] = useState(0);
+  const results = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fill();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    fetchMeta().then(setMeta).catch(() => setError("errors.offline"));
+    fetchShapes().then(setShapes).catch(() => undefined); // the list still works without the map
+  }, [attempt]);
 
-  const note = fillMeta?.district
-    ? t("recommend.note", {
-        district: t(`districts.${fillMeta.district}`, { defaultValue: fillMeta.district }),
-        km: fillMeta.km ?? "?",
+  useEffect(() => {
+    if (!district) {
+      setResult(null);
+      return;
+    }
+    let stale = false;
+    recommend({ district, season, water, ph })
+      .then((r) => {
+        if (stale) return;
+        setError(null);
+        setResult(r);
       })
-    : null;
-  const top = result?.recommendations?.[0];
-  const sourceLabel = (src?: string) =>
-    src === "api" ? t("common.live") : src === "district" ? t("common.districtAvg") : t("common.fallback");
+      .catch(() => {
+        if (stale) return;
+        setResult(null);
+        setError("errors.failed");
+      });
+    return () => {
+      stale = true;
+    };
+  }, [district, season, water, ph, attempt]);
+
+  function choose(next: Record<string, string>) {
+    const all = { district, season, water, ph, ...next };
+    setParams(Object.fromEntries(Object.entries(all).filter(([, v]) => v)), { replace: true });
+  }
+
+  function locate() {
+    if (!shapes) return;
+    if (!navigator.geolocation || !window.isSecureContext) {
+      setGeo("errors.geoUnsupported");
+      return;
+    }
+    setGeo("pick.locating");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const found = districtAt(pos.coords.latitude, pos.coords.longitude, shapes);
+        if (found) choose({ district: found });
+        setGeo(found ? "pick.located" : "errors.outside");
+      },
+      () => setGeo("errors.locationDenied"),
+      { timeout: 15000 }
+    );
+  }
+
+  const phNum = Number(phText);
+  const phBad = phText !== "" && !(phNum >= 3 && phNum <= 11);
+  const names = [...(meta?.districts ?? [])].sort((a, b) =>
+    t(`districts.${a}`).localeCompare(t(`districts.${b}`), i18n.resolvedLanguage)
+  );
 
   return (
     <>
-      <PageHeader
-        kicker={t("recommend.kicker")}
-        title={t("recommend.title")}
-        text={t("recommend.text")}
-      />
-
-      <section className="panel">
-        <h2>{t("recommend.location")}</h2>
-        <p className="muted">{t("common.coverage")}</p>
-        <FarmMap
-          lat={lat}
-          lon={lon}
-          onPick={(a, b) => {
-            setLat(a);
-            setLon(b);
-          }}
-        />
-        <div className="grid2">
-          <div>
-            <label>{t("common.latitude")}</label>
-            <input type="number" step="0.0001" value={lat} onChange={(e) => setLat(+e.target.value)} />
-          </div>
-          <div>
-            <label>{t("common.longitude")}</label>
-            <input type="number" step="0.0001" value={lon} onChange={(e) => setLon(+e.target.value)} />
-          </div>
-        </div>
-        <div className="field">
-          <label>{t("seasons.label")}</label>
-          <select value={season} onChange={(e) => setSeason(e.target.value)}>
-            <option value="Kharif">{t("seasons.Kharif")}</option>
-            <option value="Rabi">{t("seasons.Rabi")}</option>
-            <option value="Zaid">{t("seasons.Zaid")}</option>
-          </select>
-        </div>
-        <div className="action-row">
-          <button className="btn btn-ghost" type="button" onClick={gps} disabled={busy}>
-            {t("common.gps")}
-          </button>
-          <button className="btn" type="button" onClick={fill} disabled={busy}>
-            {busy ? t("common.loading") : t("recommend.autofill")}
-          </button>
-        </div>
-        {note && <p className="muted">{note}</p>}
-      </section>
-
-      <div className="split">
+      <PageHeader title={t("pick.title")} text={t("pick.text")} />
+      <div className="pick">
         <section className="panel">
-          <h2>{t("recommend.soil")} {badge(sources.N, sourceLabel(sources.N))}</h2>
-          <div className="grid3">
-            {(["N", "P", "K"] as const).map((k) => (
-              <div key={k}>
-                <label>{t(`recommend.${k.toLowerCase()}`)}</label>
-                <input
-                  type="number"
-                  value={fields[k]}
-                  onChange={(e) => setFields({ ...fields, [k]: +e.target.value })}
-                />
-              </div>
-            ))}
+          <div className="field">
+            <label htmlFor="district">{t("pick.district")}</label>
+            <select id="district" value={district} onChange={(e) => choose({ district: e.target.value })}>
+              <option value="">{t("pick.choose")}</option>
+              {names.map((d) => (
+                <option key={d} value={d}>{t(`districts.${d}`)}</option>
+              ))}
+            </select>
+            <button type="button" className="more-link" onClick={locate} disabled={!shapes}>{t("pick.locate")}</button>
+            <p className="muted small" role="status">{t(geo ?? "pick.privacy")}</p>
+          </div>
+
+          <Choice legend={t("pick.season")} options={SEASONS} value={season} k="seasons" onPick={(v) => choose({ season: v })} />
+          <Choice legend={t("pick.water")} options={WATERS} value={water} k="waters" onPick={(v) => choose({ water: v })} />
+
+          <div className="field">
+            <label htmlFor="ph">{t("pick.ph")}</label>
+            <input
+              id="ph"
+              inputMode="decimal"
+              value={phText}
+              placeholder={t("pick.phHint")}
+              aria-invalid={phBad}
+              aria-describedby="ph-help"
+              onChange={(e) => {
+                const v = e.target.value.replace(",", ".").trim();
+                setPhText(v);
+                const n = Number(v);
+                if (v === "" || (n >= 3 && n <= 11)) choose({ ph: v });
+              }}
+            />
+            <p id="ph-help" className={phBad ? "error small" : "muted small"}>{t(phBad ? "pick.phBad" : "pick.phHelp")}</p>
           </div>
         </section>
-        <section className="panel">
-          <h2>{t("recommend.climate")} {badge(sources.temperature, sourceLabel(sources.temperature))}</h2>
-          <div className="grid2">
-            <div>
-              <label>{t("recommend.temp")}</label>
-              <input
-                type="number"
-                value={fields.temperature}
-                onChange={(e) => setFields({ ...fields, temperature: +e.target.value })}
-              />
-            </div>
-            <div>
-              <label>{t("recommend.humidity")}</label>
-              <input
-                type="number"
-                value={fields.humidity}
-                onChange={(e) => setFields({ ...fields, humidity: +e.target.value })}
-              />
-            </div>
-            <div>
-              <label>{t("recommend.ph")} {badge(sources.ph, sourceLabel(sources.ph))}</label>
-              <input
-                type="number"
-                step="0.1"
-                value={fields.ph}
-                onChange={(e) => setFields({ ...fields, ph: +e.target.value })}
-              />
-            </div>
-            <div>
-              <label>{t("recommend.rain")}</label>
-              <input
-                type="number"
-                value={fields.rainfall}
-                onChange={(e) => setFields({ ...fields, rainfall: +e.target.value })}
-              />
-            </div>
-          </div>
+
+        <section className="panel map-panel">
+          <h2>{district ? t(`districts.${district}`) : t("pick.map")}</h2>
+          {shapes && <DistrictMap shapes={shapes} value={district} onPick={(d) => choose({ district: d })} />}
+          {district && (
+            <button type="button" className="btn btn-block only-phone" onClick={() => results.current?.scrollIntoView()}>
+              {t("pick.see")}
+            </button>
+          )}
         </section>
       </div>
 
-      {error && <p className="error">{error}</p>}
-      <button className="btn btn-block" type="button" onClick={run} disabled={busy}>
-        {busy ? t("recommend.scoring") : t("recommend.run")}
-      </button>
-
-      {top && (
-        <section className="result">
-          <p className="kicker">{t("recommend.recommended")}</p>
-          <h2>{t(`crops.${top.crop}`, { defaultValue: top.crop })}</h2>
-          <p className="result-stat">
-            {t("recommend.score", {
-              pct: top.confidence_pct,
-              season: t(`seasons.${top.season}`, { defaultValue: top.season }),
-            })}
-          </p>
-          <p className="muted">{t(`cropInfo.${top.crop}`, { defaultValue: top.info })}</p>
-          <Chart3D
-            bars={result.recommendations.map((c: any) => ({
-              label: t(`crops.${c.crop}`, { defaultValue: c.crop }),
-              value: c.confidence_pct,
-            }))}
-            unit="%"
-          />
-          <button
-            className="btn"
-            type="button"
-            onClick={() =>
-              navigate("/yields", {
-                state: {
-                  lat,
-                  lon,
-                  season,
-                  fields,
-                  district: result.autofill?.district,
-                  recommendations: result.recommendations,
-                },
-              })
-            }
-          >
-            {t("recommend.compare", { count: result.recommendations.length })}
-          </button>
-        </section>
-      )}
+      <div ref={results} className="results">
+        {error && (
+          <div className="panel" role="alert">
+            <p className="error">{t(error)}</p>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                setError(null);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {t("errors.retry")}
+            </button>
+          </div>
+        )}
+        {!district && !error && <p className="status">{t("pick.start")}</p>}
+        {result && <Results key={`${result.district}|${result.season}|${result.water}`} r={result} />}
+      </div>
     </>
+  );
+}
+
+export function Choice({
+  legend,
+  options,
+  value,
+  k,
+  onPick,
+}: {
+  legend: string;
+  options: readonly string[];
+  value: string;
+  k: string;
+  onPick: (v: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <fieldset className="choice">
+      <legend>{legend}</legend>
+      <div>
+        {options.map((o) => (
+          <label key={o} className={o === value ? "on" : ""}>
+            <input type="radio" name={k} value={o} checked={o === value} onChange={() => onPick(o)} />
+            <strong>{t(`${k}.${o}`)}</strong>
+            <span>{t(`${k}.${o}Note`)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

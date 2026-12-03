@@ -4,6 +4,7 @@ backend/app/routes/plant_health.py
 REST API endpoints for plant health scanning, inference, history, and analytics.
 """
 
+import os
 import uuid
 from typing import Optional
 from fastapi import APIRouter, File, UploadFile, Form, HTTPException, Query, status
@@ -143,11 +144,16 @@ async def get_scan_detail(scan_id: str):
 
 @router.delete("/history/{scan_id}", response_model=DeleteResponse)
 async def delete_scan(scan_id: str):
-    """Deletes a historical scan record."""
+    """Deletes a scan record and its photo."""
     try:
+        scan = await database_service.get_scan_by_id(scan_id)
         deleted = await database_service.delete_scan(scan_id)
         if not deleted:
             raise HTTPException(status_code=404, detail=f"Scan record '{scan_id}' not found.")
+        # The photo goes with the record. Only the file name is used, so a record cannot point outside the folder.
+        name = os.path.basename((scan or {}).get("image_url") or "")
+        if name:
+            (settings.UPLOAD_DIR / name).unlink(missing_ok=True)
         return DeleteResponse(
             success=True,
             message="Scan record deleted successfully.",

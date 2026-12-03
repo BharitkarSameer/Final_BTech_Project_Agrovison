@@ -18,45 +18,10 @@ function Mark() {
   );
 }
 
-export function MarketingHeader() {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  function close() {
-    setOpen(false);
-  }
-  return (
-    <header className="topbar">
-      <div className="topbar-inner">
-        <Mark />
-        <div className="topbar-end">
-          <LanguageSelect id="lang-marketing" />
-          <button
-            type="button"
-            className="menu-btn"
-            aria-expanded={open}
-            aria-label={open ? t("navigation.closeMenu") : t("navigation.openMenu")}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span />
-            <span />
-          </button>
-          <nav className={open ? "top-nav open" : "top-nav"}>
-            <a href="#top" onClick={close}>{t("navigation.home")}</a>
-            <a href="#features" onClick={close}>{t("navigation.features")}</a>
-            <a href="#how" onClick={close}>{t("navigation.how")}</a>
-            <a href="#about" onClick={close}>{t("navigation.about")}</a>
-            <Link className="btn btn-sm" to="/recommend" onClick={close}>{t("navigation.getStarted")}</Link>
-          </nav>
-        </div>
-      </div>
-    </header>
-  );
-}
-
 const APP_LINKS = [
+  { to: "/farm", key: "navigation.farm" },
   { to: "/recommend", key: "navigation.recommend" },
-  { to: "/yield", key: "navigation.yield" },
-  { to: "/yields", key: "navigation.compare" },
+  { to: "/data", key: "navigation.data" },
   { to: "/health", key: "navigation.health" },
 ];
 
@@ -90,9 +55,6 @@ export function AppHeader() {
                 {t(item.key)}
               </NavLink>
             ))}
-            <Link className="btn btn-sm" to="/recommend" onClick={() => setOpen(false)}>
-              {t("navigation.newPrediction")}
-            </Link>
           </nav>
         </div>
       </div>
@@ -100,18 +62,9 @@ export function AppHeader() {
   );
 }
 
-export function PageHeader({
-  kicker,
-  title,
-  text,
-}: {
-  kicker: string;
-  title: string;
-  text: string;
-}) {
+export function PageHeader({ title, text }: { title: string; text: string }) {
   return (
     <header className="page-head">
-      <p className="kicker">{kicker}</p>
       <h1>{title}</h1>
       <p>{text}</p>
     </header>
@@ -128,18 +81,12 @@ export function SiteFooter() {
           <p>{t("brand.description")}</p>
         </div>
         <div>
-          <span className="footer-label">{t("footer.platform")}</span>
-          <Link to="/recommend">{t("footer.recommend")}</Link>
-          <Link to="/yield">{t("footer.yield")}</Link>
-          <Link to="/yields">{t("footer.compare")}</Link>
-          <Link to="/health">{t("footer.health")}</Link>
+          {APP_LINKS.map((item) => (
+            <Link key={item.to} to={item.to}>{t(item.key)}</Link>
+          ))}
         </div>
-        <div>
-          <span className="footer-label">{t("footer.coverage")}</span>
-          <p>{t("footer.coverageText")}</p>
-        </div>
+        <p>{t("footer.caution")}</p>
       </div>
-      <p className="copyright">{t("footer.copyright", { year: new Date().getFullYear(), name: BRAND.name })}</p>
     </footer>
   );
 }
