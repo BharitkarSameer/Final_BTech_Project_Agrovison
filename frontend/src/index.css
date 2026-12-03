@@ -676,6 +676,10 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .plan .past strong, .plan .past em { color: var(--muted); font-weight: 400; }
 .field-map { height: 420px; margin: 0.9rem 0; border-radius: 8px; overflow: hidden; isolation: isolate; }
 .field-map .leaflet-container { height: 100%; cursor: crosshair; background: #dfe6dc; }
+.point { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem; margin-top: 0.4rem; }
+.point .field { flex: 1 1 8rem; max-width: 13rem; }
+.point + p { margin-top: 0.4rem; }
+.point-square p { margin: 0.3rem 0 0; }
 .field-look { margin-top: 1rem; }
 .line.around { stroke: #8a5fb0; stroke-dasharray: 6 4; }
 .dot.around { fill: #8a5fb0; }

@@ -668,7 +668,7 @@
     "intro": "Mark your field on a map to compare how green it is with the farmland around it. It can show a weak patch you may want to walk to.",
     "privacy": "The corners are saved only on this phone. They go to our server when you check the field and are not kept. The map pictures come from Esri, which can see the area you look at.",
     "open": "Mark my field",
-    "how": "Zoom in until you can see your field, then tap each corner in order, going around it.",
+    "how": "Zoom in until you can see your field, then tap each corner in order, going around it. You can also find it by its latitude and longitude.",
     "undo": "Undo last corner",
     "clear": "Start again",
     "finding": "Finding your location…",
@@ -705,6 +705,15 @@
     "mine": "My field",
     "around": "Farmland nearby",
     "date": "Date",
-    "caution": "Neighbours may grow another crop or have sown at another time, so a difference is not always a problem. Greenness does not tell you the yield or the cause."
+    "caution": "Neighbours may grow another crop or have sown at another time, so a difference is not always a problem. Greenness does not tell you the yield or the cause.",
+    "lat": "Latitude",
+    "lon": "Longitude",
+    "go": "Go to this point",
+    "pointHelp": "Use decimal numbers. You can paste both together from a map app into the first box, such as 18.3505, 76.6005.",
+    "badPoint": "These numbers are not a point in Maharashtra. Latitude is about 15 to 22 and longitude about 72 to 81. Check that they are not swapped.",
+    "otherDistrict": "This point is in {{here}}, but your plan is for {{chosen}}. Change the district above if this is your field.",
+    "outside": "This point seems to be outside the districts we cover. Check the two numbers.",
+    "square": "Mark a square of {{acres}} acres here",
+    "squareHelp": "A quick way to check without drawing. A square may take in a neighbour's land, so tapping the real corners is better."
   }
 }
