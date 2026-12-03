@@ -14,16 +14,15 @@ import {
   type FarmWeather,
   type Meta,
 } from "./api";
+import CompareCrops from "./CompareCrops";
 import FarmResults from "./FarmResults";
-import { money, saleUnit, SOWN_ONCE } from "./farmText";
+import { money, read, saleUnit, SOWN_ONCE, type CropNotes, type Harvest } from "./farmText";
 import { Choice, seasonNow } from "./Recommend";
 import { PageHeader } from "./SiteChrome";
 
 const KEY = "cropsense.farm";
 const SHOWN = 6;
 
-type Harvest = { year: string; qty: string; acres: string };
-type CropNotes = { sowing: string; price: string; cost: string; harvests: Harvest[] };
 type Saved = {
   district: string;
   season: string;
@@ -53,13 +52,6 @@ function load(): Saved {
   }
 }
 
-/** null when empty, NaN when it is not a usable number. Accepts 1,00,000 and 7,5. */
-function read(text: string, lo: number, hi: number): number | null {
-  const s = text.trim();
-  if (!s) return null;
-  const v = Number(/^\d{1,3}(,\d{2,3})*,\d{3}$/.test(s) ? s.replace(/,/g, "") : s.replace(",", "."));
-  return v >= lo && v <= hi ? v : NaN;
-}
 const usable = (v: number | null) => (v === null || Number.isNaN(v) ? null : v);
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -129,31 +121,38 @@ export default function Farm() {
   }, [f.district, f.season, f.water, ph, attempt]);
 
   const chosen = choices?.find((c) => c.crop === f.crop) ?? null;
-  const noteKey = `${f.crop}|${f.season}`;
-  const notes = f.crops[noteKey] ?? NO_NOTES;
+  const notesFor = (crop: string) => f.crops[`${crop}|${f.season}`] ?? NO_NOTES;
+  const notes = notesFor(f.crop);
   const unit = saleUnit(f.crop);
   const set = (next: Partial<Saved>) => setF((x) => ({ ...x, ...next }));
-  const note = (next: Partial<CropNotes>) =>
-    setF((x) => ({ ...x, crops: { ...x.crops, [noteKey]: { ...(x.crops[noteKey] ?? NO_NOTES), ...next } } }));
+  const noteFor = (crop: string, next: Partial<CropNotes>) =>
+    setF((x) => {
+      const key = `${crop}|${x.season}`;
+      return { ...x, crops: { ...x.crops, [key]: { ...(x.crops[key] ?? NO_NOTES), ...next } } };
+    });
+  const note = (next: Partial<CropNotes>) => noteFor(f.crop, next);
   const harvest = (i: number, next: Partial<Harvest>) =>
     note({ harvests: notes.harvests.map((h, j) => (j === i ? { ...h, ...next } : h)) });
 
   const acres = usable(read(f.acres, 0.05, 1000));
-  const sowingBad = notes.sowing !== "" && !(notes.sowing >= inDays(-545) && notes.sowing <= inDays(365));
+  const badDate = (d: string) => d !== "" && !(d >= inDays(-545) && d <= inDays(365));
+  const sowingBad = badDate(notes.sowing);
   const sown = !SOWN_ONCE.includes(f.crop);
 
-  const body: FarmBody | null = useMemo(() => {
-    if (!chosen || !acres) return null;
+  const bodyFor = (crop: string): FarmBody | null => {
+    if (!acres) return null;
+    const notes = notesFor(crop);
+    const unit = saleUnit(crop);
     const c = f.corners;
     const mean = (i: 0 | 1) => Math.round((c.reduce((s, p) => s + p[i], 0) / c.length) * 10) / 10;
     const price = usable(read(notes.price, 1, 200000 * unit.quintals));
     return {
       district: f.district,
-      crop: f.crop,
+      crop,
       season: f.season,
       water: f.water,
       acres,
-      sowing: sown && notes.sowing && !sowingBad ? notes.sowing : null,
+      sowing: !SOWN_ONCE.includes(crop) && notes.sowing && !badDate(notes.sowing) ? notes.sowing : null,
       price: price === null ? null : price / unit.quintals,
       cost_per_acre: usable(read(notes.cost, 0, 2000000)),
       soil: { ph, n: usable(read(f.n, 0, 2000)), p: usable(read(f.p, 0, 500)), k: usable(read(f.k, 0, 5000)) },
@@ -164,7 +163,8 @@ export default function Farm() {
       }),
       place: c.length >= 3 ? { lat: mean(0), lon: mean(1) } : null, // about 10 km: enough for weather
     };
-  }, [chosen, f, acres, ph, notes, sowingBad, sown]);
+  };
+  const body = useMemo(() => (chosen ? bodyFor(f.crop) : null), [chosen, f, acres, ph]);
 
   const bodyKey = body ? JSON.stringify(body) : "";
   useEffect(() => {
@@ -257,6 +257,17 @@ export default function Farm() {
           )}
         </section>
       </div>
+
+      {choices && (
+        <CompareCrops
+          choices={choices}
+          chosen={f.crop}
+          bodyFor={bodyFor}
+          notesFor={notesFor}
+          onNote={noteFor}
+          onChoose={(crop) => set({ crop })}
+        />
+      )}
 
       {chosen && (
         <section className="panel farm-more">

@@ -147,3 +147,14 @@ def test_field_size_and_class():
     assert [field.classify(x) for x in (10, 50, 90)] == ["weaker", "similar", "greener"]
     tiny = [{"lat": 18.35 + a, "lon": 76.55 + b} for a, b in ((0, 0), (0, 0.00005), (0.00005, 0))]
     assert client.post("/api/farm/field", json={"corners": tiny}).json()["detail"] == "field.size"
+
+
+def test_crops_side_by_side_use_the_same_figures_as_one_plan():
+    c = client.get("/api/farm/choices", params={"district": "Latur", "season": "Kharif", "water": "limited"}).json()["crops"]
+    assert len(c) >= 3
+    for x in c:
+        assert x["good_years"] is None or 0 <= x["good_years"] <= x["years_10"] <= 10
+        r = plan(crop=x["crop"], season="Kharif")
+        assert r["district_yield"]["yield"] == x["yield"]
+        if x["value_per_acre"]:
+            assert r["income"]["gross"]["mid"] == pytest.approx(2 * x["value_per_acre"], abs=200)

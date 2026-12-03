@@ -179,5 +179,5 @@ def choices(district: str, season: str, water: str, ph: float | None) -> list[di
     for c in advisor.recommend(district, season, water, ph)["crops"]:
         p = price_for(c["crop"], season)
         value = round(c["yield"] * SOLD.get(c["crop"], 1.0) / 100 / ACRES_PER_HA * p["rs"], -2) if p else None
-        out.append({k: c[k] for k in ("crop", "fit", "score", "tier", "standing", "yield", "low", "high", "water_need")} | {"value_per_acre": value})
+        out.append({k: c[k] for k in ("crop", "fit", "score", "tier", "standing", "yield", "low", "high", "water_need", "good_years", "years_10")} | {"value_per_acre": value})
     return out

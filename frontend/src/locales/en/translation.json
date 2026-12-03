@@ -735,5 +735,50 @@
     "outside": "This point seems to be outside the districts we cover. Check the two numbers.",
     "square": "Mark a square of {{acres}} acres here",
     "squareHelp": "A quick way to check without drawing. A square may take in a neighbour's land, so tapping the real corners is better."
+  },
+  "compare": {
+    "title": "Compare crops",
+    "text": "Not sure which crop to grow? Put two or three side by side for your own field. Your plan stays as it is unless you press \"Plan this crop\".",
+    "open": "Compare crops",
+    "pick": "Pick 2 or 3 crops.",
+    "full": "Three is the most you can compare. Remove one to add another.",
+    "fit": "Match for your district",
+    "waterHead": "Water",
+    "water": {
+      "medium": "Partly irrigated here"
+    },
+    "steady": "Good years in this district",
+    "steadyHint": "Years with a normal or better harvest",
+    "years": "{{good}} of the last {{total}}",
+    "noRecord": "No clear district record",
+    "harvest": "Likely harvest from {{acres}} acres",
+    "price": "Price I expect",
+    "priceHint": "Type a mandi price, or leave empty for the government price. Prices and costs are also saved in that crop's own plan.",
+    "per": "Per {{unit}}.",
+    "yours": "Your price.",
+    "gov": "Government price used.",
+    "typePrice": "No government price, so type one.",
+    "needPrice": "Add a price",
+    "needCost": "Add your costs",
+    "low": "Poor",
+    "mid": "Middle",
+    "high": "Good",
+    "choose": "Plan this crop",
+    "inPlan": "In your plan now",
+    "best": {
+      "net": {
+        "mid": "Most money left in a middle year: {{crop}}.",
+        "low": "Most money left in a poor year: {{crop}}."
+      },
+      "gross": {
+        "mid": "Highest sales in a middle year: {{crop}}.",
+        "low": "Highest sales in a poor year: {{crop}}."
+      }
+    },
+    "addCosts": "These are sales, not profit. Add the costs of every crop for a fair comparison, because some crops cost much more to grow.",
+    "mixed": "Some crops use your price and others the government price. Use the same kind for all of them if you can.",
+    "trees": "Fruit trees and vines take years to give a full harvest, and planting costs come first.",
+    "caution": "These are estimates with wide ranges, not a promise. A small difference between two crops means little.",
+    "addPrice": "Add a price for every crop to see which one may earn more."
   }
 }

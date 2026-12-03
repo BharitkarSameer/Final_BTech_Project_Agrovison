@@ -7,6 +7,18 @@ export const SOWN_ONCE = ["mango", "orange", "mosambi", "pomegranate", "grapes"]
 export const saleUnit = (crop: string) =>
   crop === "sugarcane" ? ({ key: "t", quintals: 10 } as const) : ({ key: "q", quintals: 1 } as const);
 
+/** null when empty, NaN when it is not a usable number. Accepts 1,00,000 and 7,5. */
+export function read(text: string, lo: number, hi: number): number | null {
+  const s = text.trim();
+  if (!s) return null;
+  const v = Number(/^\d{1,3}(,\d{2,3})*,\d{3}$/.test(s) ? s.replace(/,/g, "") : s.replace(",", "."));
+  return v >= lo && v <= hi ? v : NaN;
+}
+
+export type Harvest = { year: string; qty: string; acres: string };
+/** What a farmer typed for one crop in one season. */
+export type CropNotes = { sowing: string; price: string; cost: string; harvests: Harvest[] };
+
 export const money = (v: number) => `${v < 0 ? "−" : ""}₹${Math.abs(Math.round(v)).toLocaleString("en-IN")}`;
 
 export function useDates() {

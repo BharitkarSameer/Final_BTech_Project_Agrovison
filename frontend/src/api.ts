@@ -167,7 +167,7 @@ type Source = { title: string; publisher: string; url: string };
 type NPK<T> = Record<"n" | "p" | "k", T>;
 export type Products = Partial<Record<"urea" | "dap" | "ssp" | "mop", { kg: number; bags: number }>>;
 
-export type CropChoice = Pick<RankedCrop, "crop" | "fit" | "tier" | "standing" | "yield" | "low" | "high" | "water_need"> & {
+export type CropChoice = Pick<RankedCrop, "crop" | "fit" | "tier" | "standing" | "yield" | "low" | "high" | "water_need" | "good_years" | "years_10"> & {
   /** Rupees at the usual yield and the official price, before costs. */
   value_per_acre: number | null;
 };
