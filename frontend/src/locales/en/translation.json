@@ -7,28 +7,23 @@
     "recommend": "My district",
     "data": "Data and limits",
     "health": "Leaf scan",
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu",
-    "farm": "My farm"
+    "farm": "My farm",
+    "news": "Schemes and news",
+    "main": "Main menu"
   },
   "brand": {
     "description": "What grows well in your district in Maharashtra, and a season plan for your own field."
   },
   "footer": {
-    "caution": "Figures are estimates based on official records, not a promise for any one farm. Ask your Krishi Vigyan Kendra or agriculture officer before a major decision."
+    "caution": "Figures are estimates based on official records, not a promise for any one farm. Ask your Krishi Vigyan Kendra or agriculture officer before a major decision.",
+    "pages": "Pages",
+    "help": "Free helplines",
+    "kcc": "Kisan Call Centre:",
+    "insurance": "Crop insurance:"
   },
   "home": {
-    "title": "Know your district. Plan your own farm.",
-    "lede": "See which crops do well in your district, based on government harvest records. Then add your own field to get its likely harvest, income, fertiliser and dates.",
-    "map": "Or pick it on the map",
-    "photo": "Rows of green crops below a hill",
-    "howTitle": "How it works",
-    "s1t": "Look at your district",
-    "s1d": "Pick one of 34 districts. See which crops are established there, their usual yield, and how steady it has been.",
-    "s2t": "Add your own field",
-    "s2d": "Enter your acres, water and crop. Past harvests, costs and your Soil Health Card make it more your own.",
-    "s3t": "Follow the season",
-    "s3d": "Get dates for feeding, watering and weeding, rain and heat alerts, and a satellite look at your field.",
+    "title": "Better decisions for your farm, season by season",
+    "lede": "Crop choice, fertiliser, weather, satellite checks and government schemes for Maharashtra, built on official records.",
     "dataTitle": "Where the figures come from",
     "dataText": "Yields come from harvest records published by the Ministry of Agriculture up to 2024-25. We tested our estimates against past harvests and publish how far off they were.",
     "dataLink": "See the data and its limits",
@@ -39,7 +34,19 @@
     "leaf": "Leaf scan",
     "leafText": "can often tell a sick leaf from a healthy one. It is much less reliable at naming the disease.",
     "leafLink": "Try it",
-    "farm": "Plan my farm"
+    "farm": "Plan my farm",
+    "speak": "Ask by voice",
+    "toolsTitle": "What do you need today?",
+    "tools": {
+      "farm": "Your likely harvest and income, fertiliser bags, dates, rain alerts and a satellite look at your field.",
+      "district": "Which crops do well in your district, their usual yield, and how steady they have been.",
+      "leaf": "Take a photo of a leaf to see if it looks sick and what to do next.",
+      "news": "Loan waiver, drought relief, insurance and subsidies: who can get them and how to apply."
+    },
+    "newsTitle": "Latest from the government",
+    "newsAll": "All news and schemes",
+    "voiceTitle": "Ask in Marathi, Hindi or English",
+    "voiceText": "Tap, speak and listen to the answer. It uses this site's own records and your saved farm. It will not make up a dose or a price."
   },
   "pick": {
     "title": "Find crops for your district",
@@ -243,6 +250,14 @@
       "dose": {
         "t": "Fertiliser doses do not cover everything.",
         "d": "We only use doses published by government bodies and agricultural universities. Some crops have none, and some come from another region. The page says so when that happens."
+      },
+      "field": {
+        "t": "The closer look at a field gives hints.",
+        "d": "It marks patches that were weak in most years and leaves that look pale. It cannot give the cause or a fertiliser dose. We also tested leaf water and radar wetness from satellites. They did not follow soil moisture well enough, so we left them out."
+      },
+      "moisture": {
+        "t": "Soil moisture is for the area, not your field.",
+        "d": "It comes from a weather model with squares about 10 km wide and runs about a week behind. It does not know if you watered yesterday."
       }
     },
     "yieldTitle": "How we estimate yield",
@@ -317,6 +332,22 @@
       "ai": {
         "t": "Plan in plain words.",
         "d": "Google Gemini writes it from the figures on the page. We discard an answer that contains a number we did not give it, but the wording can still be wrong."
+      },
+      "moisture": {
+        "t": "Soil moisture.",
+        "d": "The ERA5-Land weather model, compared with the same date in the last ten years. It covers an area about 10 km wide."
+      },
+      "deep": {
+        "t": "Weak every year.",
+        "d": "About 50 Sentinel-2 images since 2018. A patch is marked when it was clearly less green than the rest of the field in at least 7 of every 10 green seasons. We checked this at 11 places: 64% of marked patches were weak again in later seasons, against 24% of all patches. Pale patches seen twice were pale a third time in 67% of cases, against 10% of all patches."
+      },
+      "news": {
+        "t": "News.",
+        "d": "Press releases from the Government of Maharashtra, checked every three hours. AI shortens and translates them. We drop a summary whose amounts are not in the release, and link every release."
+      },
+      "helper": {
+        "t": "Farm helper.",
+        "d": "Google Gemini answers using this site's records, the weather and the scheme list. We discard an answer with an amount that is not in them. It does not name pesticides. The wording can still be wrong."
       }
     },
     "farmSources": "Prices, doses and dates",
@@ -326,7 +357,8 @@
     "leafOther": "We also scanned 297 photos of other plants as if they were cotton or sugarcane. It refused 292 of them.",
     "leafOtherUse": "Other plants, to learn what is not cotton or sugarcane",
     "leafResized": "We made the photos smaller and cropped them. Their authors did not check or approve this website.",
-    "leafOlderUse": "The other five crops, and other plants"
+    "leafOlderUse": "The other five crops, and other plants",
+    "liveSources": "Services used live"
   },
   "analyze": {
     "title": "Growing notes",
@@ -690,7 +722,17 @@
     "leftGov": "Left at the government price",
     "priceAbove": "Your price is {{pct}}% above the government price of {{price}} for {{year}}.",
     "priceBelow": "Your price is {{pct}}% below the government price of {{price}} for {{year}}.",
-    "priceSame": "Your price is about the same as the government price of {{price}} for {{year}}."
+    "priceSame": "Your price is about the same as the government price of {{price}} for {{year}}.",
+    "wet": {
+      "title": "Soil moisture around your farm",
+      "top": "Topsoil (0 to 7 cm)",
+      "root": "Root depth (7 to 28 cm)",
+      "drier": "Drier than usual",
+      "usual": "About usual",
+      "wetter": "Wetter than usual",
+      "years": "It was wetter in {{n}} of the last {{of}} years",
+      "note": "For {{date}}, compared with the same date in past years. This comes from a weather model (ERA5-Land) for an area about 10 km wide. It does not know about your own watering, so check your soil by hand before deciding."
+    }
   },
   "farmPlan": {
     "intro": "AI turns the figures on this page into a short plan. It can make mistakes, so trust the figures above over the text. Pressing the button sends your farm details, without your name or field location, to Google Gemini.",
@@ -750,7 +792,59 @@
     "otherDistrict": "This point is in {{here}}, but your plan is for {{chosen}}. Change the district above if this is your field.",
     "outside": "This point seems to be outside the districts we cover. Check the two numbers.",
     "square": "Mark a square of {{acres}} acres here",
-    "squareHelp": "A quick way to check without drawing. A square may take in a neighbour's land, so tapping the real corners is better."
+    "squareHelp": "A quick way to check without drawing. A square may take in a neighbour's land, so tapping the real corners is better.",
+    "land": {
+      "title": "Is this your field?",
+      "built": "Much of the marked area looks like houses or roads, not farmland. Check the corners on the map.",
+      "water": "Much of the marked area looks like water, not farmland. Check the corners on the map.",
+      "trees": "Most of the marked area looks like trees. That is fine for an orchard. If you grow a field crop here, check the corners on the map."
+    },
+    "deep": {
+      "title": "Look closer at this field",
+      "text": "Finds patches that were weak year after year, and leaves that look paler than they should.",
+      "button": "Look closer",
+      "wait": "Reading about 50 images since 2018. This usually takes 15 to 60 seconds.",
+      "layers": "What the map shows",
+      "tab": {
+        "green": "Green now",
+        "years": "Weak every year",
+        "pale": "Pale leaves"
+      },
+      "errors": {
+        "small": "This field is too small for the closer look. It needs about 1 acre or more.",
+        "cloud": "There were not enough clear images of this field for the closer look."
+      },
+      "years": {
+        "weak": "About {{pct}}% of your field is weak in most years",
+        "none": "No large patch stays weak year after year",
+        "few": "Not enough green seasons to compare",
+        "based": "Based on {{n}} green seasons since {{from}}. A patch is marked when it was clearly less green than the rest of your field in at least 7 of every 10.",
+        "fewWhy": "We found {{n}} clear seasons with a green crop here and need at least 6. This is common on land that is often left empty.",
+        "key": "Weak in most years",
+        "rest": "Rest of the field",
+        "caution": "In our test, about 2 of every 3 marked patches were weak again in later seasons. The satellite cannot see the reason. It may be shallow soil, salt, standing water, shade or an old field border."
+      },
+      "sample": {
+        "title": "Use this for your next soil test",
+        "a": "A, in the weak patch:",
+        "b": "B, where the crop does well:",
+        "why": "Take separate samples around each spot and label the bags A and B. If the results differ, the laboratory or KVK can tell you what the weak patch needs."
+      },
+      "pale": {
+        "pale": "About {{pct}}% of your field looks paler than it should",
+        "fine": "No large pale patch in the last two clear images",
+        "bare": "Too little green crop right now to judge leaf colour",
+        "cloud": "We need two clear images from the last 75 days, and clouds hid the field",
+        "based": "Seen in both clear images, on {{a}} and {{b}}. Your leaves are compared with farmland within about a kilometre that is just as green.",
+        "key": "Paler than equally green farmland",
+        "rest": "Not pale",
+        "todo": "Before you buy fertiliser",
+        "do1": "Walk to the yellow patches. Are the older, lower leaves yellow first? That points to a lack of nitrogen.",
+        "do2": "Check the soil and roots. Dry soil, standing water and disease also turn leaves pale.",
+        "do3": "Show a leaf to your KVK or agriculture officer before adding more urea.",
+        "caution": "This is a hint about leaf colour, not a nitrogen test. We have not checked it against measured nitrogen. Some crops and varieties are naturally paler than their neighbours."
+      }
+    }
   },
   "compare": {
     "title": "Compare crops",
@@ -796,5 +890,72 @@
     "trees": "Fruit trees and vines take years to give a full harvest, and planting costs come first.",
     "caution": "These are estimates with wide ranges, not a promise. A small difference between two crops means little.",
     "addPrice": "Add a price for every crop to see which one may earn more."
+  },
+  "ask": {
+    "button": "Ask",
+    "title": "Farm helper",
+    "sub": "Speak or type your question",
+    "knows": "Knows the farm you saved in My farm",
+    "close": "Close",
+    "hello": "Namaskar! What would you like to know?",
+    "try1": "What should I do on my farm this week?",
+    "try2": "How do I get the 2026 loan waiver?",
+    "try3": "Will it rain in the next seven days?",
+    "try4": "Which rabi crop needs little water in Latur?",
+    "tap": "Tap to speak",
+    "speakNow": "Listening… tap when done",
+    "hearing": "Understanding your voice…",
+    "thinking": "Looking it up…",
+    "type": "Or type here",
+    "send": "Send",
+    "listen": "Listen",
+    "stop": "Stop",
+    "aloud": "Read answers aloud when I speak",
+    "privacy": "An AI (Google Gemini) writes the answers and can be wrong. Your question and saved farm details are sent to it. We keep no recording.",
+    "notHeard": "We did not hear any words. Tap and speak close to the phone.",
+    "noMic": "This browser cannot use the microphone. Please type your question.",
+    "micBlocked": "The microphone is blocked. Allow it in your browser settings, or type your question.",
+    "noVoice": "The answer could not be read aloud just now.",
+    "errors": {
+      "busy": "The free daily limit of the AI is used up or it is busy. Please try again later. The rest of the site works as usual.",
+      "network": "We could not reach the AI service. Check your internet and try again.",
+      "missing_key": "The helper is not switched on for this copy of the site.",
+      "slow": "That was many questions in a short time. Please wait a few minutes.",
+      "rejected": "The answer did not pass our checks, so we are not showing it. Try asking in another way.",
+      "failed": "Something went wrong. Please try again.",
+      "hear": "We could not understand the recording just now. Please try again or type."
+    },
+    "language": "Speak and get answers in"
+  },
+  "news": {
+    "title": "Schemes and news",
+    "text": "Government help you can apply for, and the latest farm news from the Government of Maharashtra.",
+    "latest": "Latest news",
+    "all": "All Maharashtra",
+    "topic": "Topic",
+    "everything": "All",
+    "topics": {
+      "money": "Relief and subsidy",
+      "loan": "Loans",
+      "insurance": "Insurance",
+      "water": "Water",
+      "market": "Market",
+      "advice": "Advice"
+    },
+    "read": "Read the official release",
+    "failed": "The news could not be loaded.",
+    "loading": "Loading the news…",
+    "working": "New releases are being read and shortened. They will appear here in a minute or two.",
+    "none": "No farm news here in the last few weeks. Try all of Maharashtra.",
+    "source": "From the state government's news site,",
+    "ai": "AI shortens and translates the releases and can make mistakes, so open the release before you act.",
+    "updated": "Checked {{time}}.",
+    "schemes": "Schemes you can use",
+    "schemesText": "Amounts and rules come from the official page linked under each one.",
+    "who": "Who can get it",
+    "do": "What to do",
+    "apply": "Open the official site",
+    "checked": "We checked these on {{date}}. Rules can change, so confirm on the official site.",
+    "ask": "Ask about a scheme"
   }
 }

@@ -1,0 +1,18 @@
+{
+  "weak": {
+    "places": 11,
+    "fields": 2840,
+    "with_patch_pct": 27,
+    "patches": 1563,
+    "weak_again_pct": 64,
+    "any_patch_pct": 24,
+    "seasons_needed": 6
+  },
+  "pale": {
+    "places": 11,
+    "triples": 112,
+    "patches": 42617,
+    "pale_again_pct": 67,
+    "any_patch_pct": 10
+  }
+}

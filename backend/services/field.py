@@ -34,6 +34,12 @@ def classify(rank: float) -> str:
     return "weaker" if rank < 25 else "greener" if rank > 75 else "similar"
 
 
+def land_class(cover) -> str | None:
+    """Warns only when the marked area is clearly something else. Orchards count as trees, so that one is a question."""
+    share = {k: float((cover == v).mean()) for k, v in {"built": 50, "water": 80, "trees": 10}.items()}
+    return "built" if share["built"] >= 0.3 else "water" if share["water"] >= 0.3 else "trees" if share["trees"] >= 0.6 else None
+
+
 def look(corners: list[tuple[float, float]], today: date | None = None) -> dict:
     import numpy as np
     import planetary_computer as pc
@@ -88,15 +94,15 @@ def look(corners: list[tuple[float, float]], today: date | None = None) -> dict:
             except rasterio.errors.RasterioError:
                 return None
 
-        def cropland(s):
-            """Only farmland is a fair comparison: not trees, houses or water."""
+        def land(s):
+            """ESA land cover on the same grid. 40 is farmland, the only fair comparison: not trees, houses or water."""
             if cover is None:
                 return None
             try:
                 from rasterio.vrt import WarpedVRT
                 with rasterio.open(pc.sign(cover.assets["map"].href)) as src, WarpedVRT(
                     src, crs=s["crs"], transform=s["tr"], width=s["ok"].shape[1], height=s["ok"].shape[0], resampling=Resampling.nearest) as v:
-                    return v.read(1) == 40
+                    return v.read(1)
             except rasterio.errors.RasterioError:
                 return None
 
@@ -110,10 +116,10 @@ def look(corners: list[tuple[float, float]], today: date | None = None) -> dict:
                 continue  # cloud over the field
             key = (str(s["crs"]), s["bounds"])
             if key not in farmland:
-                farmland[key] = cropland(s)
+                farmland[key] = land(s)
             if farmland[key] is None:
                 continue
-            near = farmland[key] & s["ok"] & ~s["inside"]
+            near = (farmland[key] == 40) & s["ok"] & ~s["inside"]
             if near.sum() < 500:
                 continue
             m = float(np.median(s["ndvi"][mine]))
@@ -139,6 +145,7 @@ def look(corners: list[tuple[float, float]], today: date | None = None) -> dict:
         "latest": {k: last[k] for k in ("date", "field", "around", "rank")} | {"class": classify(last["rank"])},
         "age_days": (today - date.fromisoformat(last["date"])).days,
         "bare": last["field"] < 0.25,
+        "land": land_class(farmland[(str(s["crs"]), s["bounds"])][s["inside"]]),
         "weak_pct": round(100 * float((values < mid - 0.1).mean())),
         "series": [{k: r[k] for k in ("date", "field", "around", "rank")} for r in series],
         "cells": cells,

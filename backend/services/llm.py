@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
-import re
 import os
+import re
+import time
 
 import requests
 
@@ -86,14 +87,18 @@ def normalize_lang(value: str | None) -> str:
 def lang_error(kind: str, lang: str) -> str:
     return LANG_ERRORS[kind].get(lang) or LANG_ERRORS[kind]["en"]
 
-DEFAULT_MODELS = [
+DEFAULT_MODELS = [  # each has its own daily limit on a free key, so a longer list keeps answers coming
     "gemini-3.6-flash",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
     "gemini-flash-latest",
     "gemini-3.5-flash-lite",
 ]
+LIGHT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"]  # background work, so it never uses up the main ones
 
 # Smaller models sometimes slip letters of other scripts into Marathi and Hindi words.
-_WRONG_SCRIPT = re.compile(r"[Ͱ-ࣿঀ-᷿぀-퟿]")
+# The second part is a Devanagari vowel sign with no letter before it, which is how a garbled word shows up.
+_WRONG_SCRIPT = re.compile(r"[Ͱ-ࣿঀ-᷿぀-퟿]|(?<![\u0900-\u097f\u200c\u200d])[\u0900-\u0903\u093a\u093c\u093e-\u094f]")
 
 
 def llm_configured() -> bool:
@@ -108,11 +113,19 @@ def _model_list() -> list[str]:
         names.extend(n.strip() for n in extra.split(",") if n.strip())
     else:
         names.extend(DEFAULT_MODELS)
-    seen: list[str] = []
-    for n in names:
-        if n and n not in seen:
-            seen.append(n)
-    return seen
+    return ready_first(list(dict.fromkeys(n for n in names if n)))
+
+
+_resting: dict[str, float] = {}
+
+
+def rest(model: str) -> None:
+    """A model over its limit is tried last for a while, so nobody waits for it to refuse again."""
+    _resting[model] = time.time() + 600
+
+
+def ready_first(names: list[str]) -> list[str]:
+    return sorted(names, key=lambda n: _resting.get(n, 0) > time.time())  # keeps the order otherwise
 
 
 def _gemini_once(key: str, model: str, user: str, system: str) -> tuple[int, str]:
@@ -131,6 +144,37 @@ def _gemini_once(key: str, model: str, user: str, system: str) -> tuple[int, str
         timeout=20,
     )
     return r.status_code, r.text
+
+
+def gemini(system: str, contents: list[dict], *, as_json: bool = False, tokens: int = 2048, timeout: int = 30, heat: float = 0.2, accept=lambda text: True, models: list[str] | None = None) -> str:
+    """For chat and news. Returns the first answer that passes `accept`, trying each model once or twice."""
+    key = os.environ.get("LLM_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("missing_key")
+    why = "failed"
+    for model in ready_first(models) if models else _model_list():
+        for _ in range(2):
+            try:
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", headers={"x-goog-api-key": key}, timeout=timeout,
+                    json={"systemInstruction": {"parts": [{"text": system}]}, "contents": contents,
+                          "generationConfig": {"temperature": heat, "maxOutputTokens": tokens, **({"responseMimeType": "application/json"} if as_json else {})}})
+            except requests.RequestException:
+                why = "network"
+                break
+            if r.status_code != 200:
+                if r.status_code == 429:
+                    rest(model)
+                why = "busy" if r.status_code in (429, 503) else "failed"
+                break
+            try:
+                text = _parse_ok(r.text)
+            except (KeyError, IndexError, ValueError):
+                text = ""
+            if text and accept(text):
+                return text
+            why = "rejected"
+    raise RuntimeError(why)
 
 
 def _parse_ok(text: str) -> str:
@@ -183,6 +227,8 @@ def analyze_farm(payload: dict, system_text: str = SYSTEM, accept=lambda text: T
                 last_err = lang_error("network", lang)
                 break
             if status != 200:
+                if status == 429:
+                    rest(model)
                 last_err = lang_error("busy" if status in (429, 503) else "failed", lang)
                 break
             try:

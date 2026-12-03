@@ -143,6 +143,21 @@ function Now({ r, weather: w }: { r: FarmResult; weather: Props["weather"] }) {
               )}
             </p>
           )}
+          {ok.soil && (
+            <div className="soil-wet">
+              <h3>{t("farm.wet.title")}</h3>
+              <ul>
+                {(["top", "root"] as const).map((k) => (
+                  <li key={k} className={ok.soil![k].class}>
+                    <span>{t(`farm.wet.${k}`)}</span>
+                    <strong>{t(`farm.wet.${ok.soil![k].class}`)}</strong>
+                    <span>{t("farm.wet.years", { n: ok.soil![k].wetter_years, of: ok.soil![k].years })}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted small">{t("farm.wet.note", { date: d.full(ok.soil.date) })}</p>
+            </div>
+          )}
           <p className="muted small src">
             {t(ok.from_field ? "farm.weatherField" : "farm.weatherDistrict")}{" "}
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" lang="en">Weather data by Open-Meteo.com (CC BY 4.0)</a>

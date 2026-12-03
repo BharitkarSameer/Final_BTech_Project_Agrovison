@@ -254,7 +254,10 @@ export type FarmWeather = {
   alerts: { key: "heavy" | "hold" | "dry" | "heat" | "cold"; date: string | null; value: number }[];
   rain: { since_sowing: boolean; mm: number; normal_mm: number; years: number; pct: number | null } | null;
   from_field: boolean;
+  /** Soil around the farm from a weather model, against the same date in earlier years. */
+  soil: { date: string; top: Wetness; root: Wetness } | null;
 };
+export type Wetness = { class: "drier" | "usual" | "wetter"; wetter_years: number; years: number };
 
 /** Greenness is NDVI. rank is the share of nearby farmland that is less green than the field. */
 export type FieldReading = { date: string; field: number; around: number; rank: number };
@@ -262,9 +265,19 @@ export type FieldLook = {
   latest: FieldReading & { class: "weaker" | "similar" | "greener" };
   age_days: number;
   bare: boolean;
+  /** Set when the marked area is clearly not a crop field. */
+  land: "built" | "water" | "trees" | null;
   weak_pct: number;
   series: FieldReading[];
   cells: [number, number, number, number, number][];
+};
+
+type Box = [number, number, number, number];
+export type FieldDeep = {
+  years:
+    | { enough: false; seasons: number; from: number | null }
+    | { enough: true; seasons: number; from: number; weak_pct: number; weak: Box[]; rest: Box[]; sample: [number, number][] | null };
+  pale: { state: "cloud"; dates: [] } | { state: "bare" | "pale" | "fine"; dates: [string, string]; pct: number; cells: Box[]; rest: Box[] };
 };
 
 export async function farmChoices(q: { district: string; season: string; water: string; ph: number | null }) {
@@ -275,8 +288,47 @@ export async function farmChoices(q: { district: string; season: string; water: 
 export const myFarm = (b: FarmBody) => post<FarmResult>("/farm", b);
 export const farmWeather = (b: FarmBody) => post<FarmWeather>("/farm/weather", b);
 export const farmNotes = (b: object) => post<Notes>("/farm/notes", b);
-export const farmField = (corners: [number, number][]) =>
-  post<FieldLook>("/farm/field", { corners: corners.map(([lat, lon]) => ({ lat, lon })) });
+const points = (corners: [number, number][]) => ({ corners: corners.map(([lat, lon]) => ({ lat, lon })) });
+export const farmField = (corners: [number, number][]) => post<FieldLook>("/farm/field", points(corners));
+export const farmFieldDeep = (corners: [number, number][]) => post<FieldDeep>("/farm/field/deep", points(corners));
+
+type ThreeLangs = Partial<Record<"en" | "hi" | "mr", string>>;
+export type NewsItem = { id: number; date: string; link: string; original: string; districts: string[]; topic: string; title: ThreeLangs; text: ThreeLangs };
+type SchemeText = { name: string; gives: string; who: string; do: string };
+export type Scheme = { id: string; apply: string | null; source: { name: string; url: string } } & Record<"en" | "hi" | "mr", SchemeText>;
+export type NewsPage = { items: NewsItem[]; updated: number | null; working: boolean; checked: string; schemes: Scheme[] };
+export async function fetchNews(district = "") {
+  return parse(await fetch(`${API}/news${district ? `?${new URLSearchParams({ district })}` : ""}`)) as Promise<NewsPage>;
+}
+
+const FARM_BODY = "cropsense.plan";
+/** What My farm last worked out with, kept on this phone so the helper can answer about the same field. */
+export function saveFarm(body: FarmBody | null) {
+  try {
+    if (body) localStorage.setItem(FARM_BODY, JSON.stringify(body));
+    else localStorage.removeItem(FARM_BODY);
+  } catch {
+    // Private windows may refuse; the helper then simply does not know the farm.
+  }
+}
+export function savedFarm(): FarmBody | null {
+  try {
+    return JSON.parse(localStorage.getItem(FARM_BODY) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+export type HelperTurn = { who: "farmer" | "helper"; text: string };
+export const askHelper = async (turns: HelperTurn[], language: string, farm: FarmBody | null) =>
+  (await post<{ answer: string }>("/assistant/ask", { turns: turns.map(({ who, text }) => ({ who, text })), language, farm })).answer;
+export const helperHear = async (wav: Blob, language: string) =>
+  ((await parse(await fetch(`${API}/assistant/hear?language=${language}`, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav }))) as { heard: string }).heard;
+export async function helperSpeak(text: string, language: string) {
+  const r = await fetch(`${API}/assistant/speak`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, language }) });
+  if (!r.ok) throw new Error("assistant.failed");
+  return r.blob();
+}
 
 export type PlantCandidate = {
   crop: string;

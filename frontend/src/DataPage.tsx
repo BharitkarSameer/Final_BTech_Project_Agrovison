@@ -5,8 +5,8 @@ import { PageHeader } from "./SiteChrome";
 import { useUnits } from "./units";
 
 const METHODS = ["mean", "ml", "shrunk", "median", "last", "state"] as const;
-const MINE = ["yield", "money", "feed", "weather", "field", "ai"];
-const LIMITS = ["farm", "mine", "horticulture", "drought", "standing", "price", "dose", "water", "satellite", "weights"];
+const MINE = ["yield", "money", "feed", "weather", "moisture", "field", "deep", "ai", "news", "helper"];
+const LIMITS = ["farm", "mine", "horticulture", "drought", "standing", "price", "dose", "water", "satellite", "field", "moisture", "weights"];
 
 /** Only sources the website uses; the project report lists the rest. */
 const SOURCE_USE: Record<string, string> = {
@@ -20,6 +20,14 @@ const SOURCE_USE: Record<string, string> = {
   soil_health: "soil",
   boundaries: "map",
 };
+
+const LIVE = [
+  { title: "Open-Meteo weather forecast", by: "Open-Meteo.com, CC BY 4.0", url: "https://open-meteo.com/" },
+  { title: "ERA5-Land soil moisture", by: "Copernicus Climate Change Service, read through Open-Meteo", url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" },
+  { title: "Sentinel-2 satellite images", by: "Copernicus, read through Microsoft Planetary Computer", url: "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" },
+  { title: "WorldCover 2021 farmland map", by: "European Space Agency, CC BY 4.0", url: "https://esa-worldcover.org/" },
+  { title: "Mahasamvad press releases", by: "Directorate General of Information and Public Relations, Government of Maharashtra", url: "https://mahasamvad.in/" },
+];
 
 /** Photos the leaf scan learned from. CC BY 4.0 asks for this credit. */
 const LEAF_PHOTOS = [
@@ -220,6 +228,15 @@ function Body({ a }: { a: About }) {
               </li>
             );
           })}
+        </ul>
+        <h3>{t("data.liveSources")}</h3>
+        <ul className="sources">
+          {LIVE.map((s) => (
+            <li key={s.url} lang="en">
+              <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>
+              <span>{s.by}</span>
+            </li>
+          ))}
         </ul>
         <h3>{t("data.farmSources")}</h3>
         <p>{t("data.farmSourcesText")}</p>

@@ -7,8 +7,9 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 import requests
@@ -21,7 +22,7 @@ except ImportError:
     pass
 
 from backend.config import DISTRICTS_GEOJSON, ROOT
-from backend.services import advisor, farm, field, weather
+from backend.services import advisor, assistant, farm, field, field_deep, news, weather
 from backend.services import plant_health_bridge as plant_health
 from backend.services.llm import analyze_farm, farm_plan, lang_error, llm_configured, normalize_lang
 
@@ -100,6 +101,28 @@ class FarmBody(BaseModel):
         return self
 
 
+class Turn(BaseModel):
+    who: Literal["farmer", "helper"]
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class AskBody(BaseModel):
+    turns: list[Turn] = Field(min_length=1, max_length=12)
+    language: str | None = None
+    farm: FarmBody | None = None
+
+    @model_validator(mode="after")
+    def question_last(self):
+        if self.turns[-1].who != "farmer":
+            raise ValueError("The last turn must be the farmer's question.")
+        return self
+
+
+class SpeakBody(BaseModel):
+    text: str = Field(min_length=1, max_length=1800)
+    language: str | None = None
+
+
 class FieldBody(BaseModel):
     corners: list[Point] = Field(min_length=3, max_length=20)
 
@@ -162,6 +185,11 @@ def crop(district: str = Query(...), crop: str = Query(...), season: Season = Qu
 @api.get("/about")
 def about():
     return {**advisor.about(), "farm_sources": farm.guide()["sources"]}
+
+
+@api.get("/news")
+def farm_news(district: str | None = None):
+    return {**news.latest(_district(district) if district else None), **news.schemes()}
 
 
 @api.post("/analyze")
@@ -231,10 +259,9 @@ def farm_weather(body: FarmBody):
         raise HTTPException(502, "The weather service did not answer") from e
 
 
-@api.post("/farm/field")
-def farm_field(body: FieldBody):
+def _field(read, body: FieldBody):
     try:
-        return field.look([(c.lat, c.lon) for c in body.corners])
+        return read([(c.lat, c.lon) for c in body.corners])
     except field.FieldError as e:
         raise HTTPException(422, f"field.{e}") from e
     except ImportError as e:
@@ -242,6 +269,16 @@ def farm_field(body: FieldBody):
     except Exception as e:  # the image service fails in many ways; none of them should look like a result
         print(f"Field reading failed: {type(e).__name__}: {e}")
         raise HTTPException(502, "field.failed") from e
+
+
+@api.post("/farm/field")
+def farm_field(body: FieldBody):
+    return _field(field.look, body)
+
+
+@api.post("/farm/field/deep")
+def farm_field_deep(body: FieldBody):
+    return _field(field_deep.deep, body)
 
 
 def _readable(v):
@@ -306,6 +343,61 @@ def farm_notes(body: FarmBody):
         return {"analysis": farm_plan(_plan_facts(body, r, w), lang), "language": lang}
     except Exception as e:
         raise HTTPException(502, str(e)) from e
+
+
+MAX_AUDIO = 4_000_000  # about two minutes
+
+
+def _guard(request: Request) -> None:
+    if not assistant.allowed(request.client.host if request.client else "?"):
+        raise HTTPException(429, "assistant.slow")
+
+
+@api.post("/assistant/ask")
+def assistant_ask(body: AskBody, request: Request):
+    """The conversation lives in the browser and is sent each time. Nothing is stored here."""
+    _guard(request)
+    lang = normalize_lang(body.language)
+    facts = None
+    if body.farm:
+        try:
+            r = _farm(body.farm)
+            try:
+                w = _weather(body.farm)
+            except requests.RequestException:
+                w = None
+            facts = _plan_facts(body.farm, r, w)
+        except HTTPException:
+            pass  # an old saved farm should not stop a general question
+    try:
+        return {"answer": assistant.ask([t.model_dump() for t in body.turns], lang, facts)}
+    except RuntimeError as e:
+        raise HTTPException(503, f"assistant.{e}") from e
+
+
+@api.post("/assistant/hear")
+async def assistant_hear(request: Request, language: str = "mr"):
+    _guard(request)
+    audio = bytearray()
+    async for part in request.stream():
+        audio += part
+        if len(audio) > MAX_AUDIO:
+            raise HTTPException(413, "assistant.long")
+    if audio[:4] != b"RIFF":
+        raise HTTPException(415, "assistant.failed")
+    try:
+        return {"heard": await run_in_threadpool(assistant.hear, bytes(audio), normalize_lang(language))}
+    except (RuntimeError, ValueError) as e:
+        raise HTTPException(503, f"assistant.{e}" if isinstance(e, RuntimeError) else "assistant.failed") from e
+
+
+@api.post("/assistant/speak")
+def assistant_speak(body: SpeakBody, request: Request):
+    _guard(request)
+    try:
+        return Response(assistant.speak(body.text, normalize_lang(body.language)), media_type="audio/wav")
+    except RuntimeError as e:
+        raise HTTPException(503, f"assistant.{e}") from e
 
 
 app.include_router(api)

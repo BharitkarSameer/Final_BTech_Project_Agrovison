@@ -6,6 +6,7 @@ import {
   farmWeather,
   fetchMeta,
   myFarm,
+  saveFarm,
   SEASONS,
   WATERS,
   type CropChoice,
@@ -167,6 +168,10 @@ export default function Farm() {
   const body = useMemo(() => (chosen ? bodyFor(f.crop) : null), [chosen, f, acres, ph]);
 
   const bodyKey = body ? JSON.stringify(body) : "";
+  useEffect(() => {
+    if (body) saveFarm(body);
+    else if (meta && (!f.crop || !acres)) saveFarm(null); // cleared by the farmer, not just still loading
+  }, [bodyKey, meta, f.crop, acres]);
   useEffect(() => {
     if (!body) {
       setResult(null);

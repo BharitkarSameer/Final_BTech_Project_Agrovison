@@ -1,30 +1,45 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { fetchMeta, type Meta } from "./api";
+import { fetchMeta, fetchNews, type Meta, type NewsItem } from "./api";
+import { openAssistant } from "./Assistant";
+import Icon, { type IconName } from "./Icon";
 import InstallHint from "./InstallHint";
+import { NewsCard } from "./News";
 import { AppHeader, SiteFooter } from "./SiteChrome";
+
+const TOOLS: { to: string; icon: IconName; k: string }[] = [
+  { to: "/farm", icon: "farm", k: "farm" },
+  { to: "/recommend", icon: "district", k: "district" },
+  { to: "/health", icon: "leaf", k: "leaf" },
+  { to: "/news", icon: "schemes", k: "news" },
+];
 
 export default function Home() {
   const { t, i18n } = useTranslation();
   const go = useNavigate();
   const [meta, setMeta] = useState<Meta | null>(null);
+  const [news, setNews] = useState<NewsItem[]>([]);
   useEffect(() => {
     fetchMeta().then(setMeta).catch(() => undefined);
+    fetchNews().then((p) => setNews(p.items.slice(0, 3))).catch(() => undefined);
   }, []);
   const names = [...(meta?.districts ?? [])].sort((a, b) =>
     t(`districts.${a}`).localeCompare(t(`districts.${b}`), i18n.resolvedLanguage)
   );
 
   return (
-    <div className="site">
+    <div className="site home">
       <AppHeader />
       <main>
         <section className="hero">
+          <img src="/images/sprinkler.jpg" alt="" />
           <div className="hero-copy">
             <h1>{t("home.title")}</h1>
-            <p className="lede">{t("home.lede")}</p>
-            <div className="hero-pick">
+            <p>{t("home.lede")}</p>
+          </div>
+          <div className="hero-card">
+            <div>
               <label htmlFor="home-district">{t("pick.district")}</label>
               <select
                 id="home-district"
@@ -36,45 +51,64 @@ export default function Home() {
                   <option key={d} value={d}>{t(`districts.${d}`)}</option>
                 ))}
               </select>
-              <Link className="more-link" to="/recommend">{t("home.map")}</Link>
             </div>
-            <div className="hero-actions"><Link className="btn" to="/farm">{t("home.farm")}</Link></div>
+            <Link className="btn" to="/farm">{t("home.farm")} <Icon name="arrow" size={18} /></Link>
+            <button type="button" className="btn btn-sun" onClick={() => openAssistant(true)}><Icon name="mic" size={20} /> {t("home.speak")}</button>
           </div>
-          <figure className="hero-photo">
-            <img src="/images/sprinkler.jpg" alt={t("home.photo")} />
-          </figure>
         </section>
 
-        <section className="section section-soft">
+        <section className="section">
           <div className="wrap">
-            <div className="section-head"><h2>{t("home.howTitle")}</h2></div>
-            <ol className="steps">
-              {[1, 2, 3].map((n) => (
-                <li key={n}>
-                  <span>{n}</span>
-                  <h3>{t(`home.s${n}t`)}</h3>
-                  <p>{t(`home.s${n}d`)}</p>
-                </li>
+            <h2 className="section-title">{t("home.toolsTitle")}</h2>
+            <div className="tools">
+              {TOOLS.map((x) => (
+                <Link key={x.k} to={x.to} className="tool">
+                  <Icon name={x.icon} size={30} />
+                  <h3>{t(`navigation.${x.k === "district" ? "recommend" : x.k === "leaf" ? "health" : x.k}`)}</h3>
+                  <p>{t(`home.tools.${x.k}`)}</p>
+                </Link>
               ))}
-            </ol>
+            </div>
+          </div>
+        </section>
+
+        {news.length > 0 && (
+          <section className="section home-news">
+            <div className="wrap">
+              <div className="news-top">
+                <h2 className="section-title">{t("home.newsTitle")}</h2>
+                <Link className="more-link" to="/news">{t("home.newsAll")}</Link>
+              </div>
+              <div className="news-row">{news.map((n) => <NewsCard key={n.id} n={n} />)}</div>
+            </div>
+          </section>
+        )}
+
+        <section className="voice-band">
+          <div className="wrap">
+            <div>
+              <h2>{t("home.voiceTitle")}</h2>
+              <p>{t("home.voiceText")}</p>
+              <button type="button" className="btn btn-sun" onClick={() => openAssistant(true)}><Icon name="mic" size={20} /> {t("home.speak")}</button>
+            </div>
+            <ul>
+              {[1, 2, 3].map((n) => <li key={n}>{t(`ask.try${n}`)}</li>)}
+            </ul>
           </div>
         </section>
 
         <section className="section">
           <div className="wrap about-grid">
             <div>
-              <h2>{t("home.dataTitle")}</h2>
+              <h2 className="section-title">{t("home.dataTitle")}</h2>
               <p className="lede">{t("home.dataText")}</p>
               <Link className="btn btn-ghost" to="/data">{t("home.dataLink")}</Link>
             </div>
-            <div className="about-panel">
-              <p><strong>{t("home.yes")}</strong> {t("home.yesText")}</p>
-              <p><strong>{t("home.no")}</strong> {t("home.noText")}</p>
-              <p>
-                <strong>{t("home.leaf")}</strong> {t("home.leafText")}{" "}
-                <Link to="/health">{t("home.leafLink")}</Link>
-              </p>
-            </div>
+            <dl className="about-panel">
+              <div><dt>{t("home.yes")}</dt><dd>{t("home.yesText")}</dd></div>
+              <div><dt>{t("home.no")}</dt><dd>{t("home.noText")}</dd></div>
+              <div><dt>{t("home.leaf")}</dt><dd>{t("home.leafText")}</dd></div>
+            </dl>
           </div>
           <div className="wrap"><InstallHint /></div>
         </section>

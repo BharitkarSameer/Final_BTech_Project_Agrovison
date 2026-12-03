@@ -3,8 +3,10 @@
 A website for farmers in Maharashtra, covering 34 districts and 30 crops in English, Hindi and Marathi.
 
 - **My district** shows which crops do well in a district, their usual yield and how steady they are, from official harvest records up to 2024-25.
-- **My farm** makes a plan for one field: likely harvest and income, fertiliser in bags, season dates, weather alerts and a satellite check.
+- **My farm** makes a plan for one field: likely harvest and income, fertiliser in bags, season dates, weather alerts, soil moisture for the area, and a satellite check that can also find patches that are weak every year.
 - **Leaf scan** (trial) tells whether a leaf looks sick or healthy.
+- **Schemes and news** lists nine government schemes with their sources, and the latest farm news from the state government.
+- **Ask** is a helper that answers by voice or text in all three languages, using this site's records.
 
 More to read:
 
@@ -39,11 +41,11 @@ $env:PORT = 8010; python run_server.py
 
 TensorFlow is only used by the leaf scan. Without it, the rest of the site still works.
 
-**On a phone:** join the same Wi-Fi and open the phone address that `run_server.py` prints. If it does not load, allow Python through Windows Firewall on private networks, or use a phone hotspot. Browsers allow "Use my location" only over HTTPS or on the laptop itself, so on the phone pick the district from the list or the map.
+**On a phone:** join the same Wi-Fi and open the phone address that `run_server.py` prints. If it does not load, allow Python through Windows Firewall on private networks, or use a phone hotspot. Browsers allow "Use my location" only over HTTPS or on the laptop itself, so on the phone pick the district from the list or the map. The same rule applies to the microphone: over plain Wi-Fi, type the question instead.
 
 ## Optional: AI plan and growing notes
 
-Copy `.env.example` to `.env`, add a key from [Google AI Studio](https://aistudio.google.com/apikey) as `LLM_API_KEY`, and restart. Without a key the AI text is hidden and everything else works. Never commit `.env`.
+Copy `.env.example` to `.env`, add a key from [Google AI Studio](https://aistudio.google.com/apikey) as `LLM_API_KEY`, and restart. Without a key the AI plan, news summaries and the helper are off and everything else works. The free key has a small daily limit for each model. When one runs out, the server tries the next. Never commit `.env`.
 
 ## What to know before relying on it
 
@@ -52,10 +54,12 @@ Copy `.env.example` to `.env`, add a key from [Google AI Studio](https://aistudi
 - A published fertiliser dose for the right region exists for only some crops. The page says when a dose is missing or comes from another region.
 - In tests on 7,989 past harvests the typical error was 26.5%. In the 2015-16 drought only 37% of harvests fell inside the range shown.
 - The ten fruit, vegetable and spice crops use a Maharashtra average, because no recent district yield is published.
-- Weather, map pictures, the satellite check and the AI plan use outside services and need the internet. Everything else runs on this server alone.
+- "Weak every year" was checked at 11 places (`data/product/field_check.json`, made by `pipeline/check_field.py`): 64% of marked patches were weak again later, against 24% of all patches. It gives no cause. Soil moisture comes from a weather model for an area about 10 km wide.
+- The scheme list (`data/product/schemes.json`) was checked by hand on 4 December 2026 and must be checked again when rules change.
+- Weather, news, the helper, map pictures, the satellite check and the AI plan use outside services and need the internet. Everything else runs on this server alone.
 - The leaf scan is a trial. For cotton and sugarcane it named the right condition in 88% of 450 and 95% of 496 photos it had not seen. Those photos come from the same sets it learned from, and the cotton ones from Bangladesh, so a new field can give worse results. For tomato, potato, maize, apple and bell pepper it tells sick from healthy well on 55 field photos, but names the right disease only about half the time.
 
-**Privacy.** My farm answers are saved only in the browser. The server uses them to work out the plan and does not store them. Field corners are used to read the satellite image and are not stored. Map pictures come from Esri. The AI plan sends the farm figures, without name or position, to Google Gemini. Leaf photos are stored on the server until removed, and there is no login.
+**Privacy.** My farm answers are saved only in the browser. The server uses them to work out the plan and does not store them. Field corners are used to read the satellite image and are not stored. Map pictures come from Esri. The AI plan sends the farm figures, without name or position, to Google Gemini. The helper sends the question, the recent conversation and the saved farm figures, and the sound if the phone cannot write speech down itself. None of it is stored on this server. A browser's own speech feature may send sound to its maker. Leaf photos are stored on the server until removed, and there is no login.
 
 **Before public hosting,** serve it over HTTPS, add a login for leaf photos, and check the terms of the Esri map pictures and Open-Meteo, which is free for non-commercial use.
 

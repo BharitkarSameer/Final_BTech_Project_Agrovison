@@ -1,0 +1,239 @@
+{
+ "checked": "2026-12-04",
+ "schemes": [
+  {
+   "id": "farmer_id",
+   "apply": "https://mhfr.agristack.gov.in/",
+   "source": {
+    "name": "Mahasamvad, Government of Maharashtra",
+    "url": "https://mahasamvad.in/221769/"
+   },
+   "en": {
+    "name": "Farmer ID (AgriStack)",
+    "gives": "The key to most other schemes. Drought relief and the 2026 loan waiver both ask for it.",
+    "who": "Every farmer with land in Maharashtra.",
+    "do": "Register online or at an Aaple Sarkar or CSC centre with your Aadhaar, the mobile number linked to it and your 7/12. Finish the e-KYC too."
+   },
+   "hi": {
+    "name": "फार्मर आईडी (एग्रीस्टैक)",
+    "gives": "ज़्यादातर योजनाओं की चाबी। सूखा राहत और 2026 की कर्ज़माफ़ी, दोनों में यह माँगी जाती है।",
+    "who": "महाराष्ट्र में ज़मीन वाला हर किसान।",
+    "do": "ऑनलाइन या आपले सरकार / CSC केंद्र पर पंजीकरण करें। आधार, उससे जुड़ा मोबाइल नंबर और 7/12 साथ रखें। ई-केवाईसी भी पूरी करें।"
+   },
+   "mr": {
+    "name": "फार्मर आयडी (ॲग्रीस्टॅक)",
+    "gives": "बहुतेक योजनांची किल्ली. दुष्काळी मदत आणि 2026 ची कर्जमुक्ती, दोन्हींसाठी हा लागतो.",
+    "who": "महाराष्ट्रात जमीन असलेला प्रत्येक शेतकरी.",
+    "do": "ऑनलाइन किंवा आपले सरकार / CSC केंद्रात नोंदणी करा. आधार, त्याला जोडलेला मोबाइल क्रमांक आणि 7/12 सोबत ठेवा. ई-केवायसीही पूर्ण करा."
+   }
+  },
+  {
+   "id": "loan_waiver",
+   "apply": null,
+   "source": {
+    "name": "Mahasamvad, Government of Maharashtra",
+    "url": "https://mahasamvad.in/205097/"
+   },
+   "en": {
+    "name": "Ahilyadevi Holkar loan waiver 2026",
+    "gives": "Up to ₹2 lakh of overdue crop loan, principal and interest together. Up to ₹50,000 as a reward for those who repaid on time.",
+    "who": "Crop loans taken from 1 April 2019 to 31 March 2025, overdue on 30 September 2025 and still unpaid on 31 March 2026. There is no land limit. If you got the 2019 waiver, the limit is ₹50,000.",
+    "do": "Ask your bank or society if you are on the list, then do the Aadhaar check. You need a Farmer ID. If you owe more than ₹2 lakh, pay the extra part by 31 March 2027."
+   },
+   "hi": {
+    "name": "अहिल्यादेवी होळकर कर्ज़माफ़ी 2026",
+    "gives": "बकाया फ़सल ऋण पर मूलधन और ब्याज मिलाकर ₹2 लाख तक की माफ़ी। समय पर चुकाने वालों को ₹50,000 तक प्रोत्साहन।",
+    "who": "1 अप्रैल 2019 से 31 मार्च 2025 के बीच लिया फ़सल ऋण, जो 30 सितंबर 2025 को बकाया था और 31 मार्च 2026 तक नहीं चुका। ज़मीन की कोई सीमा नहीं। 2019 की माफ़ी मिली हो तो सीमा ₹50,000 है।",
+    "do": "बैंक या सोसायटी से पूछें कि आपका नाम सूची में है या नहीं, फिर आधार सत्यापन कराएँ। फार्मर आईडी ज़रूरी है। बकाया ₹2 लाख से ज़्यादा हो तो ऊपर की रकम 31 मार्च 2027 तक भरें।"
+   },
+   "mr": {
+    "name": "अहिल्यादेवी होळकर कर्जमुक्ती 2026",
+    "gives": "थकीत पीक कर्जावर मुद्दल व व्याज मिळून ₹2 लाखांपर्यंत माफी. वेळेवर फेडणाऱ्यांना ₹50,000 पर्यंत प्रोत्साहन.",
+    "who": "1 एप्रिल 2019 ते 31 मार्च 2025 दरम्यान घेतलेले, 30 सप्टेंबर 2025 रोजी थकीत आणि 31 मार्च 2026 पर्यंत न फेडलेले पीक कर्ज. जमिनीची मर्यादा नाही. 2019 ची माफी मिळाली असल्यास मर्यादा ₹50,000.",
+    "do": "तुमचे नाव यादीत आहे का ते बँक किंवा सोसायटीत विचारा आणि आधार प्रमाणीकरण करा. फार्मर आयडी लागतो. थकबाकी ₹2 लाखांपेक्षा जास्त असल्यास वरची रक्कम 31 मार्च 2027 पर्यंत भरा."
+   }
+  },
+  {
+   "id": "insurance",
+   "apply": "https://pmfby.gov.in/",
+   "source": {
+    "name": "Press Information Bureau, August 2026",
+    "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/aug/doc_9735_20260829_18493301.pdf"
+   },
+   "en": {
+    "name": "Crop insurance (PMFBY)",
+    "gives": "Pays for crop loss from drought, flood, hail, pests and other listed causes.",
+    "who": "Any farmer, with or without a loan, growing a crop listed for the area. You pay at most 2% of the insured sum in kharif, 1.5% in rabi, and 5% for commercial and horticultural crops.",
+    "do": "Apply on the portal, at your bank or at a CSC centre. Last dates differ by crop and can fall in this month, so check today. If your crop is damaged, report it straight away on the helpline 14447."
+   },
+   "hi": {
+    "name": "फ़सल बीमा (PMFBY)",
+    "gives": "सूखा, बाढ़, ओले, कीट और सूची के दूसरे कारणों से हुए फ़सल नुकसान पर पैसा।",
+    "who": "इलाके के लिए सूचीबद्ध फ़सल लेने वाला कोई भी किसान, ऋण हो या न हो। खरीफ में बीमा राशि का ज़्यादा से ज़्यादा 2%, रबी में 1.5%, नकदी और बागवानी फ़सलों में 5% देना होता है।",
+    "do": "पोर्टल, बैंक या CSC केंद्र पर आवेदन करें। आखिरी तारीख फ़सल के हिसाब से अलग होती है और इसी महीने हो सकती है, इसलिए आज ही देखें। नुकसान होने पर तुरंत हेल्पलाइन 14447 पर बताएँ।"
+   },
+   "mr": {
+    "name": "पीक विमा (PMFBY)",
+    "gives": "दुष्काळ, पूर, गारपीट, कीड आणि यादीतील इतर कारणांमुळे झालेल्या नुकसानीची भरपाई.",
+    "who": "तुमच्या भागासाठी यादीत असलेले पीक घेणारा कोणताही शेतकरी, कर्ज असो वा नसो. विमा रकमेच्या जास्तीत जास्त खरिपात 2%, रब्बीत 1.5% आणि नगदी व फळ-भाजी पिकांसाठी 5% भरावे लागतात.",
+    "do": "पोर्टल, बँक किंवा CSC केंद्रात अर्ज करा. शेवटची तारीख पिकानुसार वेगळी असते आणि याच महिन्यात असू शकते, म्हणून आजच पाहा. नुकसान झाल्यास लगेच 14447 या हेल्पलाइनवर कळवा."
+   }
+  },
+  {
+   "id": "pm_kisan",
+   "apply": "https://pmkisan.gov.in/",
+   "source": {
+    "name": "Mahasamvad, Government of Maharashtra",
+    "url": "https://mahasamvad.in/177638/"
+   },
+   "en": {
+    "name": "PM-KISAN and Namo Shetkari",
+    "gives": "₹12,000 a year straight to your bank: ₹6,000 from the Centre and ₹6,000 from the state, in instalments.",
+    "who": "Landholding farmer families that pass the PM-KISAN checks. The state money follows the same list.",
+    "do": "Check your status on the PM-KISAN site. If an instalment is stuck, the usual fixes are e-KYC, a bank account linked to Aadhaar and correct land records."
+   },
+   "hi": {
+    "name": "पीएम-किसान और नमो शेतकरी",
+    "gives": "साल में ₹12,000 सीधे बैंक में: ₹6,000 केंद्र से और ₹6,000 राज्य से, किस्तों में।",
+    "who": "ज़मीन वाले किसान परिवार जो पीएम-किसान की शर्तें पूरी करते हैं। राज्य का पैसा भी इसी सूची से मिलता है।",
+    "do": "पीएम-किसान साइट पर अपनी स्थिति देखें। किस्त अटकी हो तो आम तौर पर ई-केवाईसी, आधार से जुड़ा बैंक खाता और सही भूमि रिकॉर्ड से हल होता है।"
+   },
+   "mr": {
+    "name": "पीएम-किसान आणि नमो शेतकरी",
+    "gives": "वर्षाला ₹12,000 थेट बँकेत: केंद्राकडून ₹6,000 आणि राज्याकडून ₹6,000, हप्त्यांमध्ये.",
+    "who": "पीएम-किसानच्या अटी पूर्ण करणारी जमीनधारक शेतकरी कुटुंबे. राज्याचे पैसेही याच यादीनुसार मिळतात.",
+    "do": "पीएम-किसान साइटवर तुमची स्थिती पाहा. हप्ता अडकला असल्यास सहसा ई-केवायसी, आधारशी जोडलेले बँक खाते आणि जमिनीच्या नोंदी बरोबर केल्यावर सुटतो."
+   }
+  },
+  {
+   "id": "solar_pump",
+   "apply": "https://www.mahadiscom.in/solar_MTSKPY/index.php",
+   "source": {
+    "name": "MSEDCL (Mahavitaran)",
+    "url": "https://www.mahadiscom.in/solar_MTSKPY/scheme_info.php"
+   },
+   "en": {
+    "name": "Solar farm pump (Magel Tyala Saur Krushi Pump)",
+    "gives": "A full solar pump set with a 5-year repair guarantee. You pay 10% of the cost, or 5% if you are from a Scheduled Caste or Tribe.",
+    "who": "Up to 2.5 acres: pump up to 3 HP. 2.51 to 5 acres: 5 HP. Above 5 acres: 7.5 HP.",
+    "do": "Apply on the Mahavitaran site. For help call 1800-233-3435."
+   },
+   "hi": {
+    "name": "सौर कृषि पंप (मागेल त्याला सौर कृषी पंप)",
+    "gives": "पूरा सौर पंप सेट, 5 साल की मरम्मत गारंटी के साथ। आप लागत का 10% देते हैं, अनुसूचित जाति या जनजाति के किसान 5%।",
+    "who": "2.5 एकड़ तक: 3 HP तक का पंप। 2.51 से 5 एकड़: 5 HP। 5 एकड़ से ज़्यादा: 7.5 HP।",
+    "do": "महावितरण की साइट पर आवेदन करें। मदद के लिए 1800-233-3435 पर कॉल करें।"
+   },
+   "mr": {
+    "name": "मागेल त्याला सौर कृषी पंप",
+    "gives": "पूर्ण सौर पंप संच, 5 वर्षांच्या दुरुस्ती हमीसह. तुम्ही खर्चाचे 10% भरता, अनुसूचित जाती-जमातीचे शेतकरी 5%.",
+    "who": "2.5 एकरपर्यंत: 3 HP पर्यंतचा पंप. 2.51 ते 5 एकर: 5 HP. 5 एकरपेक्षा जास्त: 7.5 HP.",
+    "do": "महावितरणच्या साइटवर अर्ज करा. मदतीसाठी 1800-233-3435 वर फोन करा."
+   }
+  },
+  {
+   "id": "pond",
+   "apply": "https://mahadbt.maharashtra.gov.in/Farmer/Login/Login",
+   "source": {
+    "name": "myScheme, Government of India",
+    "url": "https://www.myscheme.gov.in/schemes/chief-minister-sustainable-agriculture-irrigation-scheme"
+   },
+   "en": {
+    "name": "Farm pond (Magel Tyala Shettale)",
+    "gives": "₹14,433 to ₹75,000 towards a farm pond, depending on its size.",
+    "who": "At least 0.40 hectare (1 acre) of land, or 0.20 hectare in Konkan, and no pond taken from another government scheme before.",
+    "do": "Apply on the MahaDBT farmer portal."
+   },
+   "hi": {
+    "name": "खेत तालाब (मागेल त्याला शेततळे)",
+    "gives": "तालाब के आकार के अनुसार ₹14,433 से ₹75,000 तक की मदद।",
+    "who": "कम से कम 0.40 हेक्टेयर (1 एकड़) ज़मीन, कोंकण में 0.20 हेक्टेयर, और पहले किसी सरकारी योजना से तालाब न लिया हो।",
+    "do": "महाडीबीटी किसान पोर्टल पर आवेदन करें।"
+   },
+   "mr": {
+    "name": "मागेल त्याला शेततळे",
+    "gives": "शेततळ्याच्या आकारानुसार ₹14,433 ते ₹75,000 अनुदान.",
+    "who": "किमान 0.40 हेक्टर (1 एकर) जमीन, कोकणात 0.20 हेक्टर, आणि यापूर्वी शासकीय योजनेतून शेततळे घेतलेले नसावे.",
+    "do": "महाडीबीटी शेतकरी पोर्टलवर अर्ज करा."
+   }
+  },
+  {
+   "id": "mahadbt",
+   "apply": "https://mahadbt.maharashtra.gov.in/Farmer/Login/Login",
+   "source": {
+    "name": "MahaDBT, Government of Maharashtra",
+    "url": "https://mahadbt.maharashtra.gov.in/Farmer/Login/Login"
+   },
+   "en": {
+    "name": "Drip, sprinkler, machines and orchards (MahaDBT)",
+    "gives": "One online form for state and central subsidies on irrigation sets, tractors and tools, and fruit planting. The share paid differs by scheme and changes, so check it on the portal.",
+    "who": "Farmers in Maharashtra. A Farmer ID is needed.",
+    "do": "Log in to the MahaDBT farmer portal and pick what you need. Do not buy before you get the approval message."
+   },
+   "hi": {
+    "name": "ड्रिप, स्प्रिंकलर, मशीन और बाग (महाडीबीटी)",
+    "gives": "सिंचाई सेट, ट्रैक्टर-औज़ार और फल बाग की राज्य और केंद्र की सब्सिडी के लिए एक ही ऑनलाइन फ़ॉर्म। हिस्सा योजना के अनुसार अलग है और बदलता रहता है, इसलिए पोर्टल पर देखें।",
+    "who": "महाराष्ट्र के किसान। फार्मर आईडी ज़रूरी है।",
+    "do": "महाडीबीटी किसान पोर्टल पर लॉग इन करके ज़रूरत चुनें। मंज़ूरी का संदेश आने से पहले खरीदारी न करें।"
+   },
+   "mr": {
+    "name": "ठिबक, तुषार, यंत्रे आणि फळबाग (महाडीबीटी)",
+    "gives": "सिंचन संच, ट्रॅक्टर-अवजारे आणि फळबाग लागवडीसाठी राज्य व केंद्राच्या अनुदानाचा एकच ऑनलाइन अर्ज. अनुदानाचा वाटा योजनेनुसार वेगळा असतो व बदलतो, म्हणून पोर्टलवर पाहा.",
+    "who": "महाराष्ट्रातील शेतकरी. फार्मर आयडी लागतो.",
+    "do": "महाडीबीटी शेतकरी पोर्टलवर लॉग इन करून हवे ते निवडा. मंजुरीचा संदेश येण्यापूर्वी खरेदी करू नका."
+   }
+  },
+  {
+   "id": "loan_interest",
+   "apply": null,
+   "source": {
+    "name": "Press Information Bureau, May 2025",
+    "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2131988"
+   },
+   "en": {
+    "name": "Low-interest crop loan (Kisan Credit Card)",
+    "gives": "Crop loans up to ₹3 lakh at 7% interest, which comes down to 4% if you repay on time. These are the 2025-26 terms.",
+    "who": "Farmers who take a short-term crop loan from a bank or society.",
+    "do": "Ask your bank or society for a Kisan Credit Card and for this year's rate. Note your repayment date, because paying late loses the lower rate."
+   },
+   "hi": {
+    "name": "कम ब्याज पर फ़सल ऋण (किसान क्रेडिट कार्ड)",
+    "gives": "₹3 लाख तक का फ़सल ऋण 7% ब्याज पर, समय पर चुकाने पर 4%। ये 2025-26 की शर्तें हैं।",
+    "who": "बैंक या सोसायटी से अल्पकालीन फ़सल ऋण लेने वाले किसान।",
+    "do": "बैंक या सोसायटी से किसान क्रेडिट कार्ड और इस साल की दर पूछें। चुकाने की तारीख लिख लें, देर होने पर कम दर नहीं मिलती।"
+   },
+   "mr": {
+    "name": "कमी व्याजाचे पीक कर्ज (किसान क्रेडिट कार्ड)",
+    "gives": "₹3 लाखांपर्यंतचे पीक कर्ज 7% व्याजाने, वेळेवर फेडल्यास 4%. या 2025-26 च्या अटी आहेत.",
+    "who": "बँक किंवा सोसायटीकडून अल्पमुदत पीक कर्ज घेणारे शेतकरी.",
+    "do": "बँकेत किंवा सोसायटीत किसान क्रेडिट कार्ड आणि या वर्षीचा दर विचारा. फेडण्याची तारीख लिहून ठेवा, उशीर झाल्यास कमी दर मिळत नाही."
+   }
+  },
+  {
+   "id": "accident",
+   "apply": "https://mahadbt.maharashtra.gov.in/Farmer/Login/Login",
+   "source": {
+    "name": "Mahasamvad, Government of Maharashtra",
+    "url": "https://mahasamvad.in/185413/"
+   },
+   "en": {
+    "name": "Gopinath Munde farmer accident aid",
+    "gives": "₹2 lakh to the family if a farmer dies in an accident. ₹1 lakh if one eye or one limb is lost for good.",
+    "who": "Farmers in Maharashtra, or their heirs.",
+    "do": "Apply on the MahaDBT portal. The taluka agriculture office can help with the papers."
+   },
+   "hi": {
+    "name": "गोपीनाथ मुंडे किसान दुर्घटना सहायता",
+    "gives": "दुर्घटना में किसान की मृत्यु पर परिवार को ₹2 लाख। एक आँख या एक अंग हमेशा के लिए खोने पर ₹1 लाख।",
+    "who": "महाराष्ट्र के किसान या उनके वारिस।",
+    "do": "महाडीबीटी पोर्टल पर आवेदन करें। कागज़ात में तालुका कृषि कार्यालय मदद कर सकता है।"
+   },
+   "mr": {
+    "name": "गोपीनाथ मुंडे शेतकरी अपघात सुरक्षा सानुग्रह योजना",
+    "gives": "अपघातात शेतकऱ्याचा मृत्यू झाल्यास कुटुंबाला ₹2 लाख. एक डोळा किंवा एक अवयव कायमचा निकामी झाल्यास ₹1 लाख.",
+    "who": "महाराष्ट्रातील शेतकरी किंवा त्यांचे वारस.",
+    "do": "महाडीबीटी पोर्टलवर अर्ज करा. कागदपत्रांसाठी तालुका कृषी कार्यालय मदत करू शकते."
+   }
+  }
+ ]
+}

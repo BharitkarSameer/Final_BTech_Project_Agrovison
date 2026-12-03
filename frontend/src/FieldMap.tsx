@@ -1,8 +1,8 @@
 import L from "leaflet";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleMarker, MapContainer, Polygon, Polyline, Rectangle, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import { farmField, fetchShapes, type DistrictShapes, type FieldLook } from "./api";
+import { CircleMarker, MapContainer, Polygon, Polyline, Rectangle, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { farmField, farmFieldDeep, fetchShapes, type DistrictShapes, type FieldDeep, type FieldLook } from "./api";
 import { useDates } from "./farmText";
 import { districtAt } from "./geo";
 import GreenChart from "./GreenChart";
@@ -12,6 +12,9 @@ type Corner = [number, number];
 const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const DRAW_ZOOM = 15;
 const CELL = { weak: "#e8921c", usual: "#b5d8a6", strong: "#1f6b3a" };
+const LAYERS = ["green", "years", "pale"] as const;
+type Layer = (typeof LAYERS)[number];
+const PATCH = { years: "#c2410c", pale: "#e8c21c", rest: "#b5d8a6" };
 const WHITE = { color: "#ffffff", weight: 3 };
 
 function acresOf(c: Corner[]) {
@@ -59,6 +62,10 @@ export default function FieldMap(p: {
   const [look, setLook] = useState<FieldLook | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [deep, setDeep] = useState<FieldDeep | null>(null);
+  const [layer, setLayer] = useState<Layer>("green");
+  const [busyDeep, setBusyDeep] = useState(false);
+  const [deepError, setDeepError] = useState<string | null>(null);
   const cornersKey = JSON.stringify(corners);
   const latest = useRef(cornersKey);
   latest.current = cornersKey;
@@ -76,6 +83,9 @@ export default function FieldMap(p: {
   useEffect(() => {
     setLook(null);
     setError(null);
+    setDeep(null);
+    setDeepError(null);
+    setLayer("green");
   }, [cornersKey]);
 
   const size = corners.length >= 3 ? acresOf(corners) : 0;
@@ -141,6 +151,27 @@ export default function FieldMap(p: {
     }
   }
 
+  async function lookDeeper() {
+    setBusyDeep(true);
+    setDeepError(null);
+    try {
+      const r = await farmFieldDeep(corners);
+      if (latest.current !== cornersKey) return;
+      setDeep(r);
+      setLayer("years");
+    } catch (e) {
+      const key = (e as Error).message;
+      if (latest.current === cornersKey) setDeepError(key === "field.small" || key === "field.cloud" ? `fieldMap.deep.errors.${key.slice(6)}` : "fieldMap.errors.failed");
+    } finally {
+      setBusyDeep(false);
+    }
+  }
+
+  const years = deep?.years.enough ? deep.years : null;
+  const pale = deep && deep.pale.state !== "cloud" ? deep.pale : null;
+  const patches = layer === "years" ? years && { marked: years.weak, rest: years.rest } : layer === "pale" ? pale && { marked: pale.cells, rest: pale.rest } : null;
+  const sample = layer === "years" && years && years.weak_pct >= 5 ? years.sample : null;
+
   if (!open) {
     return (
       <>
@@ -188,7 +219,7 @@ export default function FieldMap(p: {
             <TileLayer url={TILES} maxNativeZoom={18} maxZoom={19} attribution="Imagery © Esri, Maxar, Earthstar Geographics" />
             <Move centre={centre} me={me} corners={corners} />
             <Taps onTap={(c) => corners.length < 20 && p.onCorners([...corners, c])} />
-            {look?.cells.map((c, i) => (
+            {layer === "green" && look?.cells.map((c, i) => (
               <Rectangle
                 key={i}
                 bounds={[[c[0], c[1]], [c[2], c[3]]]}
@@ -196,10 +227,23 @@ export default function FieldMap(p: {
                 pathOptions={{ stroke: false, fillOpacity: 0.8, fillColor: c[4] < mid - 0.1 ? CELL.weak : c[4] > mid + 0.1 ? CELL.strong : CELL.usual }}
               />
             ))}
+            {patches && (["rest", "marked"] as const).flatMap((k) => patches[k].map((c, i) => (
+              <Rectangle
+                key={`${layer}${k}${i}`}
+                bounds={[[c[0], c[1]], [c[2], c[3]]]}
+                interactive={false}
+                pathOptions={{ stroke: false, fillOpacity: k === "rest" ? 0.45 : 0.85, fillColor: k === "rest" ? PATCH.rest : PATCH[layer as "years" | "pale"] }}
+              />
+            )))}
+            {sample?.map((c, i) => (
+              <CircleMarker key={`s${i}`} center={c} radius={11} interactive={false} pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#1d2a44", fillOpacity: 1 }}>
+                <Tooltip permanent direction="center" className="sample-tag">{i ? "B" : "A"}</Tooltip>
+              </CircleMarker>
+            ))}
             {corners.length >= 3 && <Polygon positions={corners} interactive={false} pathOptions={{ ...WHITE, fillOpacity: look ? 0 : 0.15 }} />}
             {corners.length === 2 && <Polyline positions={corners} interactive={false} pathOptions={WHITE} />}
             {corners.map((c, i) => (
-              <CircleMarker key={i} center={c} radius={6} interactive={false} pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#315c45", fillOpacity: 1 }} />
+              <CircleMarker key={i} center={c} radius={6} interactive={false} pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#17663c", fillOpacity: 1 }} />
             ))}
             {me && <CircleMarker center={me} radius={8} interactive={false} pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#2a78d6", fillOpacity: 1 }} />}
           </MapContainer>
@@ -218,17 +262,86 @@ export default function FieldMap(p: {
 
       {look && (
         <div className="field-look">
-          <h3>{t(look.bare ? "fieldMap.bare" : `fieldMap.class.${look.latest.class}`)}</h3>
-          <p>
-            {t("fieldMap.rank", { date: d.full(look.latest.date), n: look.latest.rank })}{" "}
-            {look.age_days > 12 && t("fieldMap.old", { n: look.age_days })}
-          </p>
-          {!look.bare && look.weak_pct >= 5 && <p><strong>{t("fieldMap.weak", { pct: look.weak_pct })}</strong></p>}
-          <p className="legend">
-            {(["weak", "usual", "strong"] as const).map((k) => <span key={k}><i style={{ background: CELL[k] }} />{t(`fieldMap.key.${k}`)}</span>)}
-          </p>
-          {look.series.length > 1 && <GreenChart rows={look.series} />}
-          <p className="notice-line">{t("fieldMap.caution")}</p>
+          {look.land && <p className="notice-line" role="status"><strong>{t("fieldMap.land.title")}</strong> {t(`fieldMap.land.${look.land}`)}</p>}
+          {deep && (
+            <div className="layer-tabs" role="group" aria-label={t("fieldMap.deep.layers")}>
+              {LAYERS.map((k) => (
+                <button key={k} type="button" aria-pressed={layer === k} className={layer === k ? "on" : ""} onClick={() => setLayer(k)}>{t(`fieldMap.deep.tab.${k}`)}</button>
+              ))}
+            </div>
+          )}
+          {layer === "green" && (
+            <>
+              <h3>{t(look.bare ? "fieldMap.bare" : `fieldMap.class.${look.latest.class}`)}</h3>
+              <p>
+                {t("fieldMap.rank", { date: d.full(look.latest.date), n: look.latest.rank })}{" "}
+                {look.age_days > 12 && t("fieldMap.old", { n: look.age_days })}
+              </p>
+              {!look.bare && look.weak_pct >= 5 && <p><strong>{t("fieldMap.weak", { pct: look.weak_pct })}</strong></p>}
+              <p className="legend">
+                {(["weak", "usual", "strong"] as const).map((k) => <span key={k}><i style={{ background: CELL[k] }} />{t(`fieldMap.key.${k}`)}</span>)}
+              </p>
+              {look.series.length > 1 && <GreenChart rows={look.series} />}
+              <p className="notice-line">{t("fieldMap.caution")}</p>
+            </>
+          )}
+          {deep && layer === "years" && (
+            <>
+              <h3>{t(!years ? "fieldMap.deep.years.few" : years.weak_pct >= 5 ? "fieldMap.deep.years.weak" : "fieldMap.deep.years.none", { pct: years?.weak_pct })}</h3>
+              <p>{t(years ? "fieldMap.deep.years.based" : "fieldMap.deep.years.fewWhy", { n: deep.years.seasons, from: deep.years.from })}</p>
+              {years && (
+                <p className="legend">
+                  <span><i style={{ background: PATCH.years }} />{t("fieldMap.deep.years.key")}</span>
+                  <span><i style={{ background: PATCH.rest }} />{t("fieldMap.deep.years.rest")}</span>
+                </p>
+              )}
+              {sample && (
+                <div className="todo">
+                  <strong>{t("fieldMap.deep.sample.title")}</strong>
+                  <ol>
+                    {sample.map((c, i) => (
+                      <li key={i}>
+                        {t(i ? "fieldMap.deep.sample.b" : "fieldMap.deep.sample.a")}{" "}
+                        <a href={`https://www.google.com/maps/search/?api=1&query=${c[0]},${c[1]}`} target="_blank" rel="noreferrer">{c[0]}, {c[1]}</a>
+                      </li>
+                    ))}
+                  </ol>
+                  <p>{t("fieldMap.deep.sample.why")}</p>
+                </div>
+              )}
+              {years && <p className="notice-line">{t("fieldMap.deep.years.caution")}</p>}
+            </>
+          )}
+          {deep && layer === "pale" && (
+            <>
+              <h3>{t(`fieldMap.deep.pale.${deep.pale.state}`, { pct: pale?.pct })}</h3>
+              {pale && pale.state !== "bare" && <p>{t("fieldMap.deep.pale.based", { a: d.day(pale.dates[1]), b: d.day(pale.dates[0]) })}</p>}
+              {pale && pale.state !== "bare" && (
+                <p className="legend">
+                  <span><i style={{ background: PATCH.pale }} />{t("fieldMap.deep.pale.key")}</span>
+                  <span><i style={{ background: PATCH.rest }} />{t("fieldMap.deep.pale.rest")}</span>
+                </p>
+              )}
+              {pale?.state === "pale" && (
+                <div className="todo">
+                  <strong>{t("fieldMap.deep.pale.todo")}</strong>
+                  <ol>{[1, 2, 3].map((n) => <li key={n}>{t(`fieldMap.deep.pale.do${n}`)}</li>)}</ol>
+                </div>
+              )}
+              <p className="notice-line">{t("fieldMap.deep.pale.caution")}</p>
+            </>
+          )}
+          {!deep && !look.land && (
+            <div className="deeper">
+              <div>
+                <strong>{t("fieldMap.deep.title")}</strong>
+                <p className="muted small">{t("fieldMap.deep.text")}</p>
+              </div>
+              <button type="button" className="btn btn-ghost" disabled={busyDeep} onClick={lookDeeper}>{t(busyDeep ? "fieldMap.busy" : "fieldMap.deep.button")}</button>
+            </div>
+          )}
+          {busyDeep && <p className="muted small" role="status">{t("fieldMap.deep.wait")}</p>}
+          {deepError && <p className="error" role="alert">{t(deepError)}</p>}
         </div>
       )}
       <p className="muted small">{t("fieldMap.privacy")}</p>

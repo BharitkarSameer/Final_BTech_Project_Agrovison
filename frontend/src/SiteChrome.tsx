@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router-dom";
 import { BRAND } from "./brand";
-import LanguageSelect from "./LanguageSelect";
+import { normalizeLang, type Lang } from "./i18n";
+import Icon, { type IconName } from "./Icon";
 
 function Mark() {
   return (
@@ -18,47 +18,54 @@ function Mark() {
   );
 }
 
-const APP_LINKS = [
-  { to: "/farm", key: "navigation.farm" },
-  { to: "/recommend", key: "navigation.recommend" },
-  { to: "/data", key: "navigation.data" },
-  { to: "/health", key: "navigation.health" },
+const APP_LINKS: { to: string; key: string; icon: IconName }[] = [
+  { to: "/farm", key: "navigation.farm", icon: "farm" },
+  { to: "/recommend", key: "navigation.recommend", icon: "district" },
+  { to: "/health", key: "navigation.health", icon: "leaf" },
+  { to: "/news", key: "navigation.news", icon: "schemes" },
+  { to: "/data", key: "navigation.data", icon: "data" },
 ];
+
+const LANGUAGES: [Lang, string, string][] = [["mr", "मराठी", "म"], ["hi", "हिंदी", "हि"], ["en", "English", "EN"]];
+
+/** `full` keeps whole names on a phone, where the header only has room for short ones. */
+export function LanguageButtons({ full, disabled }: { full?: boolean; disabled?: boolean }) {
+  const { t, i18n } = useTranslation();
+  const now = normalizeLang(i18n.resolvedLanguage || i18n.language);
+  return (
+    <div className={full ? "langs full" : "langs"} role="group" aria-label={t("language.label")}>
+      {LANGUAGES.map(([code, name, short]) => (
+        <button key={code} type="button" lang={code} aria-pressed={now === code} aria-label={name} disabled={disabled} onClick={() => void i18n.changeLanguage(code)}>
+          <span className="long">{name}</span>
+          <span className="short">{short}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function AppHeader() {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   return (
-    <header className="topbar">
-      <div className="topbar-inner">
-        <Mark />
-        <div className="topbar-end">
-          <LanguageSelect id="lang-app" />
-          <button
-            type="button"
-            className="menu-btn"
-            aria-expanded={open}
-            aria-label={open ? t("navigation.closeMenu") : t("navigation.openMenu")}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span />
-            <span />
-          </button>
-          <nav className={open ? "top-nav open" : "top-nav"}>
-            {APP_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) => (isActive ? "active" : "")}
-              >
-                {t(item.key)}
-              </NavLink>
-            ))}
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <Mark />
+          <nav className="top-nav" aria-label={t("navigation.main")}>
+            {APP_LINKS.map((x) => <NavLink key={x.to} to={x.to}>{t(x.key)}</NavLink>)}
           </nav>
+          <LanguageButtons />
         </div>
-      </div>
-    </header>
+      </header>
+      <nav className="tab-bar" aria-label={t("navigation.main")}>
+        {APP_LINKS.slice(0, 4).map((x) => (
+          <NavLink key={x.to} to={x.to}>
+            <Icon name={x.icon} size={23} />
+            <span>{t(x.key)}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </>
   );
 }
 
@@ -77,16 +84,20 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-grid">
         <div>
-          <strong>{BRAND.name}</strong>
+          <Mark />
           <p>{t("brand.description")}</p>
         </div>
+        <nav aria-label={t("footer.pages")}>
+          <h2>{t("footer.pages")}</h2>
+          {APP_LINKS.map((x) => <Link key={x.to} to={x.to}>{t(x.key)}</Link>)}
+        </nav>
         <div>
-          {APP_LINKS.map((item) => (
-            <Link key={item.to} to={item.to}>{t(item.key)}</Link>
-          ))}
+          <h2>{t("footer.help")}</h2>
+          <p>{t("footer.kcc")} <a className="tel" href="tel:18001801551">1800-180-1551</a></p>
+          <p>{t("footer.insurance")} <a className="tel" href="tel:14447">14447</a></p>
         </div>
-        <p>{t("footer.caution")}</p>
       </div>
+      <p className="footer-note">{t("footer.caution")}</p>
     </footer>
   );
 }

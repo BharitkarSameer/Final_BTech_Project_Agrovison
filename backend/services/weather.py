@@ -58,6 +58,32 @@ def rain_total(series: dict[str, float], a: date, b: date) -> float | None:
     return sum(known) if vals and len(known) >= 0.95 * len(vals) else None
 
 
+def wetness(top: dict, root: dict) -> dict | None:
+    """The newest day against the same days in earlier years. From a weather model: it describes the area, not one field."""
+    last = max((d for d, v in root.items() if v is not None), default=None)
+    if last is None or top.get(last) is None:
+        return None
+    day = date.fromisoformat(last)
+
+    def count(series):
+        past = [series.get(_same_day(day, day.year - b).isoformat()) for b in range(1, YEARS + 1)]
+        past = [v for v in past if v is not None]
+        wetter = sum(v > series[last] for v in past)
+        share = wetter / len(past) if len(past) >= 8 else None
+        return None if share is None else {"class": "drier" if share >= 0.8 else "wetter" if share <= 0.2 else "usual", "wetter_years": wetter, "years": len(past)}
+
+    a, b = count(top), count(root)
+    return {"date": last, "top": a, "root": b} if a and b else None
+
+
+def soil_moisture(lat: float, lon: float, today: date) -> dict | None:
+    d = _get(ARCHIVE, {"latitude": lat, "longitude": lon, "timezone": "Asia/Kolkata", "models": "era5_land",  # one model for all years
+                       "start_date": date(today.year - YEARS - 1, 1, 1).isoformat(), "end_date": (today - timedelta(1)).isoformat(),
+                       "daily": "soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean"}, 43200)["daily"]
+    out = wetness(dict(zip(d["time"], d["soil_moisture_0_to_7cm_mean"])), dict(zip(d["time"], d["soil_moisture_7_to_28cm_mean"])))
+    return out if out and (today - date.fromisoformat(out["date"])).days <= 14 else None
+
+
 def report(lat: float, lon: float, sowing: date | None, today: date | None = None) -> dict:
     today = today or date.today()
     lat, lon = round(lat, 1), round(lon, 1)  # about 10 km: enough for weather, vague about the farm
@@ -71,7 +97,11 @@ def report(lat: float, lon: float, sowing: date | None, today: date | None = Non
     for i, d in enumerate(days):
         nxt = days[i + 1]["rain"] if i + 1 < len(days) else 0
         d["spray"] = d["rain"] < 1 and nxt < 5 and d["wind"] < SPRAY_WIND
-    out = {"lat": lat, "lon": lon, "days": days, "alerts": alerts(days) if days else [], "rain": None}
+    out = {"lat": lat, "lon": lon, "days": days, "alerts": alerts(days) if days else [], "rain": None, "soil": None}
+    try:
+        out["soil"] = soil_moisture(lat, lon, today)
+    except (requests.RequestException, KeyError, ValueError):
+        pass  # an extra; the forecast matters more
 
     # Rain since sowing if the crop is in the ground, otherwise the last 30 days.
     end = today - timedelta(1)

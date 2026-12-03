@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { DistrictShapes } from "./api";
 
 const BASE: L.PathOptions = { color: "#ffffff", weight: 1.5, fillColor: "#b9cdb8", fillOpacity: 1 };
-const ON: L.PathOptions = { ...BASE, fillColor: "#315c45" };
+const ON: L.PathOptions = { ...BASE, fillColor: "#17663c" };
 
 type Props = { shapes: DistrictShapes; value: string; onPick: (district: string) => void };
 
