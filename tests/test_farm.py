@@ -69,6 +69,14 @@ def test_income_uses_the_weight_farmers_sell():
     assert plan(price=7000)["income"]["own_price"]
 
 
+def test_own_price_is_compared_with_the_government_price():
+    own, gov = plan(price=7440.0, cost_per_acre=1000)["income"], plan(cost_per_acre=1000)["income"]
+    assert gov["at_official"] is None
+    assert own["at_official"]["gross"] == gov["gross"] and own["at_official"]["net"] == gov["net"]
+    assert own["at_official"]["pct"] == round(100 * (7440 / gov["price"] - 1))
+    assert own["gross"]["mid"] == pytest.approx(gov["gross"]["mid"] * 7440 / gov["price"], abs=110)
+
+
 def test_no_official_price_means_no_income():
     r = client.post("/api/farm", json={**BASE, "district": "Nashik", "crop": "onion"}).json()
     assert r["official_price"] is None and r["income"] is None

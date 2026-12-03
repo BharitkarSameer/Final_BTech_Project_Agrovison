@@ -150,11 +150,16 @@ def my_farm(f: dict, today: date | None = None) -> dict | None:
     rs = f["price"] or (official["rs"] if official else None)
     cost = f["cost_per_acre"] * f["acres"] if f["cost_per_acre"] is not None else None
     income = None
+
+    def sums(price):
+        gross = {k: round(v * price, -2) for k, v in q.items()}
+        return {"gross": gross, "net": {k: v - cost for k, v in gross.items()} if cost is not None else None}
+
     if rs:
-        gross = {k: round(v * rs, -2) for k, v in q.items()}
-        income = {"price": rs, "own_price": bool(f["price"]), "gross": gross, "cost": cost,
-                  "net": {k: v - cost for k, v in gross.items()} if cost is not None else None,
-                  "break_even_quintals": round(cost / rs, 1) if cost else None}
+        income = {"price": rs, "own_price": bool(f["price"]), **sums(rs), "cost": cost,
+                  "break_even_quintals": round(cost / rs, 1) if cost else None,
+                  # beside the farmer's own price, what the same harvest brings at the government price
+                  "at_official": {**sums(official["rs"]), "pct": round(100 * (rs / official["rs"] - 1))} if f["price"] and official else None}
     feed = fertiliser(f["crop"], f["season"], f["water"], f["district"], f["acres"], f["soil"])
     split = feed["dose"]["split"] if feed["dose"] else None
     return {

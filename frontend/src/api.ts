@@ -219,6 +219,7 @@ export type FarmResult = {
     cost: number | null;
     net: Three | null;
     break_even_quintals: number | null;
+    at_official: { gross: Three; net: Three | null; pct: number } | null;
   } | null;
   fertiliser: {
     dose: {

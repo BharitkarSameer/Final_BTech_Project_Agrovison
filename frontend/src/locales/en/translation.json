@@ -599,7 +599,20 @@
       "msp": "MSP is paid at government buying centres for good-quality produce. Your market may pay less or more, so add your local price if you know it.",
       "frp": "This is the price for a basic sugar recovery of 10.25%. Your mill's price depends on its own recovery and deductions."
     },
-    "mandi": "Check today's market price:",
+    "mandi": {
+      "title": "Use today's mandi price",
+      "pick": "Open the mandi price page and choose <b>{{name}}</b> in the crop list.",
+      "search": "Open the mandi price page and look for your crop.",
+      "note": "Find the mandi nearest to you and note its common price for one quintal (सर्वसाधारण दर, the last column).",
+      "type": "Type it in \"My price and costs\". Your income changes at once.",
+      "open": "See mandi prices",
+      "enter": "Enter my price",
+      "board": "The prices are on the website of the Maharashtra State Agricultural Marketing Board.",
+      "agmark": "The prices are on Agmarknet, the central government's mandi website.",
+      "today": "This is today's price. It can be higher or lower when you sell.",
+      "cane": "Mills buy sugarcane directly, so there is no mandi price to use. Ask your mill for its rate and enter it in \"My price and costs\".",
+      "noteModal": "Find the mandi nearest to you and note its Modal Price, the most common price, for one quintal."
+    },
     "noDose": "We found no official fertiliser dose for this crop, season and water source. Follow your Soil Health Card, or ask your Krishi Vigyan Kendra.",
     "doseTested": "For the whole season on {{acres}} acres, adjusted to your soil test. Choose one of the two.",
     "doseGeneral": "For the whole season on {{acres}} acres, if your soil is average. Choose one of the two. Add your Soil Health Card above to adjust it.",
@@ -654,7 +667,14 @@
       "now": "Due now"
     },
     "datesNote": "These are the official timings. Move a step if your crop is ahead or behind, the soil is still wet, or rain is close.",
-    "leaf": "Worried about a leaf? The scan can look at a photo of this crop."
+    "leaf": "Worried about a leaf? The scan can look at a photo of this crop.",
+    "salesOwn": "Sales at your price",
+    "salesGov": "Sales at the government price",
+    "leftOwn": "Left for you at your price",
+    "leftGov": "Left at the government price",
+    "priceAbove": "Your price is {{pct}}% above the government price of {{price}} for {{year}}.",
+    "priceBelow": "Your price is {{pct}}% below the government price of {{price}} for {{year}}.",
+    "priceSame": "Your price is about the same as the government price of {{price}} for {{year}}."
   },
   "farmPlan": {
     "intro": "AI turns the figures on this page into a short plan. It can make mistakes, so trust the figures above over the text. Pressing the button sends your farm details, without your name or field location, to Google Gemini.",

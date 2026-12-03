@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import AnalyzePanel from "./AnalyzePanel";
 import { farmNotes, type FarmBody, type FarmResult, type FarmStep, type FarmWeather, type Products } from "./api";
@@ -208,9 +208,11 @@ function Money({ r, body }: { r: FarmResult; body: FarmBody }) {
                 <tr><th />{THREE.map((k) => <th className="n" key={k}>{t(`farm.${k}`)}</th>)}</tr>
               </thead>
               <tbody>
-                <tr><td>{t("farm.sales")}</td>{THREE.map((k) => <td className="n" key={k}>{money(i.gross[k])}</td>)}</tr>
+                <tr><td>{t(i.at_official ? "farm.salesOwn" : "farm.sales")}</td>{THREE.map((k) => <td className="n" key={k}>{money(i.gross[k])}</td>)}</tr>
+                {i.at_official && <tr><td>{t("farm.salesGov")}</td>{THREE.map((k) => <td className="n" key={k}>{money(i.at_official!.gross[k])}</td>)}</tr>}
                 {i.net && <tr><td>{t("farm.costs")}</td>{THREE.map((k) => <td className="n" key={k}>{money(i.cost!)}</td>)}</tr>}
-                {i.net && <tr className="total"><td>{t("farm.left")}</td>{THREE.map((k) => <td className={i.net![k] < 0 ? "n loss" : "n"} key={k}>{money(i.net![k])}</td>)}</tr>}
+                {i.net && <tr className="total"><td>{t(i.at_official ? "farm.leftOwn" : "farm.left")}</td>{THREE.map((k) => <td className={i.net![k] < 0 ? "n loss" : "n"} key={k}>{money(i.net![k])}</td>)}</tr>}
+                {i.at_official?.net && <tr><td>{t("farm.leftGov")}</td>{THREE.map((k) => <td className={i.at_official!.net![k] < 0 ? "n loss" : "n"} key={k}>{money(i.at_official!.net![k])}</td>)}</tr>}
               </tbody>
             </table>
           </div>
@@ -222,15 +224,69 @@ function Money({ r, body }: { r: FarmResult; body: FarmBody }) {
             })}{" "}
             {i.break_even_quintals !== null && t("farm.breakEven", { v: amount(i.break_even_quintals), unit: t(`farm.unit.${unit.key}`) })}
           </p>
+          {i.at_official && (
+            <p>
+              <strong>
+                {t(i.at_official.pct > 0 ? "farm.priceAbove" : i.at_official.pct < 0 ? "farm.priceBelow" : "farm.priceSame", {
+                  pct: Math.abs(i.at_official.pct), price: money(r.official_price!.rs * unit.quintals), year: r.official_price!.year,
+                })}
+              </strong>
+            </p>
+          )}
           {!i.net && <p className="muted">{t("farm.addCost")}</p>}
           {!i.own_price && <p className="notice-line">{t(`farm.priceWarn.${r.official_price!.kind}`)}</p>}
         </>
       )}
-      <p className="muted small src">
-        {t("farm.mandi")} <a href="https://agmarknet.gov.in/" target="_blank" rel="noreferrer" lang="en">agmarknet.gov.in</a>
-      </p>
-      {i && !i.own_price && <Source s={r.official_price!.source} />}
+      <Mandi crop={r.crop} />
+      {i && (!i.own_price || i.at_official) && <Source s={r.official_price!.source} />}
     </section>
+  );
+}
+
+/** The crop's name in the state marketing board's list, which opens in Marathi. Linseed and niger are not on it, and mills buy sugarcane. */
+const BOARD: Record<string, string> = {
+  rice: "भात - धान", wheat: "गहू", jowar: "ज्वारी", bajra: "बाजरी", maize: "मका", ragi: "नाचणी/ नागली", gram: "हरभरा", tur: "तूर",
+  moong: "मूग", urad: "उडीद", soybean: "सोयाबिन", groundnut: "भुईमुग शेंग (सुकी)", sunflower: "सुर्यफुल", safflower: "करडई", sesamum: "तील",
+  castor: "एरंडी", cotton: "कापूस", onion: "कांदा", tomato: "टोमॅटो", grapes: "द्राक्ष", banana: "केळी", pomegranate: "डाळींब", mango: "आंबा",
+  orange: "संत्री", mosambi: "मोसंबी", turmeric: "हळद/ हळकुंड", potato: "बटाटा",
+};
+
+/** The board allows links to its prices but not copies of them, so the farmer reads the price there and types it here. */
+function Mandi({ crop }: { crop: string }) {
+  const { t } = useTranslation();
+  if (crop === "sugarcane") return <p className="muted small">{t("farm.mandi.cane")}</p>;
+  const name = BOARD[crop];
+  const enter = () => {
+    const box = document.getElementById("my-price") as HTMLDetailsElement | null;
+    if (!box) return;
+    box.open = true;
+    const input = document.getElementById("price");
+    input?.focus({ preventScroll: true });
+    input?.scrollIntoView({ block: "center" });
+  };
+  return (
+    <div className="mandi">
+      <h3>{t("farm.mandi.title")}</h3>
+      <ol>
+        <li>
+          {name ? <Trans i18nKey="farm.mandi.pick" values={{ name }} components={{ b: <strong lang="mr" /> }} /> : t("farm.mandi.search")}
+        </li>
+        <li>{t(name ? "farm.mandi.note" : "farm.mandi.noteModal")}</li>
+        <li>{t("farm.mandi.type")}</li>
+      </ol>
+      <div className="action-row">
+        <a
+          className="btn btn-ghost"
+          href={name ? "https://www.msamb.com/ApmcDetail/APMCPriceInformation" : "https://agmarknet.gov.in/"}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t("farm.mandi.open")}
+        </a>
+        <button type="button" className="btn btn-ghost" onClick={enter}>{t("farm.mandi.enter")}</button>
+      </div>
+      <p className="muted small">{t(name ? "farm.mandi.board" : "farm.mandi.agmark")} {t("farm.mandi.today")}</p>
+    </div>
   );
 }
 

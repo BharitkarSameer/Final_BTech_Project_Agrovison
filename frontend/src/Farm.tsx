@@ -304,7 +304,7 @@ export default function Farm() {
             )}
           </details>
 
-          <details>
+          <details id="my-price">
             <summary>{t("farm.moneyTitle")}</summary>
             <div className="two">
               <Num
