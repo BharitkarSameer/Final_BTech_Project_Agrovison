@@ -5,6 +5,7 @@ Without them the copies already in docs/report_figures/ are kept.
 """
 from __future__ import annotations
 
+import io
 import json
 import pickle
 import sys
@@ -42,8 +43,13 @@ def short(crop: str) -> str:
 
 
 def save(fig, name):
-    fig.savefig(FIG / f"{name}.png", dpi=200, bbox_inches="tight", facecolor="white", pad_inches=0.06)
+    out = io.BytesIO()
+    fig.savefig(out, format="png", dpi=200, bbox_inches="tight", facecolor="white", pad_inches=0.06)
     plt.close(fig)
+    path = FIG / f"{name}.png"
+    # Windows sometimes locks a picture for a moment, so leave unchanged ones alone.
+    if not path.exists() or path.read_bytes() != out.getvalue():
+        path.write_bytes(out.getvalue())
 
 
 def bare(ax, x=False):

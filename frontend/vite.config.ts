@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg", "icon-192.png", "icon-512.png"],
       manifest: {
-        name: "CropSense",
-        short_name: "CropSense",
+        name: "KrishiDrishti",
+        short_name: "KrishiDrishti",
         description: "Crop choice, yield range, income, fertiliser and weather for farms in Maharashtra, from official records",
         theme_color: "#17663c",
         background_color: "#f3f6f1",

@@ -1,10 +1,10 @@
-# CropSense farm advisor: one brief, built in phases
+# KrishiDrishti farm advisor: one brief, built in phases
 
 This joins two requests: the new My farm flow with a season roadmap, and the "Download My Farm Report" brief.
 
 ## What we are building
 
-A farmer tells us the district, season and crop and marks the field on the map. CropSense then acts like an advisor for the whole season. It gives a week-by-week roadmap, follows the crop as it grows, corrects the roadmap when things change, and gives the farmer the whole plan as a report in English or Marathi.
+A farmer tells us the district, season and crop and marks the field on the map. KrishiDrishti then acts like an advisor for the whole season. It gives a week-by-week roadmap, follows the crop as it grows, corrects the roadmap when things change, and gives the farmer the whole plan as a report in English or Marathi.
 
 The farmer should be able to answer:
 

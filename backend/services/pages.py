@@ -161,7 +161,7 @@ class Book:
             doc = fitz.open("pdf", out.getvalue())
             for n, r, href in links:
                 doc[n].insert_link({"kind": fitz.LINK_URI, "from": fitz.Rect(r), "uri": href})
-            doc.set_metadata({"title": title, "author": "CropSense", "creator": "CropSense", "producer": "PyMuPDF"})
+            doc.set_metadata({"title": title, "author": "KrishiDrishti", "creator": "KrishiDrishti", "producer": "PyMuPDF"})
             doc.set_language(lang)
             doc.set_toc([[1, t, at[i]] for t, i in self.parts])
             doc = fitz.open("pdf", doc.tobytes(garbage=4))  # one copy of each font before it is cut down to the letters used

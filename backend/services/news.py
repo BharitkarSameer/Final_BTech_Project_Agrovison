@@ -19,7 +19,7 @@ from backend.config import ROOT
 from backend.services.llm import _WRONG_SCRIPT, LIGHT_MODELS, gemini, llm_configured
 
 API = "https://mahasamvad.in/wp-json/wp/v2/posts"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; CropSense farm news)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; KrishiDrishti farm news)"}
 KEEP = ROOT / "data" / "cache" / "news.json"
 SCHEMES = ROOT / "data" / "product" / "schemes.json"
 FRESH_S = 3 * 3600

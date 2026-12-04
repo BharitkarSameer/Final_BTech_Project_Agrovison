@@ -17,6 +17,7 @@ from backend.services import farm, field, land, money, roadmap, weather
 from backend.services.pages import DEEP, GREEN, H, INK, LEAF, LEFT, LINE, MUTED, RED, SOFT, SUN, W, WATER, WIDE, Book, rect, row, svg
 
 LANGS = ("en", "mr")
+BRAND = {"en": "KrishiDrishti", "mr": "कृषि दृष्टि"}
 # The same lists as in farmText.ts and MoneyPlan.tsx.
 SOWN_ONCE = ("mango", "orange", "mosambi", "pomegranate", "grapes")
 CASH = ("cotton", "sugarcane", "onion", "tomato", "potato", "turmeric", "banana", *SOWN_ONCE)
@@ -240,7 +241,7 @@ class Report:
         band = 232
         leaf = ('<g transform="translate(34 26) scale(1.5)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
                 '<path d="M12 20V10"/><path d="M12 14c-3-1-5-3.5-5-6 2.5.2 4.2 1.6 5 3.2C13 9.6 14.6 8.2 17 8c0 2.5-2 5-5 6z"/></g>')
-        out = [(svg(W, band, rect(0, 0, W, band, DEEP) + rect(0, band - 6, W, 6, SUN) + leaf, sharp=2), 0, 0, W), ('<p class="white big">CropSense</p>', 78, 33, 300)]
+        out = [(svg(W, band, rect(0, 0, W, band, DEEP) + rect(0, band - 6, W, 6, SUN) + leaf, sharp=2), 0, 0, W), ('<p class="white big">' + BRAND[self.w.lang] + '</p>', 78, 33, 300)]
         sub = o("subtitle", crop=self.crop, season=t(f"seasons.{self.b['season']}"), district=self.district)
         out += [(f'<p class="white h1">{o("title")}</p>', LEFT, 88, WIDE), (f'<p class="white big">{sub}</p>', LEFT, 134, WIDE)]
         who = escape(self.who.get("name") or "")
@@ -815,4 +816,4 @@ class Report:
 
 
 def file_name(b: dict, lang: str, today: date) -> str:
-    return f"CropSense_{b['district'].replace(' ', '_')}_{b['crop']}_{today.isoformat()}_{lang}.pdf"
+    return f"KrishiDrishti_{b['district'].replace(' ', '_')}_{b['crop']}_{today.isoformat()}_{lang}.pdf"

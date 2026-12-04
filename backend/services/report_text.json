@@ -3,7 +3,7 @@
   "subtitle": ["{{crop}}, {{season}}, {{district}}", "{{crop}}, {{season}}, {{district}}"],
   "made": ["Made on {{date}}", "तयार केल्याची तारीख: {{date}}"],
   "for": ["For {{name}}", "शेतकरी: {{name}}"],
-  "footer": ["CropSense. Made on {{date}} from the figures of that day.", "CropSense. {{date}} रोजीच्या आकड्यांवरून तयार."],
+  "footer": ["KrishiDrishti. Made on {{date}} from the figures of that day.", "कृषि दृष्टि. {{date}} रोजीच्या आकड्यांवरून तयार."],
   "pageOf": ["Page {{n}} of {{of}}", "पान {{n}} / {{of}}"],
   "contents": ["In this report", "या अहवालात"],
   "promise": ["These are estimates to help you plan. They are not a promise of harvest or income.", "हे अंदाज नियोजनासाठी आहेत. उत्पादनाचे किंवा उत्पन्नाचे वचन नाही."],

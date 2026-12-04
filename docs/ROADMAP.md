@@ -1,4 +1,4 @@
-# CropSense MVP: two-day roadmap
+# KrishiDrishti MVP: two-day roadmap
 
 **Goal.** A farmer or extension officer picks a Maharashtra district and gets crops that are proven there, with a realistic yield range, and can see where every number comes from.
 

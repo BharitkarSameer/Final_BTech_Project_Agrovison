@@ -5,6 +5,7 @@ import { normalizeLang, type Lang } from "./i18n";
 import Icon, { type IconName } from "./Icon";
 
 function Mark() {
+  const { i18n } = useTranslation();
   return (
     <Link className="brand" to="/">
       <span className="brand-mark" aria-hidden="true">
@@ -13,7 +14,7 @@ function Mark() {
           <path d="M12 14c-3-1-5-3.5-5-6 2.5.2 4.2 1.6 5 3.2C13 9.6 14.6 8.2 17 8c0 2.5-2 5-5 6z" />
         </svg>
       </span>
-      <span>{BRAND.name}</span>
+      <span>{BRAND[normalizeLang(i18n.resolvedLanguage || i18n.language)]}</span>
     </Link>
   );
 }

@@ -47,7 +47,7 @@ async def lifespan(_app: FastAPI):
         db.mongo_client.close()
 
 
-app = FastAPI(title="CropSense Maharashtra", version="2.0.0", lifespan=lifespan)
+app = FastAPI(title="KrishiDrishti", version="2.0.0", lifespan=lifespan)
 api = APIRouter(prefix="/api")
 
 

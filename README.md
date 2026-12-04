@@ -1,4 +1,6 @@
-# CropSense
+# KrishiDrishti (कृषि दृष्टि)
+
+KrishiDrishti: A Satellite-Enabled, Multilingual AI Platform for Precision Crop Planning, Yield Forecasting, and Plant Health Management.
 
 A website for farmers in Maharashtra, covering 34 districts and 30 crops in English, Hindi and Marathi.
 
@@ -10,7 +12,7 @@ A website for farmers in Maharashtra, covering 34 districts and 30 crops in Engl
 
 More to read:
 
-- [Project report](docs/AgroVision_CropSense_Report_COEP_v3.docx): sources, method, test results, limits and next steps
+- [Project report](docs/KrishiDrishti_Project_Report.docx): sources, method, test results, limits and next steps
 - [Two-day roadmap](docs/ROADMAP.md): priorities, milestones and what was finished
 - [Data pipeline](pipeline/README.md): how the data file is rebuilt
 

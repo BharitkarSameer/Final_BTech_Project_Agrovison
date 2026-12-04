@@ -520,7 +520,7 @@ export const farmRoad = (b: RoadBody) => post<Road | { available: false }>("/far
 export async function farmReport(b: object) {
   const r = await fetch(`${API}/farm/report`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
   if (!r.ok) throw new Error(String(r.status));
-  return { blob: await r.blob(), file: r.headers.get("Content-Disposition")?.match(/filename="(.+?)"/)?.[1] ?? "CropSense.pdf" };
+  return { blob: await r.blob(), file: r.headers.get("Content-Disposition")?.match(/filename="(.+?)"/)?.[1] ?? "KrishiDrishti.pdf" };
 }
 export const farmNotes = (b: object) => post<Notes>("/farm/notes", b);
 const points = (corners: [number, number][]) => ({ corners: corners.map(([lat, lon]) => ({ lat, lon })) });

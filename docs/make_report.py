@@ -1,4 +1,4 @@
-"""Build docs/CropSense_Project_Report.docx in the COEP report format (Guidelines for B.Tech Project Report Preparation). The results in it come from the files the website uses.
+"""Build docs/KrishiDrishti_Project_Report.docx in the COEP report format (Guidelines for B.Tech Project Report Preparation). The results in it come from the files the website uses.
 
 Run from the project root:  python docs/make_report.py [--out report.docx] [--pdf report.pdf]
 --out helps when the usual file is open in Word.
@@ -29,7 +29,7 @@ import report_charts as rc
 from report_charts import CHECK, CROPS, EV, FIG, LEAF, P, RECS, ROOT, farm, short
 from backend.services import money
 
-OUT = Path(sys.argv[sys.argv.index("--out") + 1]).resolve() if "--out" in sys.argv else ROOT / "docs" / "CropSense_Project_Report.docx"
+OUT = Path(sys.argv[sys.argv.index("--out") + 1]).resolve() if "--out" in sys.argv else ROOT / "docs" / "KrishiDrishti_Project_Report.docx"
 M = json.loads((ROOT / "data/official/manifest.json").read_text(encoding="utf8"))
 SCHEMES = json.loads((ROOT / "data/product/schemes.json").read_text(encoding="utf8"))
 LAND = json.loads((ROOT / "data/product/land_check.json").read_text(encoding="utf8"))
@@ -63,7 +63,8 @@ def rupees(v) -> str:
 
 
 # ---------- the project ----------
-TITLE = "AgroVision (CropSense): Crop Choice, Yield and Field Advice for the Farmers of Maharashtra, Built on Official Records"
+TITLE = "KrishiDrishti: A Satellite-Enabled, Multilingual AI Platform for Precision Crop Planning, Yield Forecasting, and Plant Health Management"
+NAME = "KrishiDrishti (कृषि दृष्टि)"
 TEAM = [("Mayank Aher", "612302003"), ("Kaustubh Athanikar", "612302005"), ("Sameer Bharitkar", "612302007"), ("Yash Bhutada", "612302010")]
 GUIDE = "Dr. P. H. Selmokar"
 DEPARTMENT = "Department of Mechanical Engineering"
@@ -77,8 +78,8 @@ doc = Document()
 sec = doc.sections[0]
 sec.page_width, sec.page_height = Cm(21), Cm(29.7)
 sec.right_margin = sec.top_margin = sec.bottom_margin = Cm(2.5)
-sec.left_margin = Cm(3.75)  # the binding edge
-WIDTH = 14.75
+sec.left_margin = Cm(2.5)  # the COEP guide has 3.75 here for binding: to go back, also set WIDTH to 14.75 and run --fit
+WIDTH = 16.0
 FONT = "Times New Roman"
 CENTER, LEFT, RIGHT, BOTH = WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.JUSTIFY
 
@@ -137,12 +138,22 @@ def runs(q, text, size=None):
     """**bold** marks the only inline formatting used. 'Figure 4.1' is never split over two lines."""
     text = re.sub(r"\b(Figures?|Tables?|Chapters?|Appendix) (?=[\dIV])", r"\g<1>" + chr(160), text)
     for i, part in enumerate(text.split("**")):
-        if part:
-            r = q.add_run(part)
-            r.bold = bool(i % 2) or None
-            if size:
-                r.font.size = Pt(size)
+        for bit in re.split(r"([ऀ-ॿ][ऀ-ॿ ]*[ऀ-ॿ])", part):
+            if bit:
+                r = q.add_run(bit)
+                r.bold = bool(i % 2) or None
+                if size:
+                    r.font.size = Pt(size)
+                if "ऀ" <= bit[0] <= "ॿ":
+                    hindi(r)
     return q
+
+
+def hindi(r):
+    """Times New Roman has no Devanagari letters."""
+    fonts = r._r.get_or_add_rPr().get_or_add_rFonts()
+    for a in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        fonts.set(qn(a), "Nirmala UI")
 
 
 def para(text, style_name=None, indent=True):
@@ -151,7 +162,7 @@ def para(text, style_name=None, indent=True):
     if style_name is None:
         talk = q
     if style_name is None and indent:
-        q.paragraph_format.first_line_indent = Cm(1.2)
+        q.paragraph_format.first_line_indent = Cm(0.8)
     return q
 
 
@@ -582,8 +593,10 @@ def logo(after):
 
 
 def title_page(inside):
-    q = centred(TITLE.upper(), 16, 6, 36, 1.3)
+    q = centred("कृषि दृष्टि", 20, 0, 8, 1.0)
+    hindi(q.runs[0])
     q.paragraph_format.page_break_before = inside
+    centred(TITLE.upper(), 16, 0, 26, 1.3)
     centred("A Project Report\nsubmitted in partial fulfillment of the\nrequirements for the award of the degree of", 12, 0, 14, italic=True)
     centred(f"Bachelor of Technology\nin\n{BRANCH}", 14, 0, 14)
     centred("by", 12, 0, 12, bold=False, italic=True)
@@ -629,10 +642,10 @@ spaced(doc.add_paragraph("\n".join([f"{a} (MIS: {m})" for a, m in TEAM] + [f"Dat
 
 # ---------- abstract ----------
 front("ABSTRACT")
-para(f"A farmer choosing a crop needs to know what grows well nearby, how much it usually yields and what one field needs. We built AgroVision (CropSense), a website for the farmers of Maharashtra that covers **{len(P['districts'])} districts and {len(CROPS)} crops** in English, Hindi and Marathi. It ranks crops for a district and plans the whole season of one farm week by week, from the work before sowing to the harvest, with water, fertiliser, costs, income and what happens in a bad season. It also looks at the field from space, reads leaf photos, lists schemes and news, answers questions, and gives the farmer the plan as a PDF in English or Marathi.")
+para(f"A farmer choosing a crop needs to know what grows well nearby, how much it usually yields and what one field needs. We built {NAME}, a website for the farmers of Maharashtra that covers **{len(P['districts'])} districts and {len(CROPS)} crops** in English, Hindi and Marathi. It ranks crops for a district and plans the whole season of one farm week by week, from the work before sowing to the harvest, with water, fertiliser, costs, income and what happens in a bad season. It also looks at the field from space, reads leaf photos, lists schemes and news, answers questions, and gives the farmer the plan as a PDF in English or Marathi.")
 para(f"For {len(field_crops)} field crops we used official district harvests up to {P['latest_year']}. For {len(hort)} fruit, vegetable and spice crops we could find only a state average, and we say so on the site. We stored each downloaded table with its origin, date and checksum.")
 para(f"We tested our method on {n(EV['cases'])} past harvests that it had not seen, and the typical yield error was {p1(met['mean']['median_ape'])}. A plain seven-year average did as well as machine learning ({p1(met['ml']['median_ape'])}), so we use the average. Our yield range held {p0(rng['measured_pct'])} of real harvests against a target of {rng['target_pct']}%, but only {p0(rng['by_year'][bad_year])} in the {bad_year} drought. Satellite images did not improve our yield estimates enough to rely on, but they do find weak patches: {weak['weak_again_pct']}% of the patches we marked were weak again in later seasons, against {weak['any_patch_pct']}% of all patches. Our leaf model gave the right condition for {pct(cane['right_condition'], cane['photos'])} of {cane['photos']} sugarcane photos and {pct(cotton['right_condition'], cotton['photos'])} of {cotton['photos']} cotton photos that it had not seen.")
-para("We do not predict the exact harvest of one farm, the price a market will pay, or the cause of a weak patch. The plan for one farm uses published methods and some rules of our own, and we could not test it because we found no public farm records. We have not yet tried the site with farmers.")
+para("Our yield forecast is the harvest to expect from past years, with a range. We do not predict the exact harvest of one farm, the price a market will pay, or the cause of a weak patch. The plan for one farm uses published methods and some rules of our own, and we could not test it because we found no public farm records. We have not yet tried the site with farmers.")
 spaced(para("**Keywords:** Crop Recommendation, Crop Yield, Maharashtra, Official Agricultural Statistics, Sentinel-2, NDVI, Crop Water Balance, Intercropping, Leaf Disease Detection, EfficientNet, Multilingual Farm Advice, Voice Assistant.", indent=False), 8)
 
 # ---------- contents and lists (the two lists are filled in at the end) ----------
@@ -712,14 +725,15 @@ table(["What we wanted to do", "Why", "What we built"], [
 para("Our work also follows the course outcomes of the B.Tech final year project at COEP Technological University. We planned and built a complete system (CO 1), used modern tools for data, satellite images and the web (CO 2), studied earlier work and tested our own results on unseen data (CO 3), and reported them clearly, both in this report and in three languages on the site (CO 4).")
 H2("Who it is for")
 para("We built the site for farmers in Maharashtra who decide what to sow, and for the family members who often use the phone for them. It is also meant for extension officers and Krishi Vigyan Kendra (KVK) staff, who advise farmers and want the district record at hand.")
-para("We see CropSense as a starting point for a decision. It cannot replace a soil test, a KVK or an agriculture officer, and we say this on the pages where it matters. The parts of the site follow the farming season.")
+para("We see KrishiDrishti as a starting point for a decision. It cannot replace a soil test, a KVK or an agriculture officer, and we say this on the pages where it matters. The parts of the site follow the farming season.")
 picture("journey", "How the parts of the site follow the farming season.", 12)
 H2("Scope")
+para("KrishiDrishti joins krishi, farming, and drishti, sight. By **yield forecasting** in our title we mean the harvest to expect, as a range from past official harvests. **AI** reads leaf photos, words the plan and answers questions. For the yield a plain average did as well, so we use that.")
 para("We had to draw a line between what we could support with data and what we could not.")
 table(["Included", "Not included"], [
     ("34 districts of Maharashtra", "Mumbai City and Mumbai Suburban, which have almost no farming"),
     ("30 crops: 20 field crops and 10 fruit, vegetable and spice crops", "Crops without a usable official record"),
-    ("Usual yield with a range, from past harvests", "A forecast of this year's harvest"),
+    ("Yield to expect, with a range, from past harvests", "The exact harvest of this year"),
     ("Government support price, or the farmer's own price", "A live market price feed"),
     ("Published fertiliser doses, adjusted to a soil test", "Pesticide names and doses"),
     ("Water for 24 crops, worked out from weather, soil and crop stage", "A watering plan for fruit trees and turmeric, or a reading from a sensor in the field"),
@@ -730,17 +744,17 @@ table(["Included", "Not included"], [
 H2("Main contributions")
 para("These are the parts of the work that we consider our main contributions:")
 bullets(
-    "One cleaned record of official harvests for Maharashtra, with every figure linked to its source.",
+    "One cleaned record of official harvests, with every figure linked to its source.",
     "A yield range tested on past harvests, with the error shown to the farmer.",
     "A fair test of machine learning and satellite images against a plain average.",
     "A season plan for one farm that counts the water in the soil every day, and changes when the farmer says what really happened.",
-    "Checks on real places before we used a map: we kept the slope, water and past seasons, and dropped the world soil map.",
+    "Checks on real places before we used a map. The world soil map failed them.",
     "Two crops on one field, and bad seasons, worked out from the district's own record.",
-    "The same plan as a printed report in English or Marathi, where each figure says what kind of figure it is.",
-    "A leaf scan that can say \"not sure\", and a helper in three languages whose amounts are checked.",
+    "The same plan as a PDF in English or Marathi, with a label on each figure.",
+    "A leaf scan that can say \"not sure\", and a helper whose amounts are checked.",
 )
 H2("Organization of the report")
-para("Chapter 2 reviews earlier studies and existing services. Chapter 3 explains how we built the system and where every figure comes from, and Chapter 4 goes through the website. Chapter 5 gives our methods and assumptions, and Chapter 6 covers testing, privacy and safety. Chapter 7 has our results and limits, and Chapter 8 the conclusions and future scope. The appendices hold the commands and the full lists, and the references come last.")
+para("Chapters 2 to 4 cover earlier studies, the system with its data, and the website. Chapters 5 to 8 cover our methods, testing, results and conclusions. The appendices hold the commands and the full lists.")
 
 # ---------- 2 literature ----------
 H1("Review of Literature")
@@ -852,7 +866,7 @@ table(["Step", "What was added", "Why"], [
     ("My farm report", "The plan as a PDF in English or Marathi", "To keep, to print, and to show to an officer or a bank"),
 ], [3.9, 7.1, 5.2], "What we added after the first version, in order.")
 H2("Architecture")
-para("We built CropSense as one website and one server. The farmer's browser shows the pages, and our server, written in Python, works out the figures from files on its own disk. We call outside services only for things that change, such as the weather, or that are too large for us to store, such as satellite images.")
+para("We built KrishiDrishti as one website and one server. The farmer's browser shows the pages, and our server, written in Python, works out the figures from files on its own disk. We call outside services only for things that change, such as the weather, or that are too large for us to store, such as satellite images.")
 picture("architecture", "The parts of the system. Yellow boxes are outside services.")
 para("We chose this design for two reasons. The main figures need only our own server, with no database and no model file, so there is less that can break. And because every figure about a crop comes from the same file, the district page, My farm and the helper cannot disagree.")
 H2("Technology used")

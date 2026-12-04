@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "cropsense", "runtimeExecutable": "python", "runtimeArgs": ["run_server.py"], "port": 8010, "autoPort": true }
+    { "name": "krishidrishti", "runtimeExecutable": "python", "runtimeArgs": ["run_server.py"], "port": 8010, "autoPort": true }
   ]
 }
