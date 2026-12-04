@@ -1,0 +1,39 @@
+{
+  "winters": {
+    "places": 11,
+    "years": 54,
+    "match": 0.39,
+    "drought_2018_lowest": 6
+  },
+  "slope": {
+    "places": 15,
+    "squares": 10957,
+    "error_pct_points": 0.4,
+    "direction_from_pct": 2.0,
+    "direction_agrees_pct": [
+      99,
+      82
+    ],
+    "direction_agrees_flat_pct": [
+      62,
+      43
+    ],
+    "low_spots_match": 0.2
+  },
+  "water": {
+    "places": 4,
+    "also_on_land_cover_pct": 86
+  },
+  "rain": {
+    "places": 11,
+    "match": 0.78,
+    "lowest_match": 0.4,
+    "typical_difference_pct": 19
+  },
+  "soil": {
+    "spots": 13,
+    "map_error": 5.3,
+    "one_guess_error": 4.7,
+    "used": false
+  }
+}

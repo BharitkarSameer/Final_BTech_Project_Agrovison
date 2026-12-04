@@ -1,0 +1,390 @@
+{
+ "Table Our objectives and what we built for each": {
+  "after": 13,
+  "scale": 1.0
+ },
+ "Figure How the parts of the site follow the farming season": {
+  "after": 17,
+  "scale": 0.88
+ },
+ "Table What we included and what we left out": {
+  "after": 19,
+  "scale": 1.0
+ },
+ "Table Studies on crop choice and yield": {
+  "after": 7,
+  "scale": 1.0
+ },
+ "Table Satellite and weather sources in the literature": {
+  "after": 11,
+  "scale": 1.0
+ },
+ "Table Studies on leaf disease recognition": {
+  "after": 12,
+  "scale": 1.0
+ },
+ "Table Sources behind the season plan": {
+  "after": 20,
+  "scale": 1.0
+ },
+ "Table Related government services": {
+  "after": 20,
+  "scale": 1.0
+ },
+ "Table Problems in our first version and what we did about each": {
+  "after": 15,
+  "scale": 1.0
+ },
+ "Figure Districts covered by the first version and by the present one": {
+  "after": 15,
+  "scale": 1.0
+ },
+ "Figure Main steps of the project in 2026": {
+  "after": 15,
+  "scale": 1.0
+ },
+ "Table What we added after the first version, in order": {
+  "after": 16,
+  "scale": 1.0
+ },
+ "Figure The parts of the system": {
+  "after": 16,
+  "scale": 1.0
+ },
+ "Table Main technologies we used": {
+  "after": 18,
+  "scale": 1.0
+ },
+ "Table The project in numbers": {
+  "after": 30,
+  "scale": 1.0
+ },
+ "Figure From the official tables to the website": {
+  "after": 37,
+  "scale": 0.82
+ },
+ "Table Tables stored with the project": {
+  "after": 39,
+  "scale": 1.0
+ },
+ "Table Documents we read by hand": {
+  "after": 41,
+  "scale": 1.0
+ },
+ "Table Outside services that the site reads live": {
+  "after": 45,
+  "scale": 1.0
+ },
+ "Table Photo collections behind the leaf scan": {
+  "after": 45,
+  "scale": 1.0
+ },
+ "Figure Sugarcane conditions the scan knows": {
+  "after": 45,
+  "scale": 1.0
+ },
+ "Figure Cotton conditions the scan knows": {
+  "after": 47,
+  "scale": 0.88
+ },
+ "Figure Number of district and crop combinations in each season": {
+  "after": 58,
+  "scale": 0.88
+ },
+ "Figure Number of crops shown in each district": {
+  "after": 59,
+  "scale": 0.88
+ },
+ "Figure Usual yield of four crops in quintals per hectare, from the records behind the site": {
+  "after": 59,
+  "scale": 1.0
+ },
+ "Figure The whole home page on a laptop": {
+  "after": 4,
+  "scale": 0.94
+ },
+ "Figure Choosing a district, season and water source": {
+  "after": 10,
+  "scale": 0.94
+ },
+ "Figure Crops for Latur in the rabi season": {
+  "after": 12,
+  "scale": 1.0
+ },
+ "Figure Season greenness and Soil Health Card results for Latur": {
+  "after": 12,
+  "scale": 1.0
+ },
+ "Figure The official record of soybean in Latur": {
+  "after": 14,
+  "scale": 0.94
+ },
+ "Figure Steps 1 and 2: the field and the crop": {
+  "after": 17,
+  "scale": 0.94
+ },
+ "Figure Step 3: finding a field by latitude and longitude and marking a square of five acres": {
+  "after": 17,
+  "scale": 0.82
+ },
+ "Figure Step 4: a crop that is already growing": {
+  "after": 18,
+  "scale": 1.0
+ },
+ "Figure Optional details for the example farm": {
+  "after": 26,
+  "scale": 1.0
+ },
+ "Figure About this land for the example field near Latur": {
+  "after": 30,
+  "scale": 1.0
+ },
+ "Figure Gram, jowar and safflower compared on the example farm, with example costs": {
+  "after": 30,
+  "scale": 0.88
+ },
+ "Figure Soybean and tur in rows on the second example farm, with the advised ratio and a trial at Parbhani": {
+  "after": 34,
+  "scale": 0.94
+ },
+ "Figure The same field in two parts": {
+  "after": 34,
+  "scale": 0.88
+ },
+ "Figure Money and water for different shares of soybean and tur, with example costs of ₹15,000 and ₹14,000 an acre": {
+  "after": 35,
+  "scale": 0.88
+ },
+ "Figure Both crops on one timeline, with the weeks to watch": {
+  "after": 36,
+  "scale": 0.94
+ },
+ "Figure The season roadmap for the example gram field on 4 December 2026, 29 days after sowing": {
+  "after": 38,
+  "scale": 0.94
+ },
+ "Figure Week by week, with the second stage open": {
+  "after": 43,
+  "scale": 0.88
+ },
+ "Figure Following the example field in week 5, with what to do now and what the answers changed": {
+  "after": 43,
+  "scale": 0.82
+ },
+ "Figure This week for another example: wheat in Nashik sown on 14 November": {
+  "after": 50,
+  "scale": 0.94
+ },
+ "Figure Harvest and income for the example gram field, at the farmer's price and at the government price": {
+  "after": 53,
+  "scale": 0.88
+ },
+ "Figure The cost sheet for one acre of gram, with example costs and the survey beside them": {
+  "after": 56,
+  "scale": 0.94
+ },
+ "Figure The income target for the example field": {
+  "after": 56,
+  "scale": 1.0
+ },
+ "Figure Rent or buy, with example prices": {
+  "after": 57,
+  "scale": 0.94
+ },
+ "Figure What other seasons would bring on the example field, and the steps for a season with little rain": {
+  "after": 60,
+  "scale": 1.0
+ },
+ "Figure Fertiliser for five acres of gram, adjusted to the example Soil Health Card": {
+  "after": 62,
+  "scale": 1.0
+ },
+ "Figure A plan written from the page's figures for the example farm": {
+  "after": 64,
+  "scale": 1.0
+ },
+ "Figure The check on real farmland near Jalna, with a square marked by us": {
+  "after": 66,
+  "scale": 0.94
+ },
+ "Figure Patches that are weak every year, on the same land near Jalna": {
+  "after": 68,
+  "scale": 1.0
+ },
+ "Figure Pale leaves on marked farmland near Nandurbar": {
+  "after": 71,
+  "scale": 0.94
+ },
+ "Figure A village near Nashik, marked on purpose": {
+  "after": 71,
+  "scale": 0.94
+ },
+ "Figure Three of the eleven pages of a sample report in English: the cover, the weeks of the season, and what bad seasons would bring": {
+  "after": 73,
+  "scale": 0.88
+ },
+ "Figure The same report in Marathi: the cover, the farm and its land, and the harvest and money page": {
+  "after": 74,
+  "scale": 0.82
+ },
+ "Figure Making the report on the page": {
+  "after": 77,
+  "scale": 1.0
+ },
+ "Figure A sugarcane leaf with red rot, from the photos kept aside for testing": {
+  "after": 77,
+  "scale": 0.88
+ },
+ "Figure The scan refuses a leaf that is not the picked crop": {
+  "after": 78,
+  "scale": 1.0
+ },
+ "Figure A wrong name for a sick cotton leaf: the true condition was bacterial blight": {
+  "after": 81,
+  "scale": 1.0
+ },
+ "Figure Schemes and news on a laptop": {
+  "after": 83,
+  "scale": 1.0
+ },
+ "Figure The helper on a phone: the first screen in Marathi, an answer in English and an answer in Marathi, for the example farm": {
+  "after": 86,
+  "scale": 0.94
+ },
+ "Figure The site in Marathi on a phone: home, this week's work, and harvest and income": {
+  "after": 86,
+  "scale": 0.94
+ },
+ "Figure My farm in Marathi on a phone: the water still needed and the weeks, bad seasons, and the report": {
+  "after": 86,
+  "scale": 1.0
+ },
+ "Figure The crop list for Nagpur and a question on the loan waiver in Hindi, and the schemes page in Marathi": {
+  "after": 86,
+  "scale": 1.0
+ },
+ "Figure The top of the Data and limits page": {
+  "after": 88,
+  "scale": 1.0
+ },
+ "Table The four parts of our score": {
+  "after": 15,
+  "scale": 1.0
+ },
+ "Figure How the scores for Latur in rabi add up, for a farmer with some irrigation": {
+  "after": 15,
+  "scale": 1.0
+ },
+ "Figure The estimate for gram in Latur in quintals per acre, as an example farmer adds harvests of 5.2, 4.6 and 4.4": {
+  "after": 20,
+  "scale": 0.94
+ },
+ "Table From the published dose to bags for the field": {
+  "after": 25,
+  "scale": 1.0
+ },
+ "Figure Advised sowing windows used by the site, from the ICAR advisories for Maharashtra": {
+  "after": 30,
+  "scale": 0.82
+ },
+ "Table Our weather rules": {
+  "after": 30,
+  "scale": 1.0
+ },
+ "Figure The daily water count for soybean sown near Latur on 20 June 2023, on medium soil": {
+  "after": 36,
+  "scale": 0.76
+ },
+ "Table Values behind the water count": {
+  "after": 36,
+  "scale": 1.0
+ },
+ "Table What each answer of the farmer does to the plan": {
+  "after": 44,
+  "scale": 1.0
+ },
+ "Figure Farmland around the Jalna example in October and November of eight years, 2.2 km wide": {
+  "after": 74,
+  "scale": 0.94
+ },
+ "Figure The same field close up in each season with clear images": {
+  "after": 74,
+  "scale": 0.94
+ },
+ "Figure Which model reads a photo, and what the farmer sees": {
+  "after": 76,
+  "scale": 1.0
+ },
+ "Table Photos we used for the cotton and sugarcane model": {
+  "after": 81,
+  "scale": 1.0
+ },
+ "Figure How a question is answered": {
+  "after": 86,
+  "scale": 1.0
+ },
+ "Table Rules we set for the helper": {
+  "after": 87,
+  "scale": 1.0
+ },
+ "Table What our automated tests cover": {
+  "after": 3,
+  "scale": 1.0
+ },
+ "Table Some of the problems we found while testing": {
+  "after": 12,
+  "scale": 1.0
+ },
+ "Table Information and where it goes": {
+  "after": 14,
+  "scale": 1.0
+ },
+ "Figure Typical error of each method on harvests it had not seen": {
+  "after": 3,
+  "scale": 1.0
+ },
+ "Figure Share of harvests that fell inside the range, by harvest year (15-16 is 2015-16)": {
+  "after": 7,
+  "scale": 1.0
+ },
+ "Figure Typical error for each crop and season with at least 60 tested harvests": {
+  "after": 9,
+  "scale": 1.0
+ },
+ "Table Typical error with and without season readings, 2012-13 to 2024-25": {
+  "after": 16,
+  "scale": 1.0
+ },
+ "Figure Greenness of farmland from late July to October": {
+  "after": 18,
+  "scale": 0.88
+ },
+ "Figure How often a marked patch was found again, against any patch": {
+  "after": 23,
+  "scale": 0.94
+ },
+ "Table Checks of the sources behind About this land": {
+  "after": 25,
+  "scale": 1.0
+ },
+ "Figure Test photos for which the model's first choice was the right condition": {
+  "after": 28,
+  "scale": 0.76
+ },
+ "Table Test results of the cotton and sugarcane model": {
+  "after": 28,
+  "scale": 1.0
+ },
+ "Table The older model on field photos, without naming the crop": {
+  "after": 34,
+  "scale": 1.0
+ },
+ "Table Coverage of My farm for a farmer with some irrigation": {
+  "after": 36,
+  "scale": 1.0
+ },
+ "Table Ideas we tested or considered and did not use": {
+  "after": 38,
+  "scale": 1.0
+ }
+}

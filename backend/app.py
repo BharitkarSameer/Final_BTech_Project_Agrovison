@@ -22,7 +22,7 @@ except ImportError:
     pass
 
 from backend.config import DISTRICTS_GEOJSON, ROOT
-from backend.services import advisor, assistant, farm, field, field_deep, news, weather
+from backend.services import advisor, assistant, farm, field, field_deep, land, money, news, report, roadmap, two_crops, weather
 from backend.services import plant_health_bridge as plant_health
 from backend.services.llm import analyze_farm, farm_plan, lang_error, llm_configured, normalize_lang
 
@@ -98,6 +98,96 @@ class FarmBody(BaseModel):
     def near_now(self):
         if self.sowing and not date.today() - timedelta(550) <= self.sowing <= date.today() + timedelta(370):
             raise ValueError("The sowing date must be within the last 18 months or the next 12.")
+        return self
+
+
+class Watering(BaseModel):
+    date: date
+    light: bool = False
+
+
+class Check(BaseModel):
+    """One weekly check. None means the farmer did not know or was not asked."""
+
+    date: date
+    watered: bool | None = None
+    rain: float | None = Field(None, ge=0, le=700)  # mm at the farm in the seven days before
+    look: Literal["good", "yellow", "wilted", "patchy"] = "good"
+    pests: Literal["none", "few", "many"] = "none"
+    flowering: bool | None = None
+
+
+class Seen(BaseModel):
+    """The satellite reading the page already has."""
+
+    model_config = {"populate_by_name": True}
+    date: date
+    kind: Literal["weaker", "similar", "greener"] = Field(alias="class")
+    bare: bool
+    weak_pct: float = Field(ge=0, le=100)
+
+
+class RoadmapBody(FarmBody):
+    soil_type: Literal["light", "medium", "heavy"] = "medium"
+    method: Literal["flood", "sprinkler", "drip"] = "flood"
+    season_days: int | None = Field(None, ge=45, le=600)  # for the farmer's own variety
+    last_water: date | None = None
+    fed: int | None = Field(None, ge=0, le=6)  # fertiliser rounds already given
+    done: dict[str, date] = Field(default={}, max_length=60)  # jobs the farmer ticked
+    waterings: list[Watering] = Field(default=[], max_length=120)
+    checks: list[Check] = Field(default=[], max_length=90)
+    flowered: date | None = None
+    seen: Seen | None = None
+    scan: bool = False  # our leaf scan knows this crop
+
+
+class TwoBody(BaseModel):
+    """Two crops on one field. The field, the season and the water come from the first."""
+
+    first: RoadmapBody
+    second: RoadmapBody
+    way: Literal["rows", "parts"]
+    share: float | None = Field(None, ge=0.1, le=0.9)  # land of the first crop, for separate parts
+
+
+class Machine(BaseModel):
+    """One machine the farmer thinks of buying. All prices are the farmer's own."""
+
+    kind: Literal["tractor", "other"] = "tractor"
+    price: float = Field(gt=0, le=20000000)
+    rent: float = Field(gt=0, le=100000)  # rupees for one acre
+    run: float = Field(0, ge=0, le=100000)  # fuel and driver for one acre
+    acres: float = Field(gt=0, le=20000)  # work in a year: land times rounds
+    interest: float | None = Field(None, ge=0, le=40)
+
+
+class MoneyBody(FarmBody):
+    target: float | None = Field(None, gt=0, le=100000000)
+    machine: Machine | None = None
+
+
+class Who(BaseModel):
+    """Printed on the cover if the farmer wants it. Not stored."""
+
+    name: str = Field("", max_length=60)
+    village: str = Field("", max_length=60)
+    taluka: str = Field("", max_length=60)
+
+
+class ReportBody(RoadmapBody):
+    language: Literal["en", "mr"] = "en"
+    corners: list[Point] = Field(default=[], max_length=20)
+    target: float | None = Field(None, gt=0, le=100000000)
+    machine: Machine | None = None
+    sheet: dict[Literal["seed", "fertiliser", "manure", "protection", "labour", "machine", "bullock", "water", "other", "family"], float] = {}
+    who: Who = Who()
+
+    @model_validator(mode="after")
+    def whole_field(self):
+        if 0 < len(self.corners) < 3:
+            raise ValueError("A field has at least three corners.")
+        if any(not 0 <= v <= 2000000 for v in self.sheet.values()):
+            raise ValueError("A cost must be between 0 and 2000000.")
         return self
 
 
@@ -184,7 +274,7 @@ def crop(district: str = Query(...), crop: str = Query(...), season: Season = Qu
 
 @api.get("/about")
 def about():
-    return {**advisor.about(), "farm_sources": farm.guide()["sources"]}
+    return {**advisor.about(), "farm_sources": {**farm.guide()["sources"], **roadmap.guide()["sources"], **land.SOURCES, **two_crops.guide()["sources"], **money.plans()["sources"]}}
 
 
 @api.get("/news")
@@ -232,11 +322,12 @@ def _farm(body: FarmBody) -> dict:
     return out
 
 
+def _place(body: FarmBody) -> tuple[float, float]:
+    return (body.place.lat, body.place.lon) if body.place else advisor.centre(body.district)
+
+
 def _weather(body: FarmBody) -> dict:
-    if body.place:
-        lat, lon = body.place.lat, body.place.lon
-    else:
-        lat, lon = advisor.centre(body.district)
+    lat, lon = _place(body)
     return {**weather.report(lat, lon, body.sowing), "from_field": body.place is not None}
 
 
@@ -259,9 +350,34 @@ def farm_weather(body: FarmBody):
         raise HTTPException(502, "The weather service did not answer") from e
 
 
+@api.post("/farm/roadmap")
+def farm_roadmap(body: RoadmapBody):
+    _district(body.district)
+    if not roadmap.supported(body.crop):
+        return {"available": False}
+    out = roadmap.roadmap(body.model_dump(), *_place(body))
+    if out is None:
+        raise HTTPException(404, "No official record for this crop in this district and season")
+    return {"available": True, **out}
+
+
+@api.get("/farm/pairs")
+def farm_pairs(district: str, season: Season):
+    return {"pairs": two_crops.pairs(_district(district), season)}
+
+
+@api.post("/farm/two")
+def farm_two(body: TwoBody):
+    _district(body.first.district)
+    out = two_crops.two(body.first.model_dump(), body.second.model_dump(), body.way, body.share, *_place(body.first))
+    if out is None:
+        raise HTTPException(404, "No plan for these two crops together in this district and season")
+    return out
+
+
 def _field(read, body: FieldBody):
     try:
-        return read([(c.lat, c.lon) for c in body.corners])
+        return field.whole.submit(read, [(c.lat, c.lon) for c in body.corners]).result()
     except field.FieldError as e:
         raise HTTPException(422, f"field.{e}") from e
     except ImportError as e:
@@ -269,6 +385,33 @@ def _field(read, body: FieldBody):
     except Exception as e:  # the image service fails in many ways; none of them should look like a result
         print(f"Field reading failed: {type(e).__name__}: {e}")
         raise HTTPException(502, "field.failed") from e
+
+
+@api.post("/farm/money")
+def farm_money(body: MoneyBody):
+    _district(body.district)
+    f = body.model_dump(exclude={"target", "machine"})
+    out = money.money(f, body.target, body.machine.model_dump() if body.machine else None)
+    if out is None:
+        raise HTTPException(404, "No record for this crop, district and season.")
+    return out
+
+
+@api.post("/farm/report")
+def farm_report(body: ReportBody):
+    """The plan as a PDF. It is made in memory and not kept."""
+    _district(body.district)
+    b = body.model_dump(exclude={"who", "language"})
+    b["corners"] = [(c.lat, c.lon) for c in body.corners]
+    who = {k: " ".join(v.split()) for k, v in body.who.model_dump().items()}
+    try:
+        out = report.make(b, _place(body), body.language, who)
+    except ImportError as e:
+        raise HTTPException(503, "report.missing") from e
+    if out is None:
+        raise HTTPException(404, "No official record for this crop in this district and season")
+    name = report.file_name(b, body.language, date.today())
+    return Response(out, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
 
 
 @api.post("/farm/field")
@@ -279,6 +422,21 @@ def farm_field(body: FieldBody):
 @api.post("/farm/field/deep")
 def farm_field_deep(body: FieldBody):
     return _field(field_deep.deep, body)
+
+
+@api.post("/farm/land")
+def farm_land(body: FieldBody):
+    return _field(land.kept, body)
+
+
+@api.post("/farm/land/years")
+def farm_land_years(body: FieldBody):
+    return _field(land.past, body)
+
+
+@api.post("/farm/land/progress")
+def farm_land_progress(body: FieldBody):
+    return land.progress([(c.lat, c.lon) for c in body.corners])
 
 
 def _readable(v):

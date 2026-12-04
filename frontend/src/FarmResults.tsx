@@ -1,9 +1,13 @@
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import AnalyzePanel from "./AnalyzePanel";
-import { farmNotes, type FarmBody, type FarmResult, type FarmStep, type FarmWeather, type Products } from "./api";
-import { money, saleUnit, SOWN_ONCE, useDates } from "./farmText";
-import FieldMap from "./FieldMap";
+import { farmNotes, type FarmBody, type FarmResult, type FarmStep, type FarmWeather, type Products, type Road, type RoadBody, type Seen } from "./api";
+import { LEAF_CROPS, money, saleUnit, SOWN_ONCE, useDates, type CropNotes, type MachineNotes, type WhoNotes } from "./farmText";
+import Follow from "./Follow";
+import MoneyPlan from "./MoneyPlan";
+import ReportPanel from "./ReportPanel";
+import Roadmap from "./Roadmap";
+import SourceLine from "./SourceLine";
 import { useUnits } from "./units";
 
 type Props = {
@@ -11,37 +15,54 @@ type Props = {
   weather: FarmWeather | null | "failed";
   body: FarmBody;
   advice: boolean;
+  /** null while it is being worked out. */
+  road: Road | { available: false } | null | "failed";
+  notes: CropNotes;
+  today: string;
   corners: [number, number][];
-  onCorners: (c: [number, number][]) => void;
-  onAcres: (a: number) => void;
+  seen: Seen | null;
+  onNote: (next: Partial<CropNotes>) => void;
+  onSeen: (s: Seen) => void;
+  onTick: (id: string, on: boolean) => void;
+  machine: MachineNotes;
+  onMachine: (next: Partial<MachineNotes>) => void;
+  plan: RoadBody;
+  who: WhoNotes;
+  onWho: (next: Partial<WhoNotes>) => void;
 };
 
-const PARTS = ["now", "money", "feed", "dates", "field"];
-/** Crop on this page: crop name on the leaf scan page. */
-const LEAF_CROPS: Record<string, string> = { maize: "Corn (Maize)", tomato: "Tomato", potato: "Potato", cotton: "Cotton", sugarcane: "Sugarcane" };
 const THREE = ["low", "mid", "high"] as const;
 
 export default function FarmResults(p: Props) {
   const { t } = useTranslation();
-  const { r, body } = p;
+  const { r, body, road } = p;
+  const hasRoad = road === null || (road !== "failed" && road.available);
+  const full = road && road !== "failed" && road.available ? road : null;
+  const parts = [...(full?.follow ? ["follow"] : []), hasRoad ? "road" : "dates", "now", "money", "costs", "risk", "feed", "field", ...(p.advice ? ["plan"] : []), "report"];
   return (
     <div className="farm-results">
       <h2 className="farm-name">
         {t("farm.resultTitle", { crop: t(`crops.${r.crop}`), acres: r.acres, district: t(`districts.${body.district}`) })}
       </h2>
       <nav className="chips" aria-label={t("farm.jump")}>
-        {[...PARTS, ...(p.advice ? ["plan"] : [])].map((k) => (
-          <a key={k} className="chip" href={`#farm-${k}`}>{t(`farm.parts.${k}`)}</a>
+        {parts.map((k) => (
+          <a key={k} className={k === "report" ? "chip on" : "chip"} href={`#farm-${k}`}>{t(`farm.parts.${k}`)}</a>
         ))}
       </nav>
+      {road === null && (
+        <section className="panel" id="farm-road">
+          <h2>{t("farm.parts.road")}</h2>
+          <p className="muted" role="status">{t("road.wait")}</p>
+        </section>
+      )}
+      {road === "failed" && <p className="error" role="alert">{t("road.failed")}</p>}
+      {full?.follow && <Follow key={`f${full.crop}${full.sowing}`} road={full} notes={p.notes} today={p.today} corners={p.corners} seen={p.seen} onNote={p.onNote} onSeen={p.onSeen} />}
+      {full && <Roadmap key={`${full.crop}${full.sowing}`} road={full} r={r} notes={p.notes} today={p.today} onNote={p.onNote} onTick={p.onTick} />}
+      {!hasRoad && <Dates r={r} />}
       <Now r={r} weather={p.weather} />
       <Money r={r} body={body} />
+      <MoneyPlan r={r} body={body} notes={p.notes} machine={p.machine} onNote={p.onNote} onMachine={p.onMachine} />
       <Feed r={r} />
-      <Dates r={r} />
-      <section className="panel" id="farm-field">
-        <h2>{t("farm.parts.field")}</h2>
-        <FieldMap district={body.district} corners={p.corners} acres={r.acres} onCorners={p.onCorners} onAcres={p.onAcres} />
-      </section>
       {p.advice && (
         <section className="panel" id="farm-plan">
           <h2>{t("farm.parts.plan")}</h2>
@@ -49,22 +70,11 @@ export default function FarmResults(p: Props) {
           <AnalyzePanel context={body} k="farmPlan" send={farmNotes} />
         </section>
       )}
+      <ReportPanel plan={p.plan} notes={p.notes} machine={p.machine} corners={p.corners} who={p.who} onWho={p.onWho} />
       {LEAF_CROPS[r.crop] && (
         <p className="notice-line">{t("farm.leaf")} <Link to={`/health?crop=${encodeURIComponent(LEAF_CROPS[r.crop])}`}>{t("home.leafLink")}</Link></p>
       )}
     </div>
-  );
-}
-
-function Source({ s, page }: { s: { title: string; publisher: string; url: string } | null; page?: number | null }) {
-  const { t } = useTranslation();
-  if (!s) return null;
-  return (
-    <p className="muted small src">
-      {t("farm.source")} <a href={s.url} target="_blank" rel="noreferrer" lang="en">{s.title}</a>
-      <span lang="en">, {s.publisher}</span>
-      {page ? `, ${t("farm.page", { n: page })}` : ""}
-    </p>
   );
 }
 
@@ -254,7 +264,7 @@ function Money({ r, body }: { r: FarmResult; body: FarmBody }) {
         </>
       )}
       <Mandi crop={r.crop} />
-      {i && (!i.own_price || i.at_official) && <Source s={r.official_price!.source} />}
+      {i && (!i.own_price || i.at_official) && <SourceLine s={r.official_price!.source} />}
     </section>
   );
 }
@@ -347,7 +357,7 @@ function Feed({ r }: { r: FarmResult }) {
             {t("farm.doseHa", { n: span(f.dose.adjusted.n), p: span(f.dose.adjusted.p), k: span(f.dose.adjusted.k) })}{" "}
             {f.tested && t("farm.doseRule", { n: span(f.dose.general.n), p: span(f.dose.general.p), k: span(f.dose.general.k) })}
           </p>
-          <Source s={f.dose.source} page={f.dose.page} />
+          <SourceLine s={f.dose.source} page={f.dose.page} />
         </>
       )}
       <p className="notice-line">{t("farm.cardFirst")}</p>
@@ -386,9 +396,9 @@ function Dates({ r }: { r: FarmResult }) {
           <p className="muted small">{t("farm.datesNote")}</p>
         </>
       )}
-      <Source s={c.source} page={c.page} />
+      <SourceLine s={c.source} page={c.page} />
       {c.steps.some((s) => s.kind === "feed") && r.fertiliser.dose?.source.url !== c.source?.url && (
-        <Source s={r.fertiliser.dose!.source} page={r.fertiliser.dose!.page} />
+        <SourceLine s={r.fertiliser.dose!.source} page={r.fertiliser.dose!.page} />
       )}
     </section>
   );

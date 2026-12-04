@@ -104,7 +104,7 @@ def fertiliser(crop: str, season: str, water: str, district: str, acres: float, 
                  "source": guide()["sources"][d["src"]], "page": d.get("page")},
         "ratings": ratings,
         "tested": any(ratings.values()),
-        "kg": {key: round(v, 1) for key, v in mid.items()},
+        "kg": {key: round(v, 3) for key, v in mid.items()},  # fine enough for the rounds to add up
         "plain": bags(mid["n"], mid["p"], mid["k"], False),
         "with_dap": bags(mid["n"], mid["p"], mid["k"], True),
     }

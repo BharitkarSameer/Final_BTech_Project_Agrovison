@@ -17,6 +17,18 @@ MIN_ACRES, MAX_ACRES = 0.25, 50
 CLEAR = (4, 5)  # scene classes: vegetation, bare soil. Cloud, shadow, haze and water are left out.
 OFFSET_FROM = "2022-01-25"  # since this date 1000 must be taken off every reading
 _busy = threading.Semaphore(2)
+_signing = threading.Lock()
+# These stay for as long as the server runs. A thread that has read image files can hang on Windows when it ends.
+readers = ThreadPoolExecutor(24, "field-pictures")
+whole = ThreadPoolExecutor(6, "field-reading")  # one for each request, which waits for the readers
+
+
+def signed(href: str) -> str:
+    """The address with its access token. Asked for one at a time: many at once makes the service hold everyone back for half a minute."""
+    import planetary_computer as pc
+
+    with _signing:
+        return pc.sign(href)
 
 
 class FieldError(ValueError):
@@ -42,7 +54,6 @@ def land_class(cover) -> str | None:
 
 def look(corners: list[tuple[float, float]], today: date | None = None) -> dict:
     import numpy as np
-    import planetary_computer as pc
     import pystac_client
     import rasterio
     from rasterio.enums import Resampling
@@ -74,16 +85,16 @@ def look(corners: list[tuple[float, float]], today: date | None = None) -> dict:
         def read(it):
             try:
                 with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_TIMEOUT="20", GDAL_HTTP_MAX_RETRY="2"):
-                    with rasterio.open(pc.sign(it.assets["B04"].href)) as src:
+                    with rasterio.open(signed(it.assets["B04"].href)) as src:
                         crs, g = src.crs, shape(transform_geom("EPSG:4326", src.crs, geom))
                         x0, y0, x1, y1 = g.bounds
                         win = from_bounds(x0 - AROUND_M, y0 - AROUND_M, x1 + AROUND_M, y1 + AROUND_M, src.transform)
                         win = win.round_offsets().round_lengths().intersection(rasterio.windows.Window(0, 0, src.width, src.height))
                         tr, bounds = src.window_transform(win), src.window_bounds(win)
                         red = src.read(1, window=win).astype("float32")
-                    with rasterio.open(pc.sign(it.assets["B08"].href)) as src:
+                    with rasterio.open(signed(it.assets["B08"].href)) as src:
                         nir = src.read(1, window=win).astype("float32")
-                    with rasterio.open(pc.sign(it.assets["SCL"].href)) as src:
+                    with rasterio.open(signed(it.assets["SCL"].href)) as src:
                         scl = src.read(1, window=from_bounds(*bounds, src.transform), out_shape=red.shape, resampling=Resampling.nearest)
                 ok = np.isin(scl, CLEAR) & (red > 0) & (nir > 0)
                 if it.datetime.date().isoformat() >= OFFSET_FROM:
@@ -100,14 +111,13 @@ def look(corners: list[tuple[float, float]], today: date | None = None) -> dict:
                 return None
             try:
                 from rasterio.vrt import WarpedVRT
-                with rasterio.open(pc.sign(cover.assets["map"].href)) as src, WarpedVRT(
+                with rasterio.open(signed(cover.assets["map"].href)) as src, WarpedVRT(
                     src, crs=s["crs"], transform=s["tr"], width=s["ok"].shape[1], height=s["ok"].shape[0], resampling=Resampling.nearest) as v:
                     return v.read(1)
             except rasterio.errors.RasterioError:
                 return None
 
-        with ThreadPoolExecutor(4) as ex:
-            got = [s for s in ex.map(read, scenes) if s]
+        got = [s for s in readers.map(read, scenes) if s]
         farmland = {}
         series = []
         for s in got:

@@ -102,7 +102,7 @@ export default function CompareCrops(p: {
   );
 
   return (
-    <section className="panel compare">
+    <section className="panel compare" id="compare">
       <h2>{t("compare.title")}</h2>
       <p className="muted">{t("compare.text")}</p>
       {!open && <button type="button" className="btn btn-ghost" onClick={() => setOpen(true)}>{t("compare.open")}</button>}

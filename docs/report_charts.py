@@ -9,7 +9,7 @@ import json
 import pickle
 import sys
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import matplotlib
@@ -22,7 +22,7 @@ from shapely.geometry import shape
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from backend.services import advisor, farm  # noqa: E402  the same code the website runs
+from backend.services import advisor, farm, roadmap  # noqa: E402  the same code the website runs
 
 FIG = ROOT / "docs" / "report_figures"
 P = json.loads((ROOT / "data/product/cropsense.json").read_text(encoding="utf8"))
@@ -224,6 +224,64 @@ def score_parts(district="Latur", season="Rabi", water="limited"):
     save(fig, "score_parts")
 
 
+def water_balance(crop="soybean", place=(18.4, 76.6), year=2023, soil="medium"):
+    """The daily water count of the roadmap, played through for one finished season with the weather that came."""
+    kept = sorted((ROOT / "data/cache").glob(f"sky_{place[0]}_{place[1]}_*.json"))
+    if not kept:
+        print("water_balance: no stored weather for this place, keeping the picture")
+        return
+    sky = json.loads(kept[-1].read_text(encoding="utf8"))
+    c, sown = roadmap.Crop(crop, roadmap.usual_days(crop, "Kharif")[0]), date(year, 6, 20)
+    days = [sky[(sown + timedelta(i)).isoformat()] for i in range(c.days)]
+    used, left, line, full, given = 0.0, [], [], [], {}
+    for i, (e, rain) in enumerate(days):
+        used, g, _ = roadmap.run(c, soil, i, used, [(e, rain)], True)
+        taw, raw = c.store(i, soil)
+        if g:
+            given[i] = g[i]
+        left.append(taw - used), line.append(taw - raw), full.append(taw)
+    fig, (a, b) = plt.subplots(2, 1, figsize=(W, 4.0), sharex=True, height_ratios=[3, 1.5], gridspec_kw={"hspace": 0.12})
+    x = range(c.days)
+    a.fill_between(x, full, color=TINT, lw=0)
+    a.fill_between(x, left, color="#8fb7cf", lw=0)
+    a.plot(x, line, color=RUST, lw=1.6, ls=(0, (4, 2)))
+    for i in given:
+        a.annotate("", (i, left[i]), (i, line[i] - 4), arrowprops=dict(arrowstyle="-|>", color=DEEP, lw=1.6, shrinkA=0, shrinkB=0))
+        a.text(i, line[i] - 8, f"watering\n{given[i]:.0f} mm", ha="center", va="top", fontsize=8.5, color=INK)
+    a.text(2, full[-1] * 0.95, "Room for water grows with the roots", fontsize=8.5, color=MUTED)
+    a.text(c.days * 0.22, line[0] * 0.5, "Water in the soil", fontsize=9, color=INK, ha="center")
+    a.text(c.days - 1, line[-1] - 3, "too dry below\nthis line", fontsize=8.5, color=RUST, ha="right", va="top")
+    a.set_ylabel("mm of water", fontsize=8.5)
+    a.set_ylim(0, full[-1] * 1.04)
+    b.bar(x, [r for _, r in days], width=0.9, color="#3f7fa3")
+    b.set_ylabel("rain, mm a day", fontsize=8.5)
+    b.set_xlabel("Days after sowing", fontsize=8.5)
+    b.set_xlim(0, c.days)
+    for ax in (a, b):
+        ax.tick_params(left=False, bottom=False, labelsize=8.5)
+        ax.yaxis.grid(True, color=LINE, lw=0.6)
+        ax.set_axisbelow(True)
+    save(fig, "water_balance")
+    print("water_balance", {"rain": sum(r for _, r in days), "given": given, "days": c.days})
+
+
+def report_pages():
+    """Pages of the two sample reports."""
+    import fitz
+    for lang, pages in (("English", (0, 3, 7)), ("Marathi", (0, 1, 5))):
+        d = fitz.open(ROOT / f"docs/Sample_Farm_Report_{lang}.pdf")
+        fig, axes = plt.subplots(1, len(pages), figsize=(W, W / len(pages) * 1.43))
+        for ax, i in zip(axes, pages):
+            p = d[i].get_pixmap(dpi=130)
+            ax.imshow(np.frombuffer(p.samples, np.uint8).reshape(p.height, p.width, p.n))
+            ax.set_xticks([]), ax.set_yticks([])
+            for s in ax.spines.values():
+                s.set_visible(True), s.set_color("#b9c4bb")
+        fig.subplots_adjust(0, 0, 1, 1, wspace=0.04)
+        fig.savefig(FIG / f"report_{lang.lower()}.png", dpi=260, bbox_inches="tight", facecolor="white", pad_inches=0.04)
+        plt.close(fig)
+
+
 def sowing():
     rows = [c for c in farm.guide()["calendar"] if c.get("window")]
     seen, keep = set(), []
@@ -412,13 +470,13 @@ def architecture():
     arrow(ax, (50, 64), (50, 59.5), True)
     box(ax, 2, 25, 96, 34, "", "", "#f3f6f1", edge=LINE)
     ax.text(50, 56.8, "One Python server (FastAPI)", ha="center", va="top", fontsize=10, fontweight="bold")
-    for i, (a, b) in enumerate((("My district", "ranking\nand records"), ("My farm", "harvest, income,\nbags, dates"), ("Field view", "satellite\nimages"), ("Leaf scan", "two image\nmodels"), ("News", "fetch and\nsummarise"), ("Helper", "voice and\ntext answers"))):
+    for i, (a, b) in enumerate((("My district", "ranking\nand records"), ("My farm", "season plan,\nmoney, risk, PDF"), ("Land and field", "satellite, slope,\npast seasons"), ("Leaf scan", "two image\nmodels"), ("News", "fetch and\nsummarise"), ("Helper", "voice and\ntext answers"))):
         box(ax, 4 + i * 15.5, 40, 14.5, 13, a, b, "white", edge=PALE, size=8.8)
-    box(ax, 4, 27, 92, 10, "Files on the server", "cropsense.json (790 district records)   ·   farm_guide.json (prices, doses, dates)   ·   schemes.json   ·   model files", TINT, size=8.8)
+    box(ax, 4, 27, 92, 10, "Files on the server", "790 district records   ·  prices, doses, dates  ·  crop stages and water  ·  crop pairs  ·  costs  ·  plans for bad seasons  ·  schemes", TINT, size=8.5)
     arrow(ax, (50, 25), (50, 20.5), True, "only when needed", 13, -0.6)
-    for i, (a, b) in enumerate((("Open-Meteo", "weather, rain,\nsoil moisture"), ("Planetary\nComputer", ""), ("Esri", "map pictures"), ("Mahasamvad", "state press\nreleases"), ("Google Gemini", "wording\nand voice"))):
-        box(ax, 2 + i * 19.5, 6, 18, 14, a if b else "Planetary Computer", b or "Sentinel-2 and\nWorldCover", SUN, INK, 8.8)
-    ax.text(50, 2, "If an outside service fails, district records, harvest, income, fertiliser and dates still work.", ha="center", fontsize=8.5, color=MUTED)
+    for i, (a, b) in enumerate((("Open-Meteo", "weather, rain,\nevaporation"), ("Planetary\nComputer", ""), ("Esri", "map pictures"), ("Mahasamvad", "state press\nreleases"), ("Google Gemini", "wording\nand voice"))):
+        box(ax, 2 + i * 19.5, 6, 18, 14, a if b else "Planetary Computer", b or "satellite, height,\nland and water", SUN, INK, 8.8)
+    ax.text(50, 2, "If an outside service fails, district records, harvest, income, fertiliser and job dates still work.", ha="center", fontsize=8.5, color=MUTED)
     save(fig, "architecture")
 
 
@@ -431,7 +489,7 @@ def pipeline():
         box(ax, x, 22, 17.5, 23, a, b, GREEN if i == 3 else TINT, "white" if i == 3 else INK, 9.2)
         if i < 4:
             arrow(ax, (x + 17.4, 33), (x + 20.2, 33))
-    box(ax, 1, 3, 37.5, 14, "Typed by hand, with a source each", "Support prices, fertiliser doses,\nseason dates, schemes", "#fdf0cf", size=8.8)
+    box(ax, 1, 3, 37.5, 14, "Typed by hand, with a source each", "Prices, doses, dates, crop stages,\ncrop pairs, schemes", "#fdf0cf", size=8.8)
     box(ax, 41, 3, 57.5, 14, "Website", "Reads the built file and the hand-typed guide. It never\nreads a raw table, so the same figure shows everywhere.", DEEP, "white", 8.8)
     arrow(ax, (38.5, 10), (41, 10))
     arrow(ax, (69.7, 22), (69.7, 17))
@@ -440,8 +498,8 @@ def pipeline():
 
 def journey():
     fig, ax = canvas(38)
-    for i, (a, b, c) in enumerate((("Before sowing", "Which crop suits\nmy district and water?\n\nMy district\nCompare crops", TINT), ("At sowing", "How much fertiliser,\nand when?\n\nMy farm: bags\nand season dates", TINT),
-                                   ("While it grows", "What to do this week?\nWhere is it weak?\n\nWeather, soil moisture,\nfield view, leaf scan", TINT), ("At harvest", "What may I get\nand earn?\n\nHarvest, income,\nmandi price", TINT))):
+    for i, (a, b, c) in enumerate((("Before sowing", "Which crop suits my\ndistrict and my land?\n\nMy district, about this\nland, one crop or two", TINT), ("At sowing", "What has to be done\nin which week?\n\nSeason roadmap,\nwater and fertiliser", TINT),
+                                   ("While it grows", "What to do this week?\nWhere is it weak?\n\nWeekly check, weather,\nfield view, leaf scan", TINT), ("At harvest", "What may I earn, and\nif it goes wrong?\n\nIncome, target, bad\nseasons, PDF report", TINT))):
         box(ax, 1 + i * 25, 13, 22.5, 23, a, b, c, INK, 9.5)
         if i < 3:
             arrow(ax, (23.4 + i * 25, 25), (26.2 + i * 25, 25))
@@ -468,13 +526,13 @@ def helper_flow():
 def timeline():
     fig, ax = canvas(24)
     ax.set_ylim(8, 32)
-    pts = [("4 Oct", "First crop\nranking code"), ("2 Dec", "First full\nversion:\n8 districts"), ("3 Dec", "Rebuilt on\nofficial data,\n34 districts,\nMy farm"), ("3 Dec", "Field by\nlatitude and\nlongitude"), ("3 Dec", "Mandi price,\ncompare\ncrops"), ("3 Dec", "Cotton and\nsugarcane\nleaf scan"), ("4 Dec", "Field history,\nnews, voice,\nnew design")]
+    pts = [("4 Oct", "First crop\nranking code"), ("2 Dec", "First full\nversion:\n8 districts"), ("3 Dec", "Rebuilt on\nofficial data,\n34 districts,\nMy farm"), ("3 Dec", "Field by\nlatitude and\nlongitude"), ("3 Dec", "Mandi price,\ncompare\ncrops"), ("3 Dec", "Cotton and\nsugarcane\nleaf scan"), ("4 Dec", "Field history,\nnews, voice,\nnew design"), ("4 Dec", "Season plan,\ntwo crops,\nmoney, risk,\nPDF report")]
     ax.plot([4, 96], [24, 24], color=PALE, lw=3, zorder=1)
     for i, (d, t) in enumerate(pts):
-        x = 7 + i * 14.3
+        x = 6 + i * 12.5
         ax.plot(x, 24, "o", ms=13, color=SUN if i == 2 else GREEN, mec="white", mew=2, zorder=2)
         ax.text(x, 28.2, d, ha="center", fontsize=9, fontweight="bold")
-        ax.text(x, 20, t, ha="center", va="top", fontsize=8.6, linespacing=1.3)
+        ax.text(x, 20, t, ha="center", va="top", fontsize=8, linespacing=1.3)
     save(fig, "timeline")
 
 
@@ -495,7 +553,7 @@ def make_all() -> dict:
     FIG.mkdir(parents=True, exist_ok=True)
     out = {"cover": coverage(), "farm_steps": farm_steps(), "sowing": sowing(), "sat_seasons": satellite_seasons()}
     for f in (methods, range_by_year, crop_error, season_records, then_now, yield_maps, season_signal, score_parts, leaf_results, leaf_samples,
-              field_check, architecture, pipeline, journey, helper_flow, timeline, leaf_flow):
+              field_check, water_balance, report_pages, architecture, pipeline, journey, helper_flow, timeline, leaf_flow):
         f()
     return out
 

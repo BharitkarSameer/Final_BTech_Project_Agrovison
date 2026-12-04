@@ -1,0 +1,44 @@
+{
+ "note": "Two crops grown in alternate rows, as an official body recommends them for Maharashtra. rows: rows of a, rows of b. districts: null means the whole state. The ICAR centres give their districts in table 1 of the article. add: b goes between full rows of a, so a keeps its whole stand and b counts as rows of its own spacing would (b spacing / a spacing). Crops that are not on this site (cowpea, cluster bean, mustard) are left out.",
+ "read_on": "2026-12-04",
+ "sources": {
+  "icar_pairs": {"title": "Efficient intercropping systems for diverse rainfed agro-ecologies, Indian Farming 72 (08), November 2022", "publisher": "ICAR, All India Coordinated Research Project for Dryland Agriculture", "url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/131381/48718/344631"},
+  "cicr_pairs": {"title": "High Density Cotton and Legume Intercropping Systems for Rainfed Areas, Technical Bulletin 2026/3", "publisher": "ICAR, Central Institute for Cotton Research, Nagpur", "url": "https://cicr.org.in/wp-content/uploads/2026/05/Tech-Bulletin-Intercropping.pdf"},
+  "trial_tur": {"title": "Tur and soybean in rows, trial at Parbhani in 2014, International Journal of Agriculture Sciences 9 (1), 2017", "publisher": "Vasantrao Naik Marathwada Krishi Vidyapeeth (VNMKV), Parbhani", "url": "https://www.bioinfopublication.org/files/articles/9_1_4_IJAS.pdf"},
+  "trial_cotton": {"title": "Cotton with legumes, trial at Nagpur from 2004 to 2006, Indian Journal of Agronomy 56 (2), 2011", "publisher": "ICAR, Central Institute for Cotton Research, Nagpur", "url": "https://pub.isa-india.in/index.php/ija/article/view/4674"}
+ },
+ "places": {
+  "akola": ["Akola", "Washim", "Buldhana", "Yavatmal", "Amravati", "Wardha", "Nagpur"],
+  "parbhani": ["Parbhani", "Hingoli", "Nanded", "Beed", "Latur", "Dharashiv", "Chhatrapati Sambhajinagar", "Jalna"],
+  "solapur": ["Solapur", "Ahilyanagar", "Sangli", "Pune", "Dhule", "Jalgaon", "Nandurbar", "Satara"],
+  "khandesh": ["Jalgaon", "Dhule", "Nandurbar", "Nashik"]
+ },
+ "pairs": [
+  {"a": "cotton", "b": "moong", "season": "Kharif", "rows": [1, 1], "place": null, "src": "icar_kharif", "page": 157, "add": [30, 120], "trial": "cotton_moong"},
+  {"a": "cotton", "b": "urad", "season": "Kharif", "rows": [1, 1], "place": null, "src": "icar_kharif", "page": 157, "add": [30, 120], "trial": "cotton_urad"},
+  {"a": "cotton", "b": "soybean", "season": "Kharif", "rows": [1, 1], "place": null, "src": "icar_kharif", "page": 157, "add": [45, 120], "trial": "cotton_soybean"},
+  {"a": "cotton", "b": "tur", "season": "Kharif", "rows": [6, 1], "place": "parbhani", "src": "icar_pairs", "page": 32},
+  {"a": "cotton", "b": "tur", "season": "Kharif", "rows": [6, 2], "place": null, "src": "cotton_state", "page": 4},
+  {"a": "soybean", "b": "tur", "season": "Kharif", "rows": [4, 2], "place": "akola", "src": "icar_pairs", "page": 32, "trial": "soybean_tur"},
+  {"a": "soybean", "b": "tur", "season": "Kharif", "rows": [4, 2], "place": "parbhani", "src": "icar_pairs", "page": 32, "trial": "soybean_tur"},
+  {"a": "soybean", "b": "tur", "season": "Kharif", "rows": [4, 2], "place": null, "src": "icar_kharif", "page": 163, "trial": "soybean_tur"},
+  {"a": "bajra", "b": "tur", "season": "Kharif", "rows": [1, 1], "place": "akola", "src": "icar_pairs", "page": 30},
+  {"a": "jowar", "b": "tur", "season": "Kharif", "rows": [4, 2], "place": "parbhani", "src": "icar_pairs", "page": 30},
+  {"a": "maize", "b": "soybean", "season": "Kharif", "rows": [2, 2], "place": "parbhani", "src": "icar_pairs", "page": 30},
+  {"a": "maize", "b": "moong", "season": "Kharif", "rows": [1, 1], "place": "parbhani", "src": "icar_pairs", "page": 30},
+  {"a": "sesamum", "b": "tur", "season": "Kharif", "rows": [4, 2], "place": "parbhani", "src": "icar_pairs", "page": 31},
+  {"a": "bajra", "b": "sunflower", "season": "Kharif", "rows": [2, 1], "place": "solapur", "src": "icar_pairs", "page": 30},
+  {"a": "sunflower", "b": "tur", "season": "Kharif", "rows": [2, 1], "place": "solapur", "src": "icar_pairs", "page": 31},
+  {"a": "bajra", "b": "tur", "season": "Kharif", "rows": [2, 1], "place": "solapur", "src": "icar_pairs", "page": 31},
+  {"a": "urad", "b": "tur", "season": "Kharif", "rows": [3, 1], "place": "solapur", "src": "icar_pairs", "page": 31},
+  {"a": "moong", "b": "tur", "season": "Kharif", "rows": [3, 1], "place": "solapur", "src": "icar_pairs", "page": 31},
+  {"a": "groundnut", "b": "tur", "season": "Kharif", "rows": [4, 2], "place": "khandesh", "src": "mpkv_ar", "page": 44},
+  {"a": "safflower", "b": "gram", "season": "Rabi", "rows": [4, 2], "place": "solapur", "src": "icar_pairs", "page": 31}
+ ],
+ "trials": {
+  "soybean_tur": {"src": "trial_tur", "rows": [2, 1], "alone": {"soybean": 1527, "tur": 1553}, "together": {"soybean": 765, "tur": 1271}},
+  "cotton_moong": {"src": "trial_cotton", "rows": [1, 2], "alone": {"cotton": 1200}, "together": {"cotton": 1433, "moong": 407}},
+  "cotton_urad": {"src": "trial_cotton", "rows": [1, 2], "alone": {"cotton": 1200}, "together": {"cotton": 1330, "urad": 473}},
+  "cotton_soybean": {"src": "trial_cotton", "rows": [1, 1], "alone": {"cotton": 1200}, "together": {"cotton": 1237, "soybean": 847}}
+ }
+}

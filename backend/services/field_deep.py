@@ -9,7 +9,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import date, timedelta
 
-from backend.services.field import (AROUND_M, CLEAR, DAYS_BACK, MAX_ACRES, OFFSET_FROM, STAC, FieldError, _busy, acres)
+from backend.services.field import (AROUND_M, CLEAR, DAYS_BACK, MAX_ACRES, OFFSET_FROM, STAC, FieldError, _busy, acres, readers, signed)
 
 PIXEL = 20  # metres: the size of the red-edge pixels, and what the test used
 MIN_CELLS = 8
@@ -72,7 +72,6 @@ def paleness(ndvi, edge, farmland, bins: int = 20):
 
 def deep(corners: list[tuple[float, float]], today: date | None = None) -> dict:
     import numpy as np
-    import planetary_computer as pc
     import pystac_client
     import rasterio
     from rasterio.enums import Resampling
@@ -126,7 +125,7 @@ def deep(corners: list[tuple[float, float]], today: date | None = None) -> dict:
         jobs += [(d, i, True) for d, i in sorted(own(recent).items(), reverse=True)[:5]]
         if not jobs:
             raise FieldError("cloud")
-        with rasterio.Env(**env), rasterio.open(pc.sign(jobs[0][1].assets["B05"].href)) as src:
+        with rasterio.Env(**env), rasterio.open(signed(jobs[0][1].assets["B05"].href)) as src:
             crs = src.crs
         g = shape(transform_geom("EPSG:4326", crs, geom))
 
@@ -148,7 +147,7 @@ def deep(corners: list[tuple[float, float]], today: date | None = None) -> dict:
                 out = {}
                 with rasterio.Env(**env):
                     for b in (*(BANDS if around else ("B04", "B08")), "SCL"):
-                        with rasterio.open(pc.sign(it.assets[b].href)) as src:
+                        with rasterio.open(signed(it.assets[b].href)) as src:
                             out[b] = src.read(1, window=from_bounds(*box, src.transform), out_shape=size, boundless=True, fill_value=0,
                                               resampling=Resampling.nearest if b == "SCL" else Resampling.average).astype("float32")
                 ok = np.isin(out.pop("SCL"), CLEAR) & np.all([v > 0 for v in out.values()], axis=0)
@@ -158,17 +157,17 @@ def deep(corners: list[tuple[float, float]], today: date | None = None) -> dict:
             except rasterio.errors.RasterioError:
                 return None
 
-        ex = ThreadPoolExecutor(10)
-        waiting = [ex.submit(read, j) for j in reversed(jobs)]  # the newest first: they matter most if time runs out
+        waiting = [readers.submit(read, j) for j in reversed(jobs)]  # the newest first: they matter most if time runs out
         done, _ = wait(waiting, timeout=max(10, TIME_LIMIT - (time.monotonic() - started)))
-        ex.shutdown(wait=False, cancel_futures=True)
+        for f in waiting:
+            f.cancel()
         got = [f.result() for f in done if not f.exception() and f.result()]
 
         cover = None
         item = next((i for i in cat.search(collections=["esa-worldcover"], intersects=geom).items() if "2021" in i.id), None)
         if item is not None:
             try:
-                with rasterio.Env(**env), rasterio.open(pc.sign(item.assets["map"].href)) as src, WarpedVRT(
+                with rasterio.Env(**env), rasterio.open(signed(item.assets["map"].href)) as src, WarpedVRT(
                         src, crs=crs, transform=wide[2], width=wide[1][1], height=wide[1][0], resampling=Resampling.nearest) as v:
                     cover = v.read(1)
             except rasterio.errors.RasterioError:

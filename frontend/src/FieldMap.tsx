@@ -2,7 +2,7 @@ import L from "leaflet";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CircleMarker, MapContainer, Polygon, Polyline, Rectangle, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import { farmField, farmFieldDeep, fetchShapes, type DistrictShapes, type FieldDeep, type FieldLook } from "./api";
+import { farmField, farmFieldDeep, fetchShapes, type DistrictShapes, type FieldDeep, type FieldLook, type Seen } from "./api";
 import { useDates } from "./farmText";
 import { districtAt } from "./geo";
 import GreenChart from "./GreenChart";
@@ -17,7 +17,7 @@ type Layer = (typeof LAYERS)[number];
 const PATCH = { years: "#c2410c", pale: "#e8c21c", rest: "#b5d8a6" };
 const WHITE = { color: "#ffffff", weight: 3 };
 
-function acresOf(c: Corner[]) {
+export function acresOf(c: Corner[]) {
   const k = Math.cos((c.reduce((s, p) => s + p[0], 0) / c.length) * (Math.PI / 180));
   const xy = c.map(([lat, lon]) => [lon * 111320 * k, lat * 110574]);
   const twice = xy.reduce((s, [x1, y1], i) => {
@@ -47,6 +47,8 @@ export default function FieldMap(p: {
   acres: number;
   onCorners: (c: Corner[]) => void;
   onAcres: (a: number) => void;
+  onSeen: (s: Seen) => void;
+  onDeep: (d: FieldDeep) => void;
 }) {
   const { t } = useTranslation();
   const { num } = useUnits();
@@ -142,7 +144,9 @@ export default function FieldMap(p: {
     setError(null);
     try {
       const r = await farmField(corners);
-      if (latest.current === cornersKey) setLook(r); // the farmer may have redrawn the field while waiting
+      if (latest.current !== cornersKey) return; // the farmer redrew the field while waiting
+      setLook(r);
+      p.onSeen({ date: r.latest.date, class: r.latest.class, bare: r.bare, weak_pct: r.weak_pct });
     } catch (e) {
       const key = (e as Error).message;
       setError(["field.crossed", "field.size", "field.cloud"].includes(key) ? `fieldMap.errors.${key.slice(6)}` : "fieldMap.errors.failed");
@@ -158,6 +162,7 @@ export default function FieldMap(p: {
       const r = await farmFieldDeep(corners);
       if (latest.current !== cornersKey) return;
       setDeep(r);
+      p.onDeep(r);
       setLayer("years");
     } catch (e) {
       const key = (e as Error).message;

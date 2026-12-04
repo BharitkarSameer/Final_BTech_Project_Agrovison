@@ -1,0 +1,89 @@
+{
+ "note": "What to do when the season goes wrong, from the district contingency plans of ICAR-CRIDA and the state agricultural universities. One plan was read for each region: Jalna, Amravati, Dhule, Solapur and Ratnagiri. pages are PDF pages. late: by the number of weeks the monsoon is late, what the plan says for each crop: keep it, mix it with another, or sow another instead. Crops that are not on this site (horse gram, moth bean, cluster bean, setaria, cowpea, coriander) are left out of the lists; 'others' marks where the plan names only those. dry, low, wet, heat: short keys for steps, '*' for every crop the plan covers. resow: sow again when fewer than this percent of the plants came up. Pesticides and hormone sprays in the plans are left out.",
+ "read_on": "2026-12-04",
+ "sources": {
+  "plan_marathwada": {"title": "Agriculture Contingency Plan, District Jalna", "publisher": "ICAR-CRIDA and Marathwada Agricultural University (VNMKV), Parbhani", "url": "https://icar-crida.res.in/CP/Maharastra/MAU,%20Parbhani/Maharashtra%2033-Jalna-31-12-2011.pdf"},
+  "plan_vidarbha": {"title": "Agriculture Contingency Plan, District Amravati", "publisher": "ICAR-CRIDA and Dr. Panjabrao Deshmukh Krishi Vidyapeeth (PDKV), Akola", "url": "https://icar-crida.res.in/CP/Maharastra/PDKV,%20Akola/Amravati.pdf"},
+  "plan_khandesh": {"title": "Agriculture Contingency Plan, District Dhule", "publisher": "ICAR-CRIDA and Mahatma Phule Krishi Vidyapeeth (MPKV), Rahuri", "url": "https://icar-crida.res.in/CP/Maharastra/MPKVV,%20Rahuri/MH3-DHULE%2031.03.2011.pdf"},
+  "plan_western": {"title": "Agriculture Contingency Plan, District Solapur", "publisher": "ICAR-CRIDA and Mahatma Phule Krishi Vidyapeeth (MPKV), Rahuri", "url": "https://www.icar-crida.res.in/CP/Maharastra/MPKVV,%20Rahuri/MH1-Solapur%203.2.2011.pdf"},
+  "plan_konkan": {"title": "Agriculture Contingency Plan, District Ratnagiri", "publisher": "ICAR-CRIDA and Dr. Balasaheb Sawant Konkan Krishi Vidyapeeth (DBSKKV), Dapoli", "url": "https://icar-crida.res.in/CP/Maharastra/BSKKV,%20Dapoli/MH24-Ratnagiri%2004.10.2011.pdf"},
+  "cost_survey": {"title": "Cost of Cultivation survey, Maharashtra, 2021-22", "publisher": "Directorate of Economics and Statistics, Ministry of Agriculture and Farmers Welfare, through India Data Portal", "url": "https://ckan.indiadataportal.com/dataset/cost-of-cultivation"},
+  "nasa_power": {"title": "NASA POWER monthly rainfall and air temperature, one point per district, 1997 to 2025", "publisher": "NASA Langley Research Center", "url": "https://power.larc.nasa.gov/"},
+  "hire_icar": {"title": "Custom hiring: The catalyst for inclusive farm mechanization and Viksit Bharat, Indian Farming 75 (12), 2025", "publisher": "ICAR-Indian Agricultural Research Institute, New Delhi", "url": "https://epubs.icar.org.in/index.php/IndFarm/article/view/173385"},
+  "hire_own": {"title": "A Comparative Economics of Farm Machinery Ownership and Hiring for Farming, Journal of Agricultural Extension Management XVI (1), 2015", "publisher": "University of Agricultural Sciences, Raichur", "url": "https://epubs.icar.org.in/index.php/JAEM/article/download/171280/62312/487133"},
+  "machine_cost": {"title": "Estimating farm power and machinery costs, AG ENGG 243, lecture 10", "publisher": "Teaching notes, library of Chaudhary Charan Singh University, Meerut", "url": "https://bridge-library.ccsuniversity.ac.in/pdf/Lecture-10-Cost-of-tractor.pdf"}
+ },
+ "regions": {
+  "marathwada": {
+   "district": "Jalna",
+   "late": {"pages": [10, 13], "rare": false,
+    "cotton": {"2": {"do": "keep"}, "4": {"do": "mix", "with": ["tur"]}, "6": {"do": "mix", "with": ["tur"]}, "8": {"do": "switch", "to": ["tur"]}},
+    "soybean": {"2": {"do": "keep"}, "4": {"do": "mix", "with": ["tur"]}, "6": {"do": "mix", "with": ["tur"]}, "8": {"do": "switch", "to": ["sunflower"]}},
+    "moong": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["soybean", "tur"]}, "6": {"do": "switch", "to": ["soybean", "tur"]}, "8": {"do": "switch", "to": ["tur"]}},
+    "bajra": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "keep"}, "8": {"do": "mix", "with": ["tur"]}},
+    "maize": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "keep"}, "8": {"do": "keep", "or": ["castor"]}},
+    "tur": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "keep"}, "8": {"do": "keep", "early": true}}},
+   "dry": {"pages": [14, 19], "*": ["gaps", "hoe", "hold", "furrow", "mulch", "spray", "save"], "resow": {"*": 75, "soybean": 50}, "fodder": ["maize", "moong"], "then": {"soybean": ["gram", "safflower", "jowar"], "moong": ["gram", "safflower", "jowar"], "bajra": ["gram", "safflower"], "maize": ["gram", "safflower"]}},
+   "low": {"pages": [20, 21], "*": ["alternate", "drip"], "switch": {"turmeric": ["cotton", "maize"]}},
+   "wet": {"pages": [21, 22], "*": ["drain", "hoe_after", "pick", "shelter"], "feed": ["cotton"]},
+   "heat": {"pages": [23, 23], "mosambi": ["often", "mulch", "shade", "sell"]}
+  },
+  "vidarbha": {
+   "district": "Amravati",
+   "late": {"pages": [12, 17], "rare": false,
+    "cotton": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["soybean", "tur"]}, "6": {"do": "switch", "to": ["tur", "sunflower", "sesamum", "castor", "bajra"]}, "8": {"do": "switch", "to": ["tur", "sunflower", "sesamum", "castor", "bajra"]}},
+    "soybean": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "switch", "to": ["tur", "sunflower", "sesamum", "castor", "bajra"]}, "8": {"do": "switch", "to": ["tur", "sunflower", "sesamum", "castor", "bajra"]}},
+    "tur": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "keep"}, "8": {"do": "keep"}},
+    "jowar": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["soybean", "tur"]}, "6": {"do": "switch", "to": ["tur", "sunflower", "sesamum", "castor", "bajra"]}, "8": {"do": "switch", "to": ["tur", "sunflower", "sesamum", "castor", "bajra"]}},
+    "moong": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["urad", "soybean"]}, "6": {"do": "switch", "to": ["tur", "sunflower", "castor", "bajra"]}, "8": {"do": "switch", "to": ["sunflower", "sesamum", "bajra"]}},
+    "urad": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "switch", "to": ["tur", "sunflower", "castor", "bajra"]}, "8": {"do": "switch", "to": ["sunflower", "sesamum", "bajra"]}}},
+   "dry": {"pages": [17, 20], "*": ["gaps", "hoe", "hold", "furrow", "mulch", "spray", "save"], "resow": {"soybean": 50, "cotton": 30}, "fodder": ["jowar"], "then": {"soybean": ["gram", "safflower"]}},
+   "low": {"pages": [21, 22], "*": ["alternate", "drip", "stages"], "switch": {"wheat": ["gram", "safflower"]}},
+   "wet": {"pages": [22, 23], "*": ["drain", "hoe_after", "pick", "shelter"], "feed": []},
+   "heat": {"pages": [26, 26], "orange": ["often", "mulch", "shade", "sell"], "mosambi": ["often", "mulch", "shade", "sell"]}
+  },
+  "khandesh": {
+   "district": "Dhule",
+   "late": {"pages": [7, 10], "rare": false,
+    "bajra": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "keep"}},
+    "moong": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["bajra"]}, "6": {"do": "switch", "to": ["bajra"]}},
+    "urad": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["bajra"]}, "6": {"do": "switch", "to": ["bajra"]}},
+    "jowar": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["bajra"]}, "6": {"do": "switch", "to": ["bajra"]}},
+    "rice": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "switch", "to": ["sunflower"]}},
+    "tur": {"2": {"do": "mix", "with": ["bajra", "soybean"]}, "4": {"do": "keep"}, "6": {"do": "keep"}},
+    "soybean": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["sunflower"]}, "6": {"do": "switch", "to": ["sunflower"]}},
+    "cotton": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "keep"}},
+    "maize": {"2": {"do": "keep"}, "4": {"do": "keep"}, "6": {"do": "keep"}}},
+   "dry": {"pages": [10, 13], "*": ["gaps", "hoe", "spray", "save"], "resow": {"soybean": 30}, "fodder": ["bajra", "jowar"], "then": {"soybean": ["gram", "wheat"], "moong": ["gram", "safflower", "sunflower"], "urad": ["gram", "safflower", "sunflower"], "jowar": ["gram", "safflower", "sunflower"], "maize": ["gram"]}},
+   "low": {"pages": [14, 14], "*": ["drip"], "wheat": ["stages"], "cotton": ["alternate", "drip"], "switch": {}},
+   "wet": {"pages": [15, 15], "*": ["drain", "pick", "shelter"], "feed": ["bajra", "maize"]},
+   "heat": null
+  },
+  "western": {
+   "district": "Solapur",
+   "late": {"pages": [10, 15], "rare": false,
+    "sunflower": {"2": {"do": "mix", "with": ["tur"]}, "4": {"do": "switch", "to": ["tur", "castor"]}, "6": {"do": "mix", "with": ["tur"]}, "8": {"do": "keep", "or": ["castor"]}},
+    "tur": {"2": {"do": "mix", "with": ["bajra", "soybean"]}, "4": {"do": "keep"}, "6": {"do": "keep", "or": ["castor"]}, "8": {"do": "switch", "to": ["sunflower", "castor"]}},
+    "moong": {"2": {"do": "mix", "with": ["tur"]}, "4": {"do": "switch", "to": ["tur"]}, "6": {"do": "switch", "to": ["tur", "castor"]}, "8": {"do": "switch", "to": ["sunflower", "castor"]}},
+    "urad": {"2": {"do": "mix", "with": ["tur"]}, "4": {"do": "switch", "to": ["tur"]}, "6": {"do": "switch", "to": ["bajra", "tur", "castor"]}, "8": {"do": "switch", "to": ["sunflower", "castor"]}},
+    "bajra": {"2": {"do": "keep"}, "4": {"do": "others"}, "6": {"do": "switch", "to": ["castor", "tur"]}, "8": {"do": "switch", "to": ["sunflower", "castor"]}}},
+   "dry": {"pages": [16, 19], "*": ["gaps", "hoe", "hold", "furrow", "spray", "save"], "resow": {}, "fodder": [], "then": {"sunflower": ["jowar", "gram", "linseed", "safflower"], "moong": ["jowar", "gram", "linseed", "safflower"], "urad": ["jowar", "gram", "linseed", "safflower"]}},
+   "low": {"pages": [20, 21], "*": ["alternate", "drip"], "sugarcane": ["alternate", "drip", "trash"], "switch": {}},
+   "wet": {"pages": [22, 23], "*": ["drain", "pick", "shelter"], "feed": []},
+   "heat": {"pages": [27, 27], "grapes": ["night", "sell"], "pomegranate": ["night", "sell"], "onion": ["shade"]}
+  },
+  "konkan": {
+   "district": "Ratnagiri",
+   "late": {"pages": [12, 14], "rare": true,
+    "rice": {"2": {"do": "keep", "early": true}, "4": {"do": "keep", "early": true}},
+    "ragi": {"2": {"do": "keep"}, "4": {"do": "switch", "to": ["urad", "niger"]}},
+    "groundnut": {"2": {"do": "keep"}, "4": {"do": "keep", "early": true}},
+    "niger": {"2": {"do": "keep"}, "4": {"do": "keep"}},
+    "urad": {"2": {"do": "keep"}, "4": {"do": "keep"}}},
+   "dry": {"pages": [15, 18], "*": ["hoe", "save"], "rice": ["hold_water", "hoe", "hold", "save"], "ragi": ["hoe", "hold", "save"], "groundnut": ["mulch", "hoe", "save"], "resow": {}, "fodder": [], "then": {}},
+   "low": {"pages": [18, 20], "rice": ["early"], "groundnut": ["early"], "switch": {}},
+   "wet": {"pages": [21, 22], "*": ["drain", "pick", "shelter"], "mango": ["fallen"], "feed": []},
+   "heat": {"pages": [25, 25], "mango": ["mist", "shade", "sell"]}
+  }
+ }
+}

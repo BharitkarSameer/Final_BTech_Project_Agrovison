@@ -24,7 +24,7 @@
 | M4 | District flow on the website | District, season and water source in; ranked crops with yield range and history out | Done |
 | M5 | Data and limits page | Sources, coverage, measured error and known gaps visible inside the product | Done |
 | M6 | English, Hindi, Marathi | Whole new flow works in all three | Done; wording still needs a check by native speakers |
-| M7 | Automated checks | API and data tests pass; flow checked in a browser at phone and laptop width | Done: 72 tests, including the features added later |
+| M7 | Automated checks | API and data tests pass; flow checked in a browser at phone and laptop width | Done: 163 tests, including the features added later |
 | M8 | Project report (Word) | Test results and coverage in it come from the file the website uses | Done |
 
 ## Stretch, only after every must-have passes

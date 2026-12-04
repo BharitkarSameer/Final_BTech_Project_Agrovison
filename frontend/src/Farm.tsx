@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import {
   farmChoices,
+  farmRoad,
   farmWeather,
   fetchMeta,
   myFarm,
@@ -11,18 +12,28 @@ import {
   WATERS,
   type CropChoice,
   type FarmBody,
+  type FieldDeep,
   type FarmResult,
   type FarmWeather,
   type Meta,
+  type Road,
+  type RoadBody,
+  type Seen,
 } from "./api";
+import AboutLand from "./AboutLand";
 import CompareCrops from "./CompareCrops";
 import FarmResults from "./FarmResults";
-import { money, read, saleUnit, SOWN_ONCE, type CropNotes, type Harvest } from "./farmText";
+import FieldMap from "./FieldMap";
+import { LEAF_CROPS, money, read, saleUnit, SOWN_ONCE, type CropNotes, type Harvest, type MachineNotes, type WhoNotes } from "./farmText";
+import Num from "./Num";
 import { Choice, seasonNow } from "./Recommend";
 import { PageHeader } from "./SiteChrome";
+import TwoCrops from "./TwoCrops";
 
 const KEY = "cropsense.farm";
 const SHOWN = 6;
+const SOILS = ["light", "medium", "heavy"];
+const METHODS = ["flood", "sprinkler", "drip"];
 
 type Saved = {
   district: string;
@@ -35,14 +46,21 @@ type Saved = {
   p: string;
   k: string;
   corners: [number, number][];
+  /** The last satellite reading of these corners. */
+  seen: Seen | null;
+  soilType: string;
+  method: string;
+  machine: MachineNotes;
+  who: WhoNotes;
   /** Dates, prices and harvests belong to one crop, so changing crop does not mix them up. */
   crops: Record<string, CropNotes>;
 };
 
 const NO_HARVEST: Harvest = { year: "", qty: "", acres: "" };
-const NO_NOTES: CropNotes = { sowing: "", price: "", cost: "", harvests: [NO_HARVEST] };
+const NO_NOTES: CropNotes = { sowing: "", price: "", cost: "", harvests: [NO_HARVEST], growing: false, fed: "", days: "", waterings: [], checks: [], done: {}, flowered: "", sheet: {}, target: "" };
+const NO_MACHINE: MachineNotes = { kind: "tractor", price: "", rent: "", run: "", acres: "", interest: "" };
 const fresh = (): Saved => ({
-  district: "", season: seasonNow(), water: "limited", acres: "", crop: "", ph: "", n: "", p: "", k: "", corners: [], crops: {},
+  district: "", season: seasonNow(), water: "limited", acres: "", crop: "", ph: "", n: "", p: "", k: "", corners: [], seen: null, soilType: "medium", method: "flood", machine: NO_MACHINE, who: { name: "", village: "", taluka: "" }, crops: {},
 });
 
 function load(): Saved {
@@ -74,15 +92,17 @@ export default function Farm() {
   const [all, setAll] = useState(false);
   const [result, setResult] = useState<FarmResult | null>(null);
   const [weather, setWeather] = useState<FarmWeather | null | "failed">(null);
+  const [road, setRoad] = useState<Road | { available: false } | null | "failed">(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [deep, setDeep] = useState<{ at: string; data: FieldDeep } | null>(null);
 
   // A link from a crop page fills in the same crop. The address is then cleaned, so a reload keeps later edits.
   useEffect(() => {
     const from = Object.fromEntries(["district", "season", "water", "crop", "ph"].flatMap((k) => (params.get(k) ? [[k, params.get(k)!]] : [])));
     if (!Object.keys(from).length) return;
     // A field drawn in one district does not belong to another.
-    setF((x) => ({ ...x, ...from, corners: from.district && from.district !== x.district ? [] : x.corners }));
+    setF((x) => ({ ...x, ...from, ...(from.district && from.district !== x.district && { corners: [], seen: null }) }));
     setParams({}, { replace: true });
   }, []);
 
@@ -122,14 +142,14 @@ export default function Farm() {
   }, [f.district, f.season, f.water, ph, attempt]);
 
   const chosen = choices?.find((c) => c.crop === f.crop) ?? null;
-  const notesFor = (crop: string) => f.crops[`${crop}|${f.season}`] ?? NO_NOTES;
+  const notesFor = (crop: string) => ({ ...NO_NOTES, ...f.crops[`${crop}|${f.season}`] });
   const notes = notesFor(f.crop);
   const unit = saleUnit(f.crop);
   const set = (next: Partial<Saved>) => setF((x) => ({ ...x, ...next }));
   const noteFor = (crop: string, next: Partial<CropNotes>) =>
     setF((x) => {
       const key = `${crop}|${x.season}`;
-      return { ...x, crops: { ...x.crops, [key]: { ...(x.crops[key] ?? NO_NOTES), ...next } } };
+      return { ...x, crops: { ...x.crops, [key]: { ...NO_NOTES, ...x.crops[key], ...next } } };
     });
   const note = (next: Partial<CropNotes>) => noteFor(f.crop, next);
   const harvest = (i: number, next: Partial<Harvest>) =>
@@ -139,6 +159,35 @@ export default function Farm() {
   const badDate = (d: string) => d !== "" && !(d >= inDays(-545) && d <= inDays(365));
   const sowingBad = badDate(notes.sowing);
   const sown = !SOWN_ONCE.includes(f.crop);
+  const today = inDays(0);
+  const growing = notes.sowing && notes.sowing !== today ? notes.sowing < today : notes.growing;
+  /** A date that does not go with the new answer is dropped. */
+  const setGrowing = (g: boolean) => note({ growing: g, sowing: notes.sowing && (g ? notes.sowing <= today : notes.sowing >= today) ? notes.sowing : "" });
+  const roadNow = road && road !== "failed" && road.available && road.crop === f.crop ? road : null;
+  const usual = roadNow?.usual_days;
+  const daysLo = usual ? Math.round(usual * 0.6) : 45;
+  const daysHi = usual ? Math.round(usual * 1.6) : 600;
+  const mine = (d: string) => d >= notes.sowing && d <= today;
+  const lastWater = notes.waterings.map((w) => w.date).filter(mine).sort().reverse()[0] ?? "";
+  const [waterDraft, setWaterDraft] = useState<string | null>(null);
+  /** A later date is one more watering. An earlier one corrects the last. Half-typed dates wait. */
+  const setLastWater = (d: string) => {
+    if (d && !mine(d)) return setWaterDraft(d);
+    setWaterDraft(null);
+    const others = d > lastWater ? notes.waterings : notes.waterings.filter((w) => w.date !== lastWater);
+    note({ waterings: d ? [...others.filter((w) => w.date !== d), { date: d, light: false }] : others });
+  };
+  const fedTicked = Object.keys(notes.done).filter((k) => /^feed\d/.test(k));
+  const fed = fedTicked.length ? String(fedTicked.length) : notes.fed;
+  const setFed = (v: string) => note({ fed: v, done: Object.fromEntries(Object.entries(notes.done).filter(([k]) => !fedTicked.includes(k))) });
+  const tick = (id: string, on: boolean) => {
+    const done = { ...notes.done };
+    if (/^feed\d/.test(id) && !fedTicked.length) for (let i = 1; i <= Number(notes.fed); i++) done[`feed${i}`] = today;
+    if (on) done[id] = today;
+    else delete done[id];
+    note({ done, fed: /^feed\d/.test(id) ? "" : notes.fed });
+  };
+  const rounds = result?.crop === f.crop ? result.calendar.steps.filter((s) => s.kind === "feed").length : 0;
 
   const bodyFor = (crop: string): FarmBody | null => {
     if (!acres) return null;
@@ -193,6 +242,42 @@ export default function Farm() {
     };
   }, [bodyKey, attempt]);
 
+  const roadBody: RoadBody | null = body && {
+    ...body,
+    soil_type: f.soilType,
+    method: f.method,
+    season_days: usable(read(notes.days, daysLo, daysHi)),
+    fed: growing && fed !== "" ? Number(fed) : null,
+    done: notes.done,
+    waterings: growing && notes.sowing ? notes.waterings.filter((w) => mine(w.date)) : [],
+    checks: growing && notes.sowing ? notes.checks.filter((c) => mine(c.date)) : [],
+    flowered: growing && notes.flowered && mine(notes.flowered) ? notes.flowered : null,
+    seen: growing ? f.seen : null,
+    scan: f.crop in LEAF_CROPS,
+  };
+  /** For planning two crops together: each crop with its own date, price and cost, without its diary. */
+  const planFor = (crop: string): RoadBody | null => {
+    const b = bodyFor(crop);
+    return b && { ...b, soil_type: f.soilType, method: f.method, season_days: usable(read(notesFor(crop).days, 45, 600)), fed: null, done: {}, waterings: [], checks: [], flowered: null, seen: null, scan: false };
+  };
+  const roadKey = roadBody ? JSON.stringify(roadBody) : "";
+  // While a small answer changes, the old roadmap stays on the page. Another crop, season or district starts clean.
+  useEffect(() => setRoad(null), [f.crop, f.season, f.district]);
+  useEffect(() => {
+    if (!roadBody) {
+      setRoad(null);
+      return;
+    }
+    let stale = false;
+    const wait = setTimeout(() => {
+      farmRoad(roadBody).then((r) => !stale && setRoad(r)).catch(() => !stale && setRoad("failed"));
+    }, 500);
+    return () => {
+      stale = true;
+      clearTimeout(wait);
+    };
+  }, [roadKey, attempt]);
+
   const weatherKey = body ? JSON.stringify([body.district, body.place, body.sowing]) : "";
   useEffect(() => {
     setWeather(null);
@@ -218,10 +303,10 @@ export default function Farm() {
       <PageHeader title={t("farm.title")} text={t("farm.text")} />
       <div className="pick farm-form">
         <section className="panel">
-          <h2>{t("farm.fieldTitle")}</h2>
+          <h2><Step n={1} />{t("farm.fieldTitle")}</h2>
           <div className="field">
             <label htmlFor="farm-district">{t("pick.district")}</label>
-            <select id="farm-district" value={f.district} onChange={(e) => set({ district: e.target.value, corners: [] })}>
+            <select id="farm-district" value={f.district} onChange={(e) => set({ district: e.target.value, corners: [], seen: null })}>
               <option value="">{t("pick.choose")}</option>
               {names.map((d) => <option key={d} value={d}>{t(`districts.${d}`)}</option>)}
             </select>
@@ -232,7 +317,7 @@ export default function Farm() {
         </section>
 
         <section className="panel">
-          <h2>{t("farm.cropTitle")}</h2>
+          <h2><Step n={2} />{t("farm.cropTitle")}</h2>
           {!f.district && <p className="muted">{t("farm.cropWait")}</p>}
           {choices?.length === 0 && <p className="muted">{t("farm.cropNone")}</p>}
           {list && list.length > 0 && (
@@ -274,26 +359,66 @@ export default function Farm() {
         />
       )}
 
+      {f.district && chosen && (
+        <section className="panel farm-step" id="farm-field">
+          <h2><Step n={3} />{t("road.fieldTitle")}</h2>
+          <p className="muted small">{t("road.fieldSkip")}</p>
+          <FieldMap key={f.district} district={f.district} corners={f.corners} acres={acres ?? 0} onCorners={(corners) => set({ corners, seen: null })} onAcres={(a) => set({ acres: String(a) })} onSeen={(seen) => set({ seen })} onDeep={(data) => setDeep({ at: JSON.stringify(f.corners), data })} />
+          <AboutLand corners={f.corners} soil={f.soilType} onSoil={(soilType) => set({ soilType })} />
+        </section>
+      )}
+
+      {chosen && sown && (
+        <section className="panel farm-step">
+          <h2><Step n={4} />{t("road.nowTitle")}</h2>
+          <div className="pick-two">
+            <Choice legend={t("road.nowAsk")} options={["plan", "grow"]} value={growing ? "grow" : "plan"} k="road.where" onPick={(v) => setGrowing(v === "grow")} />
+            <div>
+              <div className="field">
+                <label htmlFor="sowing">{t(growing ? "road.sowed" : "road.willSow")}</label>
+                <input
+                  id="sowing"
+                  type="date"
+                  value={notes.sowing}
+                  min={growing ? inDays(-545) : today}
+                  max={growing ? today : inDays(365)}
+                  aria-invalid={sowingBad}
+                  onChange={(e) => note({ sowing: e.target.value })}
+                />
+                <p className={sowingBad ? "error small" : "muted small"}>{t(sowingBad ? "farm.sowingBad" : growing ? "road.sowedHint" : "road.willSowHint")}</p>
+              </div>
+              {growing && f.water !== "rainfed" && (
+                <div className="field">
+                  <label htmlFor="last-water">{t("road.lastWater")}</label>
+                  <input id="last-water" type="date" value={waterDraft ?? lastWater} min={notes.sowing || undefined} max={today} disabled={!notes.sowing} aria-invalid={waterDraft !== null} onChange={(e) => setLastWater(e.target.value)} />
+                  <p className={waterDraft ? "error small" : "muted small"}>{t(waterDraft ? "road.lastWaterBad" : "road.lastWaterHint")}</p>
+                </div>
+              )}
+              {growing && rounds > 0 && (
+                <div className="field">
+                  <label htmlFor="fed">{t("road.fed")}</label>
+                  <select id="fed" value={Number(fed) > rounds ? "" : fed} onChange={(e) => setFed(e.target.value)}>
+                    <option value="">{t("road.fedUnsure")}</option>
+                    {Array.from({ length: rounds + 1 }, (_, i) => <option key={i} value={i}>{t("road.fedOf", { n: i, of: rounds })}</option>)}
+                  </select>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="pick-two">
+            <Choice legend={t("road.soilAsk")} options={SOILS} value={f.soilType} k="road.soils" onPick={(v) => set({ soilType: v })} />
+            {f.water !== "rainfed" && <Choice legend={t("road.methodAsk")} options={METHODS} value={f.method} k="road.methods" onPick={(v) => set({ method: v })} />}
+          </div>
+          <div className="narrow">
+            <Num id="days" label={t("road.days")} value={notes.days} lo={daysLo} hi={daysHi} placeholder={usual ? String(usual) : ""} hint={t("road.daysHint")} onChange={(v) => note({ days: v })} />
+          </div>
+        </section>
+      )}
+
       {chosen && (
         <section className="panel farm-more">
           <h2>{t("farm.moreTitle", { crop: t(`crops.${f.crop}`) })}</h2>
           <p className="muted">{t("farm.moreText")}</p>
-          {sown && (
-            <div className="field narrow">
-              <label htmlFor="sowing">{t("farm.sowing")}</label>
-              <input
-                id="sowing"
-                type="date"
-                value={notes.sowing}
-                min={inDays(-545)}
-                max={inDays(365)}
-                aria-invalid={sowingBad}
-                onChange={(e) => note({ sowing: e.target.value })}
-              />
-              <p className={sowingBad ? "error small" : "muted small"}>{t(sowingBad ? "farm.sowingBad" : "farm.sowingHint")}</p>
-            </div>
-          )}
-
           <details>
             <summary>{t("farm.harvestTitle")}</summary>
             <p className="muted small">
@@ -350,6 +475,20 @@ export default function Farm() {
         </section>
       )}
 
+      {choices && chosen && sown && (
+        <TwoCrops
+          key={`${f.district}|${f.season}|${f.crop}`}
+          choices={choices}
+          chosen={f.crop}
+          district={f.district}
+          season={f.season}
+          corners={f.corners}
+          planFor={planFor}
+          deep={deep?.at === JSON.stringify(f.corners) ? deep.data : null}
+          onDeep={(data) => setDeep({ at: JSON.stringify(f.corners), data })}
+        />
+      )}
+
       <p className="muted small farm-privacy">
         {t("farm.privacy")}{" "}
         <button type="button" className="text-btn" onClick={() => window.confirm(t("farm.clearAsk")) && setF(fresh())}>{t("farm.clear")}</button>
@@ -362,49 +501,29 @@ export default function Farm() {
         </div>
       )}
       {!body && !error && <p className="status">{t(chosen ? "farm.needAcres" : "farm.start")}</p>}
-      {body && result && result.crop === f.crop && (
+      {roadBody && body && result && result.crop === f.crop && (
         <FarmResults
           r={result}
           weather={weather}
           body={body}
           advice={Boolean(meta?.advice)}
+          road={road}
+          notes={notes}
+          today={today}
           corners={f.corners}
-          onCorners={(corners) => set({ corners })}
-          onAcres={(a) => set({ acres: String(a) })}
+          seen={f.seen}
+          onNote={note}
+          onSeen={(seen) => set({ seen })}
+          onTick={tick}
+          machine={f.machine}
+          onMachine={(next) => set({ machine: { ...f.machine, ...next } })}
+          plan={roadBody}
+          who={f.who}
+          onWho={(next) => set({ who: { ...f.who, ...next } })}
         />
       )}
     </>
   );
 }
 
-function Num(p: {
-  id: string;
-  label: string;
-  value: string;
-  lo: number;
-  hi: number;
-  hint?: string;
-  placeholder?: string;
-  onChange: (v: string) => void;
-}) {
-  const { t } = useTranslation();
-  const bad = Number.isNaN(read(p.value, p.lo, p.hi) ?? 0);
-  return (
-    <div className="field">
-      <label htmlFor={p.id}>{p.label}</label>
-      <input
-        id={p.id}
-        inputMode="decimal"
-        autoComplete="off"
-        value={p.value}
-        placeholder={p.placeholder}
-        aria-invalid={bad}
-        aria-describedby={`${p.id}-help`}
-        onChange={(e) => p.onChange(e.target.value)}
-      />
-      <p id={`${p.id}-help`} className={bad ? "error small" : "muted small"}>
-        {bad ? t("farm.numBad", { lo: p.lo.toLocaleString("en-IN"), hi: p.hi.toLocaleString("en-IN") }) : p.hint}
-      </p>
-    </div>
-  );
-}
+const Step = ({ n }: { n: number }) => <span className="step-no">{n}</span>;
