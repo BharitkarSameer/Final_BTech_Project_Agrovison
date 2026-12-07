@@ -530,14 +530,13 @@ def helper_flow():
 
 
 def timeline():
-    fig, ax = canvas(24)
-    ax.set_ylim(8, 32)
-    pts = [("4 Oct", "First crop\nranking code"), ("2 Dec", "First full\nversion:\n8 districts"), ("3 Dec", "Rebuilt on\nofficial data,\n34 districts,\nMy farm"), ("3 Dec", "Field by\nlatitude and\nlongitude"), ("3 Dec", "Mandi price,\ncompare\ncrops"), ("3 Dec", "Cotton and\nsugarcane\nleaf scan"), ("4 Dec", "Field history,\nnews, voice,\nnew design"), ("4 Dec", "Season plan,\ntwo crops,\nmoney, risk,\nPDF report")]
+    fig, ax = canvas(20)
+    ax.set_ylim(8, 28)
+    pts = ["First crop\nranking code", "First full\nversion:\n8 districts", "Rebuilt on\nofficial data,\n34 districts,\nMy farm", "Field by\nlatitude and\nlongitude", "Mandi price,\ncompare\ncrops", "Cotton and\nsugarcane\nleaf scan", "Field history,\nnews, voice,\nnew design", "Season plan,\ntwo crops,\nmoney, risk,\nPDF report"]
     ax.plot([4, 96], [24, 24], color=PALE, lw=3, zorder=1)
-    for i, (d, t) in enumerate(pts):
+    for i, t in enumerate(pts):
         x = 6 + i * 12.5
         ax.plot(x, 24, "o", ms=13, color=SUN if i == 2 else GREEN, mec="white", mew=2, zorder=2)
-        ax.text(x, 28.2, d, ha="center", fontsize=9, fontweight="bold")
         ax.text(x, 20, t, ha="center", va="top", fontsize=8, linespacing=1.3)
     save(fig, "timeline")
 
